@@ -113,7 +113,7 @@ async function ypFirstPaid(env, u, lines, now) {
 // 爱发电上的 3 个订阅方案（cc 12-16 定）：每个只加对应的那条线，不用学员再选。价格以爱发电为准，这里只用来显示和对账。
 const AFD_DEF = { job: { name: "樱答 · 求职版", fix: "job", price: "49", days: 30, lines: 1, note: "求职面加 30 天 / 月" },
   ap: { name: "樱答 · 留学版", fix: "ap", price: "49", days: 30, lines: 1, note: "留学面加 30 天 / 月" },
-  all: { name: "樱答 Pro", fix: "all", price: "69", days: 30, lines: 2, note: "留学面 + 求职面各加 30 天 / 月", hot: true } };
+  all: { name: "双轨会员", fix: "all", price: "69", days: 30, lines: 2, note: "留学面 + 求职面各加 30 天 / 月", hot: true } };
 const afdDef = (k) => (AFD_DEF[k] ? { id: k, ...AFD_DEF[k] } : YP_PLANS.find((p) => p.id === k) || null);
 const afdCfg = (env) => { let c = {}; try { c = JSON.parse(env.AFDIAN_PLANS || "{}") || {}; } catch (e) {} const o = {};
   for (const [k, v] of Object.entries(c)) { const id = typeof v === "string" ? v : v && v.id; if (id && afdDef(k)) o[k] = { id: String(id), price: v && v.price ? String(v.price) : "" }; } return o; };
@@ -371,7 +371,7 @@ async function ypAccount(req, env, path, p, now) {
     const ids = afdPlans(env), plan = ids[p.plan] ? afdDef(p.plan) : null;
     if (!plan || !ids[plan.id]) return err("没有这个套餐");
     const line = plan.fix || (plan.lines === 2 ? "all" : p.line === "ap" ? "ap" : "job"), tag = `YP-${u.inv}-${line}`;
-    const url = `https://afdian.com/order/create?plan_id=${encodeURIComponent(ids[plan.id])}&product_type=0&remark=${encodeURIComponent(tag)}&custom_order_id=${encodeURIComponent(tag)}`;
+    const url = `https://ifdian.net/order/create?plan_id=${encodeURIComponent(ids[plan.id])}&product_type=0&remark=${encodeURIComponent(tag)}&custom_order_id=${encodeURIComponent(tag)}`;
     return json({ url, tag });
   }
   // 爱发电：没自动到账时，填订单号自己领取

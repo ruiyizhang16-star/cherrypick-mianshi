@@ -104,4 +104,7 @@
 - 爱发电「订阅方案」按月卖，买家可一次买几个月：每个月加 30 天（看订单 month）。「售卖方案」按 YP_PLANS 天数 × 件数。
 - AFDIAN_PLANS 写法：{"month":{"id":"方案ID","price":"49"},"all":{"id":"方案ID","price":"69"}}；只列出配了的套餐。
 - 没带标记的订单（自动续费）按同一爱发电买家上次加到的账号和线自动加天数（yp_afd.buyer）。
-- 12-16 cc 改成爱发电 3 个方案：樱答 · 求职版（键 job，只加求职面）、樱答 · 留学版（键 ap）、樱答 Pro（键 all，两项）。AFD_DEF 在 yp_server.js。AFDIAN_PLANS = {"job":{"id":"…","price":"49"},"ap":{"id":"…","price":"49"},"all":{"id":"…","price":"69"}}。
+- 12-16 cc 改成爱发电 3 个方案：樱答 · 求职版（键 job，只加求职面）、樱答 · 留学版（键 ap）、双轨会员（键 all，两项）。AFD_DEF 在 yp_server.js。AFDIAN_PLANS = {"job":{"id":"…","price":"49"},"ap":{"id":"…","price":"49"},"all":{"id":"…","price":"69"}}。
+- 爱发电方案 ID（12-16 cc 给的，不是密钥）：上线时变量 AFDIAN_PLANS 填
+  {"ap":{"id":"6aad876af8be11f18e74525400c8052f","price":"49"},"job":{"id":"68604934f8be11f1bd5f52540083324c","price":"49"},"all":{"id":"6d237126f8be11f1b97152540083324c","price":"<双轨会员价格>"}}
+  付款链接用 ifdian.net（爱发电新域名），回查接口仍用 afdian.com/api/open。
