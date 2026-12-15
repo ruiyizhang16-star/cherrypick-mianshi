@@ -72,3 +72,9 @@
 - 策划 https://claude.ai/artifact/WeTmM2gL3WRHunfCB3G2J2 · 求职系列 https://claude.ai/artifact/UKhc5NWfLjpSgEyJYuLhL4
 - 面试站 v2 方案 https://claude.ai/artifact/8Rn3rNYS2zreLCcxxUu6dZ · 申请面试评估 https://claude.ai/artifact/EzAABGdTpNKq23tqwPPUzW
 - 新系列剧本 https://claude.ai/artifact/8EtrveUhZwbozYoNm6CHEH
+
+## 2026-12-15 上线记录
+- cc 同意「直接更新线上」后，把 fix/iv-scoring-flow 的 c9670de 版 worker.js 部署到 Worker liuzi-coach（新版本 f7f0817f，14:52 UTC+8）。只替换了脚本内容（PUT content），D1 绑定和两个密钥保持不变；ICONS 行沿用线上 canvas 版。
+- 部署前比对：线上旧版与 main 只差 ICONS 行和 BUILTIN 的 JSON 排版（内容相同），没有仓库外的改动。
+- 回滚：Cloudflare 后台 liuzi-coach → Deployments 选上一版 fd803bdd 即可。
+- 线上检查通过：mianshi / qiuzhi / liuxue / llms.txt / sitemap / robots、kouyu 首页与 Presentation 入口。
