@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>樱聘 · Cherry Pick</title>
+<title>樱答 · Cherry Pick</title>
 <meta name="theme-color" content="#18213A">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icon-180.png">
-<meta name="apple-mobile-web-app-title" content="樱聘">
+<meta name="apple-mobile-web-app-title" content="樱答">
 <style>
 /*__BASE_CSS__*/
 /* ===== 面试站专用 ===== */
@@ -304,7 +304,7 @@ const esc=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 let lang=LS.get("lang")==="en"?"en":"zh";
 // 品牌名（暂定）：只改这里，页面标题、顶栏、入口页都会跟着变
-const BRAND={zh:"樱聘",en:"Cherry Hire",job:["求职面","Jobs"],ap:["留学面","Grad School"]};
+const BRAND={zh:"樱答",en:"Yingda",job:["求职面","Jobs"],ap:["留学面","Grad School"]};
 const T={zh:{
  brand:BRAND.zh+" · "+BRAND.job[0],navHome:"练习",navMe:"我的",
  pickEy:"Interview Prep · Cherry Pick",pickH:"你要准备<br>哪一种<em>面试</em>？",pickP:"两条线共用同一套 AI 面试官和评分，题库、计时和价格各自独立。",

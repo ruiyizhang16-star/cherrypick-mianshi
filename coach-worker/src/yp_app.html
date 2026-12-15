@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>樱聘 · 练习</title>
+<title>樱答 · 练习</title>
 <meta name="theme-color" content="#18213A">
 <meta name="robots" content="noindex">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icon-180.png">
-<meta name="apple-mobile-web-app-title" content="樱聘">
+<meta name="apple-mobile-web-app-title" content="樱答">
 <style>
 /*__YP_CSS__*/
 /* ===== 练习 App ===== */
@@ -223,7 +223,7 @@ textarea.inp{min-height:150px;line-height:1.6;resize:vertical}
 </head>
 <body class="app">
 <header class="top atop"><div class="wrap topin">
- <a class="logo" href="/" aria-label="樱聘 首页"><span class="lg">樱聘</span><span class="by">by Cherry Pick</span></a>
+ <a class="logo" href="/" aria-label="樱答 首页"><span class="lg">樱答</span><span class="by">by Cherry Pick</span></a>
  <div class="seg" role="group" aria-label="切换练习线" id="seg"><button data-line="ap">留学面</button><button data-line="job">求职面</button></div>
  <nav class="anav" aria-label="主导航"><a href="#/home" data-nav="home">练习</a><a href="#/rec" data-nav="rec">记录</a><a href="#/me" data-nav="me">我的</a></nav>
 </div></header>
@@ -334,7 +334,7 @@ $$("[data-nav]").forEach(a=>a.addEventListener("click",e=>{if(a.dataset.nav==="h
 // ---------- 注册 / 登录 ----------
 function authView(mode){
  const inv=LS.get("yp_inv")||"";
- setView(`<div class="authbox"><h1>${mode==="signup"?"注册樱聘":"登录樱聘"}</h1><p class="note">一个账号，留学面和求职面都能用。注册就有免费体验：留学面 5 次打分，求职面 3 次。</p>
+ setView(`<div class="authbox"><h1>${mode==="signup"?"注册樱答":"登录樱答"}</h1><p class="note">一个账号，留学面和求职面都能用。注册就有免费体验：留学面 5 次打分，求职面 3 次。</p>
  <div class="atabs" role="tablist"><button data-m="signup" aria-pressed="${mode==="signup"}">注册</button><button data-m="login" aria-pressed="${mode==="login"}">登录</button></div>
  <form class="form" id="af" novalidate>
   <label>邮箱<input class="inp" id="aEm" type="email" autocomplete="email" inputmode="email" value="${esc(LS.get("yp_email")||"")}" required></label>

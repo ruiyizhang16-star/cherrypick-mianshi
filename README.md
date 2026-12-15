@@ -5,7 +5,7 @@
 | 网站 | 域名 | 前端文件 |
 |---|---|---|
 | 留子口语陪练（场景对话 + Presentation 陪练） | kouyu.cherrypick.cc | `coach-worker/src/app.html` |
-| 樱聘（英文面试陪练）：首页选方向；求职面 `/qiuzhi`；留学面 `/liuxue` | mianshi.cherrypick.cc | `coach-worker/src/iv.html` |
+| 樱答（英文面试陪练）：首页选方向；求职面 `/qiuzhi`；留学面 `/liuxue` | mianshi.cherrypick.cc | `coach-worker/src/iv.html` |
 
 没有框架、没有 npm 依赖：前端是单文件 HTML + 原生 JS，后端是一个 Worker + D1 数据库。
 
@@ -55,7 +55,7 @@ tests/iv-flow/        回归测试（假 AI + 无头浏览器）：面试作答�
 
 ## 品牌名、入口和设备规则
 
-- 面试站品牌名（暂定「樱聘」）：改 `iv.html` 里的 `BRAND` 常量，以及 `seo_server.js` 里 `SEO` 的文案。
+- 面试站品牌名（暂定「樱答」）：改 `iv.html` 里的 `BRAND` 常量，以及 `seo_server.js` 里 `SEO` 的文案。
 - 入口：`/` 让用户先选方向；`/qiuzhi` 求职面试、`/liuxue` 留学申请面试，各自的文案、题库预览和价格不同，后台和评分共用。登录后网址会自动换成码对应的那条线。
 - 兑换码设备：`worker_src.js` 顶部 `MAX_DEVICES = 3`（最多绑 3 台）、`MAX_ONLINE = 2`（同一时间最多 2 台在用，10 分钟没操作自动让出）。后台「解绑」会同时清空。
 

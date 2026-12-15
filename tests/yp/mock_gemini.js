@@ -1,4 +1,4 @@
-// 假 Gemini（樱聘测试用）：评分、转写、简历出题、JD 出题、提纲都返回固定格式。/tmp/mock_mode.json 可切换故障
+// 假 Gemini（樱答测试用）：评分、转写、简历出题、JD 出题、提纲都返回固定格式。/tmp/mock_mode.json 可切换故障
 const http=require('http'),fs=require('fs');
 const mode=()=>{try{return JSON.parse(fs.readFileSync('/tmp/mock_mode.json','utf8'))}catch(e){return {}}};
 const GOOD=`SCORE: 6

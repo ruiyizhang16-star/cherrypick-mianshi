@@ -32,7 +32,7 @@
 
 ## 2026-12-15 第二批（同一分支，未部署）
 - 口语站新增 Presentation 陪练（pres_server.js + app.html 末尾 Presentation 模块）。[已验证：本地假 AI 全流程；待验证：真 Gemini 生成质量、真手机录音、PPTX 实际文件]
-- 面试站分两条线：/ 选方向、/qiuzhi 求职、/liuxue 留学；品牌暂定「樱聘 by Cherry Pick」（iv.html BRAND 常量）。[已验证：本地截图]
+- 面试站分两条线：/ 选方向、/qiuzhi 求职、/liuxue 留学；品牌暂定「樱答 by Cherry Pick」（iv.html BRAND 常量）。[已验证：本地截图]
 - 兑换码：3 台设备、同时 2 台在用（cc 12-15 决定）。[已验证：本地 devices_test.sh]
 - GEO：入口页服务器端写入标题/描述/canonical/JSON-LD/静态介绍+FAQ，新增 /llms.txt /robots.txt /sitemap.xml（seo_server.js）。[待做：上线后到百度/必应站长平台提交 sitemap]
 - cc 12-15 决定：暂不做自动续费。
@@ -79,11 +79,11 @@
 - 回滚：Cloudflare 后台 liuzi-coach → Deployments 选上一版 fd803bdd 即可。
 - 线上检查通过：mianshi / qiuzhi / liuxue / llms.txt / sitemap / robots、kouyu 首页与 Presentation 入口。
 
-## 樱聘（分支 feat/yingpin，2026-12-15，未部署）
-面试站改成「樱聘 by Cherry Pick」：一个账号，留学面 + 求职面两条线。mianshi.* 和 yingpin.* 都走这里。
+## 樱答（分支 feat/yingpin，2026-12-15，未部署）
+面试站改成「樱答 by Cherry Pick」：一个账号，留学面 + 求职面两条线。mianshi.* 和 yingpin.* 都走这里。
 - 新文件：`yp_bank.js`（细分题库：留学面 19 个方向 126 题、求职面 9 类 58 题，每类有面经规律和常见坑，自写）、`yp_server.js`（账号、兑换、邀请、设备、官网页面、llms.txt/sitemap/Schema）、`yp_app.html`（练习 App，/app）、`yp.css`（官网和 App 共用样式）。
 - 页面：`/` 首页、`/liuxue` `/qiuzhi`、`/bank/<方向>`、`/pricing`、`/faq`、`/app`（练习）、`/classic`（旧版兑换码页面，老学员还能用）。
-- 账号：邮箱+密码（PBKDF2），兑换码在「我的」里充值天数到账号；兑换后旧码不能再在旧页面登录，练习记录迁到账号。最多 3 台设备、同一时间 2 台在练、每 7 天自助移除 2 次。邀请：被邀请人首次兑换付费码，双方各 +7 天（每月上限 10 次）。没有邮箱验证：忘记密码 → 小红书私信 → 后台「樱聘账号」重置临时密码。
+- 账号：邮箱+密码（PBKDF2），兑换码在「我的」里充值天数到账号；兑换后旧码不能再在旧页面登录，练习记录迁到账号。最多 3 台设备、同一时间 2 台在练、每 7 天自助移除 2 次。邀请：被邀请人首次兑换付费码，双方各 +7 天（每月上限 10 次）。没有邮箱验证：忘记密码 → 小红书私信 → 后台「樱答账号」重置临时密码。
 - 价格只改 `yp_server.js` 里的 `YP_PLANS`（冲刺卡 29.9/14 天、月卡 49、季卡 99、全家桶 149，cc 未最终确认）。码前缀：AP-/IV- 冲刺，APM-/IVM- 月卡，APQ-/IVQ- 季卡，YP- 全家桶。
 - 评分：题库题会把该专业「考官想听到的」和「常见坑」放进提示词，返回 VERDICT（一句话判断）和 REWRITE（用学员经历改写，[方括号] 是待补信息）。
 - 测试：`tests/yp/start.sh ../../coach-worker` 后 `node flow.js /tmp/shots`（注册、题库作答、评分不完整/AI 500 可重试、正常出报告、截图）。旧的 `tests/iv-flow` 现在测 `/classic`。

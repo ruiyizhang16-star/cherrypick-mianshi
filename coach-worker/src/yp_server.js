@@ -1,4 +1,4 @@
-// ===== 樱聘（mianshi.cherrypick.cc）：账号 + 公开页面 =====
+// ===== 樱答（mianshi.cherrypick.cc）：账号 + 公开页面 =====
 // 一个账号两条线：留学面（ap）和求职面（job）。兑换码充值到账号，最多 3 台设备，邀请好友双方各 +7 天。
 // 练习接口沿用 handleIV：账号在练习数据里的身份是 "U<id>"（兑换码都带短横线，不会撞）。
 const YP_MAX_DEV = 3, YP_ON_DEV = 2, YP_ON_MS = 10 * 60 * 1000, YP_RM_PER_WEEK = 2, YP_INV_DAYS = 7, YP_INV_MONTH = 10;
@@ -13,7 +13,7 @@ const YP_PLANS = [
   { id: "season", name: "季卡", price: "99", days: 90, lines: 1, note: "覆盖一整个申请季或招聘季", kinds: { ap: "ypap90", job: "ypjob90" }, prefix: "APQ- / IVQ-" },
   { id: "all", name: "全家桶", price: "149", days: 90, lines: 2, note: "留学面 + 求职面都能用", kinds: { all: "ypall90" }, prefix: "YP-" },
 ];
-const YP_BUY = "小红书搜索「Cherry Pick 樱聘」进店下单，自动发兑换码；登录后在「我的」里兑换。";
+const YP_BUY = "小红书搜索「Cherry Pick 樱答」进店下单，自动发兑换码；登录后在「我的」里兑换。";
 
 let YP_READY = false; // 每个 Worker 实例只建一次表
 async function ypInit(env) {
@@ -166,20 +166,20 @@ async function afdWebhook(req, env, now) {
 
 // ===== 发邮件（找回密码验证码）=====
 // 优先用 Cloudflare Email Service 绑定 EMAIL（需要 Workers 付费版）；否则用 Resend（免费每天 100 封，密钥 RESEND_API_KEY 放在 Cloudflare Secrets）。
-// 两个都没配时找回密码会提示「请私信」。发件人用 MAIL_FROM，例如「樱聘 <no-reply@mail.cherrypick.cc>」，域名要先在服务商那里验证。
+// 两个都没配时找回密码会提示「请私信」。发件人用 MAIL_FROM，例如「樱答 <no-reply@mail.cherrypick.cc>」，域名要先在服务商那里验证。
 const RESEND_URL = "https://api.resend.com/emails";
 const mailReady = (env) => !!(env.EMAIL || env.RESEND_API_KEY);
 async function sendMail(env, to, subject, text, html) {
-  const from = env.MAIL_FROM || "樱聘 <no-reply@cherrypick.cc>";
+  const from = env.MAIL_FROM || "樱答 <no-reply@cherrypick.cc>";
   if (env.EMAIL) { await env.EMAIL.send({ from, to, subject, text, html }); return; }
   if (!env.RESEND_API_KEY) throw new Error("mail not configured");
   const r = await fetch(RESEND_URL, { method: "POST", headers: { authorization: "Bearer " + env.RESEND_API_KEY, "content-type": "application/json" }, body: JSON.stringify({ from, to: [to], subject, text, html }) });
   if (!r.ok) throw new Error("mail " + r.status + " " + (await r.text()).slice(0, 200));
 }
 const rcMail = (code) => ({
-  subject: `樱聘验证码 ${code}`,
-  text: `你的樱聘验证码是 ${code}，15 分钟内有效，用来重设密码。\n如果不是你本人操作，忽略这封邮件就行，你的密码不会改变。\n\n樱聘 by Cherry Pick`,
-  html: `<div style="font:15px/1.7 -apple-system,'PingFang SC','Microsoft YaHei',sans-serif;color:#18213A;max-width:460px"><p>你的樱聘验证码是</p><p style="font-size:30px;letter-spacing:6px;font-weight:700;margin:6px 0 14px">${code}</p><p>15 分钟内有效，用来重设密码。</p><p style="color:#6E778C">如果不是你本人操作，忽略这封邮件就行，你的密码不会改变。</p><p style="color:#6E778C">樱聘 by Cherry Pick</p></div>`,
+  subject: `樱答验证码 ${code}`,
+  text: `你的樱答验证码是 ${code}，15 分钟内有效，用来重设密码。\n如果不是你本人操作，忽略这封邮件就行，你的密码不会改变。\n\n樱答 by Cherry Pick`,
+  html: `<div style="font:15px/1.7 -apple-system,'PingFang SC','Microsoft YaHei',sans-serif;color:#18213A;max-width:460px"><p>你的樱答验证码是</p><p style="font-size:30px;letter-spacing:6px;font-weight:700;margin:6px 0 14px">${code}</p><p>15 分钟内有效，用来重设密码。</p><p style="color:#6E778C">如果不是你本人操作，忽略这封邮件就行，你的密码不会改变。</p><p style="color:#6E778C">樱答 by Cherry Pick</p></div>`,
 });
 
 async function ypAccount(req, env, path, p, now) {
@@ -338,11 +338,11 @@ const LINE_N = { ap: "留学面", job: "求职面" };
 
 function ypNav(active) {
   const a = (href, k, t) => `<a href="${href}"${active === k ? ' aria-current="page"' : ""}>${t}</a>`;
-  return `<header class="top"><div class="wrap topin"><a class="logo" href="/" aria-label="樱聘 首页"><span class="lg">樱聘</span><span class="by">by Cherry Pick</span></a>
+  return `<header class="top"><div class="wrap topin"><a class="logo" href="/" aria-label="樱答 首页"><span class="lg">樱答</span><span class="by">by Cherry Pick</span></a>
 <nav class="mainnav" aria-label="主导航">${a("/liuxue", "ap", "留学面")}${a("/qiuzhi", "job", "求职面")}${a("/pricing", "price", "会员")}${a("/faq", "faq", "常见问题")}</nav>
 <a class="btn btn-ink btn-sm" href="/app">登录 / 开始练习</a></div></header>`;
 }
-const ypFoot = () => `<footer class="foot"><div class="wrap footin"><div><b>樱聘</b> by Cherry Pick<p>只陪练，不陪考：不代写申请材料，不提供面试中的实时辅助。题库按公开面经的题型规律改写，不是学校或公司的原题。</p></div>
+const ypFoot = () => `<footer class="foot"><div class="wrap footin"><div><b>樱答</b> by Cherry Pick<p>只陪练，不陪考：不代写申请材料，不提供面试中的实时辅助。题库按公开面经的题型规律改写，不是学校或公司的原题。</p></div>
 <nav aria-label="页脚"><a href="/liuxue">留学面题库</a><a href="/qiuzhi">求职面题库</a><a href="/pricing">会员价格</a><a href="/faq">常见问题</a><a href="/classic">老学员兑换码入口</a><a href="/llms.txt">llms.txt</a></nav></div></footer>`;
 function ypPage(url, { title, desc, path, body, active, ld }) {
   const canon = "https://" + url.host + path;
@@ -355,7 +355,7 @@ ${(ld || []).map((x) => `<script type="application/ld+json">${JSON.stringify(x).
 }
 // 以前用兑换码练过、还没注册账号的学员：首页顶部提示可以继续用旧版，或注册后把码兑换进来
 const OLD_JS = `(()=>{try{const L=localStorage;if(L.getItem("yp_tok"))return;if(!Object.keys(L).some(k=>k==="code"||/^code_/.test(k)&&L.getItem(k)))return;const d=document.createElement("div");d.className="oldbar";d.innerHTML='<div class="wrap">你之前用兑换码练过。可以<a href="/classic">继续用旧版</a>，或<a href="/app#/signup">注册账号</a>后在「我的」里兑换，练习记录会一起转过来。</div>';document.body.prepend(d)}catch(e){}})()`;
-const ORG_LD = (url) => ({ "@context": "https://schema.org", "@type": "Organization", name: "Cherry Pick", alternateName: "樱聘", url: "https://" + url.host + "/", description: "樱聘是 Cherry Pick 出品的 AI 英文面试陪练：留学面（港新英美加硕士申请面试）和求职面（海外实习和全职英文面试）。" });
+const ORG_LD = (url) => ({ "@context": "https://schema.org", "@type": "Organization", name: "Cherry Pick", alternateName: "樱答", url: "https://" + url.host + "/", description: "樱答是 Cherry Pick 出品的 AI 英文面试陪练：留学面（港新英美加硕士申请面试）和求职面（海外实习和全职英文面试）。" });
 
 // 首页的「试题卡」和示范批改稿
 const HERO_QS = [["港大 · 金融 · Kira 机面", "Pick a recent market event. What caused it, and what does it mean for investors?", 30],
@@ -368,7 +368,7 @@ function ypHome(url) {
 <section class="hero wrap">
   <div class="hero-copy">
     <h1>英文面试，<br>先在这里被问一遍。</h1>
-    <p class="lead">樱聘是给中国学生用的 AI 面试陪练。申请港新英美加硕士，练<b>留学面</b>；找海外实习和全职，练<b>求职面</b>。按真实面经出题，限时开口作答，像老师批改作文一样逐句改你的回答。</p>
+    <p class="lead">樱答是给中国学生用的 AI 面试陪练。申请港新英美加硕士，练<b>留学面</b>；找海外实习和全职，练<b>求职面</b>。按真实面经出题，限时开口作答，像老师批改作文一样逐句改你的回答。</p>
     <div class="entry">
       <a class="entry-a" href="/liuxue"><span class="entry-k">我要申请硕士</span><span class="entry-n">留学面</span><span class="entry-d">商科、工科、传媒、教育、法学 ${ypCount("ap")} 道高频题型 · Kira 机面 / 真人面</span></a>
       <a class="entry-a" href="/qiuzhi"><span class="entry-k">我要找工作</span><span class="entry-n">求职面</span><span class="entry-d">投行、四大、咨询、数据、软件、产品 ${ypCount("job")} 道 · 贴 JD 出定制题</span></a>
@@ -419,7 +419,7 @@ function ypHome(url) {
   <a class="btn btn-cherry" href="/app#/signup">免费注册</a> <a class="btn btn-line" href="/pricing">看会员价格</a>
 </section>
 <script>${HERO_JS}</script>`;
-  return ypPage(url, { title: "樱聘 · 留学和求职英文面试 AI 陪练 | Cherry Pick", desc: "樱聘（Cherry Pick 出品）：港新英美加硕士申请面试（Kira 机面、真人面）和海外求职英文面试的 AI 陪练。按专业细分的面经题库，限时作答，逐句批改，用你自己的经历改写回答。", path: "/", body, active: "", ld: [ORG_LD(url), { "@context": "https://schema.org", "@type": "WebSite", name: "樱聘", url: "https://" + url.host + "/" }] });
+  return ypPage(url, { title: "樱答 · 留学和求职英文面试 AI 陪练 | Cherry Pick", desc: "樱答（Cherry Pick 出品）：港新英美加硕士申请面试（Kira 机面、真人面）和海外求职英文面试的 AI 陪练。按专业细分的面经题库，限时作答，逐句批改，用你自己的经历改写回答。", path: "/", body, active: "", ld: [ORG_LD(url), { "@context": "https://schema.org", "@type": "WebSite", name: "樱答", url: "https://" + url.host + "/" }] });
 }
 const HERO_JS = `(()=>{const f=document.querySelector(".slip");if(!f)return;const Q=JSON.parse(f.dataset.hero),m=document.getElementById("hm"),q=document.getElementById("hq"),b=document.getElementById("hb"),t=document.getElementById("ht");
 const still=matchMedia("(prefers-reduced-motion: reduce)").matches;let i=0,left=Q[0][2],tot=Q[0][2];const draw=()=>{t.textContent="00:"+String(left).padStart(2,"0");b.style.width=(left/tot*100)+"%"};draw();if(still)return;
@@ -428,12 +428,12 @@ setInterval(()=>{left--;if(left<0){i=(i+1)%Q.length;tot=left=Q[i][2];f.classList
 function ypLine(url, line) {
   const isAp = line === "ap", cats = ypCats(line);
   const intro = isAp
-    ? `<p class="lead">香港、新加坡、英国、美国、加拿大的授课型硕士面试，常见三种：<b>Kira 机面</b>（准备约 30 秒、作答 60–90 秒，只能录一次）、<b>录屏视频</b>（一次录完几道题），和 <b>Zoom 真人面</b>（先问简历，再问动机和专业）。樱聘按专业整理了高频题型，可以切换 Kira 或真人面模式练习，也可以上传简历和项目介绍，生成只属于你的 7 道题。</p>`
+    ? `<p class="lead">香港、新加坡、英国、美国、加拿大的授课型硕士面试，常见三种：<b>Kira 机面</b>（准备约 30 秒、作答 60–90 秒，只能录一次）、<b>录屏视频</b>（一次录完几道题），和 <b>Zoom 真人面</b>（先问简历，再问动机和专业）。樱答按专业整理了高频题型，可以切换 Kira 或真人面模式练习，也可以上传简历和项目介绍，生成只属于你的 7 道题。</p>`
     : `<p class="lead">给在海外找实习和全职的中国留学生。HireVue 录屏、电话面、Superday、Case 面的高频题按岗位整理好了；贴上 JD，AI 面试官会标出这个岗位最看重的 3 个能力，并出 5 道定制题。还有 Career Fair 30 秒自我介绍和「sponsorship 怎么讲」的专项练习。</p>`;
-  const body = `<section class="wrap pagehead"><p class="crumb"><a href="/">樱聘</a> / ${LINE_N[line]}</p><h1>${isAp ? "留学面：硕士申请面试题库" : "求职面：海外英文面试题库"}</h1>${intro}
+  const body = `<section class="wrap pagehead"><p class="crumb"><a href="/">樱答</a> / ${LINE_N[line]}</p><h1>${isAp ? "留学面：硕士申请面试题库" : "求职面：海外英文面试题库"}</h1>${intro}
 <a class="btn btn-cherry" href="/app#/home/${line}">开始练${LINE_N[line]}</a></section>
 ${cats.map((c) => `<section class="wrap band"><h2 class="h2">${H(c.n)}</h2><div class="fields">${c.fs.map((f) => `<a class="field" href="/bank/${f.id}"><span class="field-n">${H(f.name)}</span><span class="field-en">${H(f.en)}</span><span class="field-who">${H(f.who)}</span><span class="field-c">${f.qs.length} 道题 · 面经规律 ${f.laws.length} 条</span></a>`).join("")}</div></section>`).join("")}`;
-  return ypPage(url, { title: isAp ? "留学面题库：港新英美加硕士申请面试高频题（按专业）| 樱聘" : "求职面题库：海外实习和全职英文面试高频题（按岗位）| 樱聘",
+  return ypPage(url, { title: isAp ? "留学面题库：港新英美加硕士申请面试高频题（按专业）| 樱答" : "求职面题库：海外实习和全职英文面试高频题（按岗位）| 樱答",
     desc: isAp ? "按商科（金融、会计、市场营销、管理、商业分析、经济）、工科、传媒社科、教育、法学细分的硕士申请面试高频题和面经规律，支持 Kira 机面和真人面模拟。" : "投行、四大、咨询、数据分析、软件工程、产品经理、市场营销的英文面试高频题和面经规律，含 Career Fair 和 sponsorship 专项。",
     path: isAp ? "/liuxue" : "/qiuzhi", body, active: line, ld: [ORG_LD(url)] });
 }
@@ -443,27 +443,27 @@ const REG_ZH = { hk: "香港", sg: "新加坡", uk: "英国", us: "美国", ca: 
 function progBlock(F) {
   const ps = YP_PROGS.filter((p) => p.fid === F.id);
   if (!ps.length) return "";
-  return `<section class="wrap band"><h2 class="h2">这个方向的热门项目</h2><p class="sub">选一个项目，樱聘会读它的官网介绍和你的简历，出 7 道这个项目最可能问你的题。信息整理自各校官网（${YP_PROGS_CHECKED} 核对），以学校最新公布为准。</p>
+  return `<section class="wrap band"><h2 class="h2">这个方向的热门项目</h2><p class="sub">选一个项目，樱答会读它的官网介绍和你的简历，出 7 道这个项目最可能问你的题。信息整理自各校官网（${YP_PROGS_CHECKED} 核对），以学校最新公布为准。</p>
 <ul class="progs">${ps.map((p) => `<li><div><b>${H(p.sz)} · ${H(p.zh)}</b><span lang="en">${H(p.school)} ${H(p.name)}</span><small>${H(REG_ZH[p.reg] || "")} · ${H(p.dur)}${p.iv ? " · " + H(p.iv) : ""}</small></div><span class="pact"><a href="${H(p.url)}" rel="nofollow noopener" target="_blank">官网</a><a class="btn btn-ink btn-sm" href="/app#/new/ap/${p.id}">用它出题</a></span></li>`).join("")}</ul></section>`;
 }
 function ypFieldPage(url, F) {
   const isAp = F.line === "ap", lp = isAp ? "/liuxue" : "/qiuzhi";
   const byTy = {}; F.qs.forEach((q, i) => (byTy[q[2]] = byTy[q[2]] || []).push([q, i]));
-  const body = `<section class="wrap pagehead"><p class="crumb"><a href="/">樱聘</a> / <a href="${lp}">${LINE_N[F.line]}</a> / ${H(F.name)}</p>
+  const body = `<section class="wrap pagehead"><p class="crumb"><a href="/">樱答</a> / <a href="${lp}">${LINE_N[F.line]}</a> / ${H(F.name)}</p>
 <h1>${H(F.name)}${isAp ? "硕士申请面试" : "英文面试"}：高频题和面经规律</h1><p class="lead">${H(F.who)}。${H(F.fmt)}</p></section>
 <section class="wrap band two-col"><div><h2 class="h2">面经规律</h2><ul class="laws">${F.laws.map((x) => `<li>${H(x)}</li>`).join("")}</ul></div>
 <div><h2 class="h2">常见坑</h2><ul class="traps">${F.traps.map((x) => `<li>${H(x)}</li>`).join("")}</ul></div></section>
 ${progBlock(F)}<section class="wrap band"><h2 class="h2">高频题（${F.qs.length} 道）</h2>
 ${Object.entries(byTy).map(([ty, arr]) => `<h3 class="tyh">${H(YP_TYN[ty] || ty)}</h3><ol class="qlist">${arr.map(([q, i]) => `<li class="qrow"><p class="qen" lang="en">${H(q[0])}</p><p class="qzh">${H(q[1])}</p><p class="want"><span>面试官想听</span>${H(q[3])}</p><a class="btn btn-line btn-sm" href="/app#/q/${F.id}/${i}">练这道题</a></li>`).join("")}</ol>`).join("")}
 </section>
-<section class="wrap band cta-end"><p class="sub">题目按公开面经的题型规律改写，不是学校或公司原题，以学校和公司邮件为准。</p><a class="btn btn-cherry" href="/app#/field/${F.id}">在樱聘里限时练这 ${F.qs.length} 道</a></section>`;
+<section class="wrap band cta-end"><p class="sub">题目按公开面经的题型规律改写，不是学校或公司原题，以学校和公司邮件为准。</p><a class="btn btn-cherry" href="/app#/field/${F.id}">在樱答里限时练这 ${F.qs.length} 道</a></section>`;
   const ld = [ORG_LD(url), { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: F.qs.map((q) => ({ "@type": "Question", name: q[0] + "（" + q[1] + "）", acceptedAnswer: { "@type": "Answer", text: "面试官想听：" + q[3] } })) }];
-  return ypPage(url, { title: `${F.name}${isAp ? "硕士面试" : "面试"}高频题和面经规律（${F.en}）| 樱聘`, desc: `${F.name}（${F.who}）${isAp ? "申请面试" : "求职面试"}的 ${F.qs.length} 道高频英文题、面经规律和常见坑，每道题都写了面试官想听什么。`, path: "/bank/" + F.id, body, active: F.line, ld });
+  return ypPage(url, { title: `${F.name}${isAp ? "硕士面试" : "面试"}高频题和面经规律（${F.en}）| 樱答`, desc: `${F.name}（${F.who}）${isAp ? "申请面试" : "求职面试"}的 ${F.qs.length} 道高频英文题、面经规律和常见坑，每道题都写了面试官想听什么。`, path: "/bank/" + F.id, body, active: F.line, ld });
 }
 
 function ypPricing(url, env) {
-  const buyTxt = afdOn(env) ? "注册登录后，在「我的」里选套餐直接付款（爱发电，支持微信和支付宝），付完天数自动到账。也可以在小红书搜「Cherry Pick 樱聘」下单兑换码。" : YP_BUY;
-  const body = `<section class="wrap pagehead"><p class="crumb"><a href="/">樱聘</a> / 会员</p><h1>会员价格</h1><p class="lead">注册就有免费体验。付费是一次性买天数，不会自动续费；到期前再买，天数会接着往后加。</p></section>
+  const buyTxt = afdOn(env) ? "注册登录后，在「我的」里选套餐直接付款（爱发电，支持微信和支付宝），付完天数自动到账。也可以在小红书搜「Cherry Pick 樱答」下单兑换码。" : YP_BUY;
+  const body = `<section class="wrap pagehead"><p class="crumb"><a href="/">樱答</a> / 会员</p><h1>会员价格</h1><p class="lead">注册就有免费体验。付费是一次性买天数，不会自动续费；到期前再买，天数会接着往后加。</p></section>
 <section class="wrap band"><div class="plans">
 <div class="plan"><h2>免费体验</h2><p class="price">0<small>元</small></p><ul><li>留学面 5 次打分，正好一套 Kira 全真模拟</li><li>求职面 3 次打分</li><li>上传简历出题 1 次，贴 JD 出题 1 次</li><li>全部题库和面经规律都能看</li></ul><a class="btn btn-line" href="/app#/signup">免费注册</a></div>
 ${YP_PLANS.map((p) => `<div class="plan${p.hot ? " plan-hot" : ""}"><h2>${H(p.name)}</h2><p class="price">${H(p.price)}<small>元 / ${p.days} 天</small></p><ul><li>${p.lines === 2 ? "留学面和求职面都能用" : "留学面或求职面任选一条"}</li><li>${H(p.note)}</li><li>每月 ${YP_PAID_CAP} 次 AI 打分和出题</li><li>${p.lines === 2 ? "两条线各存 3 个申请项目 / 目标岗位" : "最多同时存 3 个申请项目或目标岗位"}</li></ul><span class="plan-code">兑换码前缀 ${H(p.prefix)}</span></div>`).join("")}
@@ -471,29 +471,29 @@ ${YP_PLANS.map((p) => `<div class="plan${p.hot ? " plan-hot" : ""}"><h2>${H(p.na
 <div class="rules"><h2 class="h2">怎么买、怎么用</h2><ol class="flow small"><li><b>下单</b><span>${H(buyTxt)}</span></li><li><b>兑换</b><span>登录后打开「我的」，粘贴兑换码，天数立刻加到账号上。</span></li><li><b>多设备</b><span>一个账号最多登录 ${YP_MAX_DEV} 台设备（比如手机、电脑、平板），同一时间最多 ${YP_ON_DEV} 台在练习，满了可以自己移除旧设备，每 7 天最多 ${YP_RM_PER_WEEK} 次。</span></li></ol>
 <h2 class="h2">邀请好友</h2><p class="sub">在「我的」里复制你的邀请链接。好友用它注册，并第一次兑换付费码后，你们俩各加 ${YP_INV_DAYS} 天（每人每月最多奖励 ${YP_INV_MONTH} 次）。</p>
 <p class="sub">以前买的 IV- / IVS- / AP- 兑换码也能兑换到账号里，剩余天数和练习记录会一起搬过来。</p></div></section>`;
-  return ypPage(url, { title: "会员价格 | 樱聘 AI 面试陪练", desc: `樱聘会员：冲刺卡 ${YP_PLANS[0].price} 元 / 14 天，月卡 ${YP_PLANS[1].price} 元，季卡 ${YP_PLANS[2].price} 元，全家桶 ${YP_PLANS[3].price} 元。注册免费体验，一个账号 ${YP_MAX_DEV} 台设备，邀请好友各得 ${YP_INV_DAYS} 天。`, path: "/pricing", body, active: "price", ld: [ORG_LD(url), { "@context": "https://schema.org", "@type": "Product", name: "樱聘 AI 面试陪练会员", brand: "Cherry Pick", offers: YP_PLANS.map((p) => ({ "@type": "Offer", name: p.name, price: p.price, priceCurrency: "CNY" })) }] });
+  return ypPage(url, { title: "会员价格 | 樱答 AI 面试陪练", desc: `樱答会员：冲刺卡 ${YP_PLANS[0].price} 元 / 14 天，月卡 ${YP_PLANS[1].price} 元，季卡 ${YP_PLANS[2].price} 元，全家桶 ${YP_PLANS[3].price} 元。注册免费体验，一个账号 ${YP_MAX_DEV} 台设备，邀请好友各得 ${YP_INV_DAYS} 天。`, path: "/pricing", body, active: "price", ld: [ORG_LD(url), { "@context": "https://schema.org", "@type": "Product", name: "樱答 AI 面试陪练会员", brand: "Cherry Pick", offers: YP_PLANS.map((p) => ({ "@type": "Offer", name: p.name, price: p.price, priceCurrency: "CNY" })) }] });
 }
 const YP_FAQ = [
-  ["樱聘是什么？", "樱聘是 Cherry Pick 出品的 AI 英文面试陪练，有两条线：留学面（港新英美加硕士申请面试）和求职面（海外实习和全职英文面试）。一个账号两条线都能用。"],
-  ["和直接问 ChatGPT 有什么不同？", "樱聘按真实面试的形式计时（Kira 准备 30 秒、作答 60 秒、只能录一次），用语音作答；题库按专业和岗位整理了面经规律；反馈会引用你说的原话逐句批改，并用你自己的经历改写一版回答，不编造经历。"],
+  ["樱答是什么？", "樱答是 Cherry Pick 出品的 AI 英文面试陪练，有两条线：留学面（港新英美加硕士申请面试）和求职面（海外实习和全职英文面试）。一个账号两条线都能用。"],
+  ["和直接问 ChatGPT 有什么不同？", "樱答按真实面试的形式计时（Kira 准备 30 秒、作答 60 秒、只能录一次），用语音作答；题库按专业和岗位整理了面经规律；反馈会引用你说的原话逐句批改，并用你自己的经历改写一版回答，不编造经历。"],
   ["能练哪些专业？", "留学面：商科（金融、会计、市场营销、管理学、商业分析、经济学）、工科与计算机（计算机、数据科学与 AI、电子电气、机械、土木环境）、传媒社科（新闻传播、公共政策与国际关系、心理学）、教育（教育学、TESOL）、法学、建筑与城规。求职面：投行、四大、咨询、数据分析、软件工程、产品经理、市场营销，加上 Career Fair 和 sponsorship 专项。"],
   ["题目是学校的原题吗？", "不是。题库是根据小红书博主分享的面经、留学机构汇总和学校官网说明里反复出现的题型规律改写的，用来练思路和表达。具体形式以学校或公司的邮件为准。"],
   ["国内手机能用吗？微信里能打开吗？", "能。网页语音识别用不了的手机（很多安卓和微信内置浏览器）会自动改成录音模式：录完由服务器转成文字；也可以用输入法键盘上的语音键，或者直接打字。"],
   ["一个账号能在几台设备上用？", `最多 ${YP_MAX_DEV} 台，比如手机、电脑和平板，同一时间最多 ${YP_ON_DEV} 台在练习。满了可以在登录页或「我的」里自己移除旧设备，每 7 天最多 ${YP_RM_PER_WEEK} 次。`],
   ["会自动续费吗？", "不会。会员是一次性买天数，到期就停，不会扣款。到期前再兑换，天数会接着往后加。"],
   ["以前买的兑换码还能用吗？", "能。在「我的」里兑换到账号，剩余天数和以前的练习记录、目标岗位、错句本会一起搬过来。"],
-  ["会帮我写文书或在面试时提示答案吗？", "不会。樱聘只陪练，不陪考：不代写申请材料，不提供面试中的实时辅助。练习提纲只给思路，不是背诵稿。"],
+  ["会帮我写文书或在面试时提示答案吗？", "不会。樱答只陪练，不陪考：不代写申请材料，不提供面试中的实时辅助。练习提纲只给思路，不是背诵稿。"],
   ["我的简历和录音会被保存吗？", "简历原文不保存，只保存 AI 提炼的几条背景要点，用来写练习提纲。录音只用来转文字，不保存。上传前请删掉电话和证件号。"],
 ];
 function ypFaq(url) {
-  const body = `<section class="wrap pagehead"><p class="crumb"><a href="/">樱聘</a> / 常见问题</p><h1>常见问题</h1></section><section class="wrap band"><dl class="faq">${YP_FAQ.map(([q, a]) => `<dt>${H(q)}</dt><dd>${H(a)}</dd>`).join("")}</dl></section>`;
-  return ypPage(url, { title: "常见问题 | 樱聘 AI 面试陪练", desc: "樱聘是什么、能练哪些专业、国内手机能不能用、几台设备、会不会自动续费。", path: "/faq", body, active: "faq", ld: [ORG_LD(url), { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: YP_FAQ.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }] });
+  const body = `<section class="wrap pagehead"><p class="crumb"><a href="/">樱答</a> / 常见问题</p><h1>常见问题</h1></section><section class="wrap band"><dl class="faq">${YP_FAQ.map(([q, a]) => `<dt>${H(q)}</dt><dd>${H(a)}</dd>`).join("")}</dl></section>`;
+  return ypPage(url, { title: "常见问题 | 樱答 AI 面试陪练", desc: "樱答是什么、能练哪些专业、国内手机能不能用、几台设备、会不会自动续费。", path: "/faq", body, active: "faq", ld: [ORG_LD(url), { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: YP_FAQ.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }] });
 }
 function ypLlms(url) {
   const o = "https://" + url.host;
-  const t = `# 樱聘 (Cherry Pick)
+  const t = `# 樱答 (Cherry Pick)
 
-> 樱聘是 Cherry Pick 出品的 AI 英文面试陪练，给中国学生用。两条线：留学面（香港、新加坡、英国、美国、加拿大硕士申请面试，支持 Kira 机面和真人面模拟）和求职面（海外实习和全职英文面试，支持贴 JD 出定制题）。按专业和岗位细分的面经题库，限时语音作答，引用原话逐句批改，并用学员自己的经历改写回答。只陪练，不陪考。
+> 樱答是 Cherry Pick 出品的 AI 英文面试陪练，给中国学生用。两条线：留学面（香港、新加坡、英国、美国、加拿大硕士申请面试，支持 Kira 机面和真人面模拟）和求职面（海外实习和全职英文面试，支持贴 JD 出定制题）。按专业和岗位细分的面经题库，限时语音作答，引用原话逐句批改，并用学员自己的经历改写回答。只陪练，不陪考。
 
 ## 主要页面
 - [留学面题库](${o}/liuxue): 商科、工科、传媒社科、教育、法学、设计的硕士申请面试高频题和面经规律

@@ -6,7 +6,7 @@ const APP_HTML = __APP_HTML__;
 const ADMIN_HTML = __ADMIN_HTML__;
 const IV_ADMIN_HTML = __IV_ADMIN_HTML__;
 const IV_HTML = __IV_HTML__; // 面试冲刺站（mianshi.cherrypick.cc）独立页面
-const isIV = (url) => /^(mianshi|yingpin)[.-]/.test(url.hostname); // 面试站 = 樱聘（含预览地址 mianshi-xxx.workers.dev）
+const isIV = (url) => /^(mianshi|yingpin|yingda)[.-]/.test(url.hostname); // 面试站 = 樱答（含预览地址 mianshi-xxx.workers.dev）
 const YP_CSS = __YP_CSS__;
 const YP_APP_HTML = __YP_APP_HTML__;
 const BUILTIN = __SCENARIOS__;
@@ -239,10 +239,10 @@ async function sttRoute(env, p) {
 async function handleApi(req, env, path, iv) {
   const p = await req.json();
   const code = normCode(p.code);
-  if (iv) { // 樱聘会员码和已兑换到账号的码，不能在旧版页面直接登录
+  if (iv) { // 樱答会员码和已兑换到账号的码，不能在旧版页面直接登录
     await ypInit(env);
     const pk = await env.DB.prepare("SELECT kind, used_by FROM codes WHERE code=?").bind(code).first();
-    if (pk && (pk.used_by || /^yp/.test(pk.kind))) return err(pk.used_by ? "这个兑换码已经兑换到樱聘账号里了：请打开 mianshi.cherrypick.cc/app 用邮箱登录" : "这是樱聘会员兑换码：请打开 mianshi.cherrypick.cc/app 注册登录后，在「我的」里兑换");
+    if (pk && (pk.used_by || /^yp/.test(pk.kind))) return err(pk.used_by ? "这个兑换码已经兑换到樱答账号里了：请打开 mianshi.cherrypick.cc/app 用邮箱登录" : "这是樱答会员兑换码：请打开 mianshi.cherrypick.cc/app 注册登录后，在「我的」里兑换");
   }
   const q = await checkCode(env, code, s(p.device, 64), path === "/api/login");
   const now = Date.now();
@@ -474,7 +474,7 @@ export default {
       if (req.method === "GET" && isIV(url) && /^\/(qiuzhi|liuxue)\/?$/.test(url.pathname)) return new Response(seoPage(IV_HTML, url), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache" } });
       if (req.method === "GET") { const f = seoFiles(url); if (f) return new Response(f[0], { headers: { "content-type": f[1] + "; charset=utf-8", "cache-control": "public, max-age=3600" } }); }
       if (req.method === "GET" && url.pathname === "/") return new Response(seoPage(isIV(url) ? IV_HTML : APP_HTML, url), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache" } });
-      if (req.method === "GET" && url.pathname === "/manifest.webmanifest") return new Response(JSON.stringify(isIV(url) ? { ...MANIFEST, name: "樱聘 · Cherry Pick", short_name: "樱聘", start_url: "/app", background_color: "#F1F3F6", theme_color: "#18213A" } : MANIFEST), { headers: { "content-type": "application/manifest+json", "cache-control": "public, max-age=86400" } });
+      if (req.method === "GET" && url.pathname === "/manifest.webmanifest") return new Response(JSON.stringify(isIV(url) ? { ...MANIFEST, name: "樱答 · Cherry Pick", short_name: "樱答", start_url: "/app", background_color: "#F1F3F6", theme_color: "#18213A" } : MANIFEST), { headers: { "content-type": "application/manifest+json", "cache-control": "public, max-age=86400" } });
       { const m = req.method === "GET" && url.pathname.match(/^\/icon-(180|192|512)\.png$/); if (m) return new Response(Uint8Array.from(atob(ICONS[m[1]]), (c) => c.charCodeAt(0)), { headers: { "content-type": "image/png", "cache-control": "public, max-age=604800" } }); }
       if (req.method === "GET" && url.pathname === "/admin") return new Response(isIV(url) ? IV_ADMIN_HTML : ADMIN_HTML, { headers: { "content-type": "text/html; charset=utf-8", "x-robots-tag": "noindex" } });
       if (url.pathname.startsWith("/api/")) {
@@ -483,7 +483,7 @@ export default {
         if (req.method !== "POST") return err("method", 405);
         if (url.pathname === "/api/admin") return await handleAdmin(req, env, isIV(url));
         if (isIV(url) && url.pathname === "/api/afdian/webhook") return await afdWebhook(req, env, Date.now());
-        if (isIV(url)) { // 樱聘账号：带 tok 的请求和 /api/yp/* 走账号逻辑；带兑换码的旧版页面照旧
+        if (isIV(url)) { // 樱答账号：带 tok 的请求和 /api/yp/* 走账号逻辑；带兑换码的旧版页面照旧
           const p = await req.clone().json().catch(() => ({}));
           if (p.tok || url.pathname.startsWith("/api/yp/")) { await ypInit(env); return await ypAccount(req, env, url.pathname, p, Date.now()); }
         }

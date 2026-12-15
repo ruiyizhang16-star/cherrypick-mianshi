@@ -1,4 +1,4 @@
-// 樱聘端到端：公开页截图 + 注册 → 题库 → 打字作答 → 批改页 → 故障恢复 → Kira 模拟 → 我的
+// 樱答端到端：公开页截图 + 注册 → 题库 → 打字作答 → 批改页 → 故障恢复 → Kira 模拟 → 我的
 const {chromium}=require('/opt/node22/lib/node_modules/playwright');
 const fs=require('fs');const OUT=process.argv[2]||'/tmp/shots';fs.mkdirSync(OUT,{recursive:true});
 const setMode=m=>fs.writeFileSync('/tmp/mock_mode.json',JSON.stringify(m));

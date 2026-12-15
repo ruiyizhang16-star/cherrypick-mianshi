@@ -1,7 +1,7 @@
 // ===== 面试冲刺站（mianshi.cherrypick.cc）=====
 // 码：interview(IV-) 冲刺卡 14 天；ivseason(IVS-) 春招季卡 90 天、限席位；ivtrial(IVT-) 体验 1 次
 // 只陪练，不陪考：不做面试中的实时辅助
-const IV_KINDS = ["interview", "ivseason", "ivtrial", "apply", "aptrial", "ypap30", "ypjob30", "ypap90", "ypjob90", "ypall90"]; // yp* = 樱聘会员码，只能兑换到账号
+const IV_KINDS = ["interview", "ivseason", "ivtrial", "apply", "aptrial", "ypap30", "ypjob30", "ypap90", "ypjob90", "ypall90"]; // yp* = 樱答会员码，只能兑换到账号
 const IV_MODEL = "gemini-3.5-flash-lite"; // 实测中文比 flash-lite-latest 稳；不可用时自动退回
 const lines = (t) => { const o = {}; for (const l of String(t).split(/\r?\n/)) { const m = l.match(/^[\s*#-]*([A-Z]+\d?)\**\s*[:：]\s*(.*)$/); if (m && !(m[1] in o)) o[m[1]] = m[2].replace(/\*+$/, "").trim(); } return o; };
 const zh = (x, n) => s(x, n).replace(/\\u(?![0-9a-fA-F]{4})/g, "").replace(/[\uFFFD\u2022]+/g, "");
@@ -273,7 +273,7 @@ async function resolveQ(env, code, p) {
     return { key: "track:" + s(p.track, 10) + ":" + qi, title: t.t, en: q[0], zh: q[1], secs: q[2] === "b" ? 120 : 90, prep: 30, rub: q[2] === "b" ? "star" : "gen", skills: [] }; }
   if (sc === "job") { const j = await getJob(env, code, p.job); if (!j) return null; const q = j.qs[Math.min(qi, j.qs.length - 1)];
     return { key: "job:" + j.id + ":" + qi, title: [(j.company ? j.company + " · " : "") + j.role, (j.company ? j.company + " · " : "") + j.role], en: q.en, zh: q.zh, secs: q.t === "b" ? 120 : 90, prep: 30, rub: q.t === "b" ? "star" : "gen", skills: j.skills }; }
-  // 樱聘题库：sc=bka（留学面）/ bkj（求职面），fid=方向 id，qi=题号
+  // 樱答题库：sc=bka（留学面）/ bkj（求职面），fid=方向 id，qi=题号
   if (sc === "bka" || sc === "bkj") { const F = ypField(s(p.fid, 20)); const line = sc === "bka" ? "ap" : "job"; if (!F || F.line !== line) return null;
     const q = F.qs[Math.min(qi, F.qs.length - 1)], ty = YP_TY[line][q[2]] || YP_TY[line][line === "ap" ? "o" : "g"];
     const mode = line === "ap" ? (p.mode === "kira" ? "kira" : "live") : "", reg = AP_REG[s(p.reg, 4)] ? s(p.reg, 4) : "hk";

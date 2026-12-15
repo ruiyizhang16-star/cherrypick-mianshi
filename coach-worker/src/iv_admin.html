@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<title>樱聘 · 后台</title>
+<title>樱答 · 后台</title>
 <style>
 body{margin:0;font:16px/1.5 "PingFang SC","Noto Sans SC",system-ui,sans-serif;background:#f5f1ea;color:#16181d}
 header{background:#121419;color:#f3ede2;padding:16px 20px;border-bottom:1px solid rgba(201,164,106,.35)}header b{letter-spacing:.16em}header i{color:#c9a46a;margin-left:10px;font-family:Georgia,serif}
@@ -14,14 +14,14 @@ button{font:inherit;min-height:42px;padding:0 16px;border:0;border-radius:999px;
 pre{background:#faf7f2;padding:10px;border-radius:10px;white-space:pre-wrap;font-size:14px}
 table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid #eee;padding:6px;text-align:start}
 .note{font-size:13px;color:#767067}
-</style></head><body><header><b>樱聘 · 后台</b><i>Cherry Pick</i></header><main>
+</style></head><body><header><b>樱答 · 后台</b><i>Cherry Pick</i></header><main>
 <div class="row"><input id="pw" type="password" placeholder="后台密码（和口语陪练后台同一个）" style="flex:1"></div>
 
 <section><h2>生成兑换码</h2>
-<p class="note"><b>樱聘会员码</b>（学员注册账号后在「我的」里兑换，天数加到账号上；价格在 yp_server.js 的 YP_PLANS 里改）：</p>
+<p class="note"><b>樱答会员码</b>（学员注册账号后在「我的」里兑换，天数加到账号上；价格在 yp_server.js 的 YP_PLANS 里改）：</p>
 <div class="row"><label><input type="radio" name="k" value="ypap30"> 留学面月卡 APM-（30 天）</label><label><input type="radio" name="k" value="ypjob30"> 求职面月卡 IVM-（30 天）</label></div>
 <div class="row"><label><input type="radio" name="k" value="ypap90"> 留学面季卡 APQ-（90 天）</label><label><input type="radio" name="k" value="ypjob90"> 求职面季卡 IVQ-（90 天）</label><label><input type="radio" name="k" value="ypall90"> 全家桶 YP-（两条线 90 天）</label></div>
-<p class="note">冲刺卡继续用下面的 IV- / AP-（14 天），旧版页面和樱聘账号都能用。</p>
+<p class="note">冲刺卡继续用下面的 IV- / AP-（14 天），旧版页面和樱答账号都能用。</p>
 <div class="row"><label><input type="radio" name="k" value="interview" checked> 冲刺卡 IV-（29.9 元 · 14 天 · 400 次 · 3 个目标岗位）</label></div><div class="row"><label><input type="radio" name="k" value="ivseason"> 春招季卡 IVS-（69 元 · 90 天 · 1500 次 · 10 个目标岗位 · 限席位）</label></div><div class="row"><label><input type="radio" name="k" value="ivtrial"> 体验码 IVT-（免费 · 贴 JD 1 次 + 完整练 1 题）</label></div><div class="row" style="margin-top:10px;border-top:1px solid #eee;padding-top:10px"><label><input type="radio" name="k" value="apply"> 申请面试冲刺卡 AP-（29.9 元 · 14 天 · 400 次 · 3 个申请项目）</label></div><div class="row"><label><input type="radio" name="k" value="aptrial"> 申请面试体验码 APT-（免费 · 1 个申请项目 + 1 次 5 题全真模拟）</label></div>
 <div class="row">数量 <input id="n" type="number" value="10" style="width:80px"> 有效天数 <input id="d" type="number" value="14" style="width:80px"> 总次数 <input id="cap" type="number" value="400" style="width:90px"></div>
 <div class="row"><input id="note" placeholder="备注（如：小红书店铺 12月）" style="flex:1"><button id="mk">生成</button></div>
@@ -33,7 +33,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px
 <div class="row"><button id="exi">导出未使用的冲刺卡</button><button id="exs">导出未使用的季卡</button><button id="ext2">导出未使用的体验码</button><button id="exa">导出未使用的申请面试卡</button><button id="exat">导出未使用的申请面试体验码</button><button id="cp">复制</button></div>
 <div class="row"><button id="exm1">导出留学面月卡</button><button id="exm2">导出求职面月卡</button><button id="exq1">导出留学面季卡</button><button id="exq2">导出求职面季卡</button><button id="exyp">导出全家桶</button></div>
 <textarea id="exo" readonly></textarea>
-<p class="note">樱聘会员码的发货文案：「你的樱聘兑换码：{卡密}　打开 https://mianshi.cherrypick.cc/app 用邮箱注册（已有账号直接登录）→「我的」→ 粘贴兑换码。天数从兑换那一刻开始算，一个账号最多 3 台设备。只陪练，不陪考。」</p>
+<p class="note">樱答会员码的发货文案：「你的樱答兑换码：{卡密}　打开 https://mianshi.cherrypick.cc/app 用邮箱注册（已有账号直接登录）→「我的」→ 粘贴兑换码。天数从兑换那一刻开始算，一个账号最多 3 台设备。只陪练，不陪考。」</p>
 <p class="note">建议的发货文案：「你的兑换码：{卡密}　使用地址：https://mianshi.cherrypick.cc　请用手机 Safari 或 Chrome 打开，输入兑换码即可开始。有效期从第一次使用开始算（冲刺卡 14 天，季卡 90 天）。只陪练，不陪考。」</p><p class="note">申请面试卡的发货文案：「你的兑换码：{卡密}　使用地址：https://mianshi.cherrypick.cc　微信或手机浏览器打开，输入兑换码即可开始。14 天从第一次使用开始算。题目为高频题型改写，非学校原题；只陪练，不代写申请材料。」</p></section>
 
 <section><h2>春招季卡席位</h2><div class="row">席位数 <input id="seats" type="number" value="50" style="width:90px"><button id="saveSeats">保存</button></div><p class="note">首页显示「剩余 = 席位数 − 已激活的季卡」。生成季卡时，已生成（含未激活）的总数不能超过席位数。</p><pre id="out3"></pre></section>
@@ -42,7 +42,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px
 <div class="row"><input id="c" placeholder="兑换码" style="flex:1"> 加天数 <input id="ed" type="number" value="7" style="width:80px"><button id="ext">续期</button><button id="unb">解绑设备</button><button id="dis" style="background:#8e2b23">停用</button></div>
 <pre id="out2"></pre></section>
 
-<section><h2>樱聘账号</h2>
+<section><h2>樱答账号</h2>
 <div class="row"><input id="uem" placeholder="学员注册邮箱" style="flex:1"><button id="ureset">重置密码</button><button id="udev">清空设备</button></div>
 <div class="row">加天数 <input id="udn" type="number" value="7" style="width:80px"><select id="uline"><option value="ap">留学面</option><option value="job">求职面</option><option value="all">两条线</option></select><button id="udays">加天数</button></div>
 <pre id="uout"></pre><button id="uls">最近 200 个账号</button><div id="ulist" style="overflow:auto"></div></section>

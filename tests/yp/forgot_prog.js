@@ -1,4 +1,4 @@
-// 樱聘：忘记密码（邮箱验证码）+ 项目库搜索选择 → 生成定制题
+// 樱答：忘记密码（邮箱验证码）+ 项目库搜索选择 → 生成定制题
 // 用法：start.sh 起好服务后  node forgot_prog.js /tmp/shots
 const {chromium}=(()=>{try{return require('playwright')}catch(e){return require(require('child_process').execSync('npm root -g').toString().trim()+'/playwright')}})();
 const fs=require('fs');const OUT=process.argv[2]||'/tmp/shots';fs.mkdirSync(OUT,{recursive:true});
