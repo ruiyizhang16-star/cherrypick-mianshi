@@ -344,7 +344,7 @@ setInterval(()=>{if((!$("#v-chat").classList.contains("hide")||!$("#v-quiz").cla
 
 // 朗读（浏览器自带，免费）
 const SS=window.speechSynthesis;let voice=null;
-function pickVoice(){if(!SS)return;const vs=SS.getVoices().filter(v=>/^en[-_](US|GB)/i.test(v.lang));voice=vs.find(v=>/Samantha|Google US English|Aria|Jenny|Daniel|Karen|Natural/i.test(v.name))||vs[0]||null}
+function pickVoice(){if(!SS)return;const all=SS.getVoices(),us=all.filter(v=>/^en[-_]US/i.test(v.lang));const pref=[/Google US English/i,/Samantha/i,/Ava/i,/Allison/i,/Aria.*Natural/i,/Jenny.*Natural/i,/Guy.*Natural/i,/Natural/i,/Aria|Jenny|Guy|Zira/i];let v=null;for(const r of pref){v=us.find(x=>r.test(x.name));if(v)break}voice=v||us.find(x=>x.localService)||us[0]||null}
 if(SS){pickVoice();SS.onvoiceschanged=pickVoice}
 // iPhone Safari：第一次点屏幕时先用一句无声朗读「解锁」声音，之后异步回来的回复才能自动读出来
 let unlocked=false,lastList=[],spoke=false,wd=0;

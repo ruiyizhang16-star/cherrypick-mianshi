@@ -116,7 +116,7 @@ html[lang=en] header h1{letter-spacing:.06em}
 .pk i{font:italic 500 14px var(--latin);color:var(--gold2);letter-spacing:.1em}.pk b{font:600 21px var(--serif);color:#f6efe2}.pk span{font-size:13.5px;color:#bdb4a5;line-height:1.6}.pk em{font-style:normal;color:var(--gold2);font-size:14px;margin-top:4px}
 .smp{display:grid;gap:8px;margin:8px 0 18px}.smp div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
 .smp b{display:block;font:500 16px/1.45 var(--latin);color:var(--ink)}.smp span{font-size:13px;color:var(--mute)}.smp em{font-style:normal;font-size:11.5px;color:var(--gold);border:1px solid var(--gold2);border-radius:999px;padding:0 8px;margin-inline-start:6px}
-.swl{text-align:center}.swl a{color:var(--gold);text-decoration:none;border-bottom:1px dashed var(--gold2)}
+.swl{text-align:center}.swh{text-align:end;margin:-6px 0 6px;font-size:13px}.swl a{color:var(--gold);text-decoration:none;border-bottom:1px dashed var(--gold2)}
 /* ===== 作答页按键 + 结果页（2026-12 优化） ===== */
 .ivst{font-size:14px;color:var(--mute);margin:6px 0 2px;line-height:1.7;min-height:1.7em}
 .ivst.warn{color:var(--warn);background:#fbf1e6;border:1px solid #ecd3b8;border-radius:12px;padding:10px 12px;text-align:start}
@@ -218,6 +218,7 @@ html[lang=en] header h1{letter-spacing:.06em}
 
  <section id="v-home" class="hide">
   <div class="note" id="quota" style="text-align:end"></div>
+  <p class="note swl swh"><a id="swHome" href="/"></a></p>
   <div id="apTop"></div>
   <div class="sech"><h3 data-t="myJobs"></h3><span class="note" id="jobCount"></span></div>
   <div id="jobs"></div>
@@ -311,7 +312,7 @@ const T={zh:{
  pkJob:"求职面试",pkJobD:"实习 / 全职 · 贴 JD 出题 · 行为面试 STAR · Career Fair 30 秒自我介绍",pkAp:"留学申请面试",pkApD:"港 / 新 / 美 / 英 / 加硕士 · Kira 机面 · 教授真人面 · 按你的项目和简历出题",pkGo:"进入 →",pkHave:"已经有兑换码？选对应的方向进入后输入即可。",
  sampleH:"题库里的题长这样",samples:[["Tell me about yourself.","1 分钟自我介绍","开场必考"],["Tell me about a time you disagreed with a teammate. What did you do?","说一次你和队友意见不合的经历","行为题 · STAR"],["Why do you want to work at our company?","你为什么想来我们公司？","动机题"]],
  ap_samples:[["Why are you interested in this program?","你为什么想读这个项目？","动机题"],["Tell me about a challenge you faced in a project and how you handled it.","讲一个你在项目里遇到的困难，你是怎么解决的","经历题"],["Why do you want to study in Hong Kong?","你为什么想去香港读书？","Why 地区"]],
- swTrack:"准备的是留学申请面试？去「"+BRAND.zh+" · "+BRAND.ap[0]+"」→",ap_swTrack:"准备的是求职面试？去「"+BRAND.zh+" · "+BRAND.job[0]+"」→",
+ swTrack:"准备的是留学申请面试？去「"+BRAND.zh+" · "+BRAND.ap[0]+"」→",swHome:"切到「"+BRAND.zh+" · "+BRAND.ap[0]+"」→",ap_swHome:"切到「"+BRAND.zh+" · "+BRAND.job[0]+"」→",ap_swTrack:"准备的是求职面试？去「"+BRAND.zh+" · "+BRAND.job[0]+"」→",
  siteAp:"留学申请面试",siteJob:"求职面试",eyebrow:"Interview Sprint · Cherry Pick",ap_eyebrow:"Admission Interview · Cherry Pick",
  ap_brand:BRAND.zh+" · "+BRAND.ap[0],ap_heroH:"港新美英加硕士面试，<br>先在这里<em>被问一遍</em>。",ap_heroP:"填上你申请的项目、上传简历，AI 面试官按这个项目和你的经历出 7 道题，每题配一份用你自己经历写的练习提纲。Kira 机面限时一次过，真人面答完还会追问。练完打分、改 3 句、再答一遍。",ap_heroSeat:"只陪练，不陪考 · 不代写申请材料 · 不保录取",
  ap_f1h:"填项目 + 简历，出你的题",ap_f1:"港、新、美、英、加硕士都能用。粘贴项目介绍、上传简历（PDF、图片或文字），约 20 秒拿到 7 道针对性的题，和这个项目最看重的 3 点。",
@@ -373,7 +374,7 @@ const T={zh:{
  pkJob:"Job interviews",pkJobD:"Internships and full-time · questions from your JD · behavioral STAR · 30-second career fair pitch",pkAp:"Grad school interviews",pkApD:"Master's in HK, SG, US, UK, Canada · Kira video · live professor interviews · questions from your program and resume",pkGo:"Enter →",pkHave:"Already have a code? Pick the matching track, then enter it.",
  sampleH:"Sample questions",samples:[["Tell me about yourself.","1-minute self-introduction","Opener"],["Tell me about a time you disagreed with a teammate. What did you do?","A disagreement story","Behavioral · STAR"],["Why do you want to work at our company?","Motivation","Why us"]],
  ap_samples:[["Why are you interested in this program?","Program motivation","Why program"],["Tell me about a challenge you faced in a project and how you handled it.","A challenge story","Experience"],["Why do you want to study in Hong Kong?","Why this place","Why region"]],
- swTrack:"Preparing for a grad school interview? Go to "+BRAND.en+" · "+BRAND.ap[1]+" →",ap_swTrack:"Preparing for a job interview? Go to "+BRAND.en+" · "+BRAND.job[1]+" →",
+ swTrack:"Preparing for a grad school interview? Go to "+BRAND.en+" · "+BRAND.ap[1]+" →",swHome:"Switch to "+BRAND.en+" · "+BRAND.ap[1]+" →",ap_swHome:"Switch to "+BRAND.en+" · "+BRAND.job[1]+" →",ap_swTrack:"Preparing for a job interview? Go to "+BRAND.en+" · "+BRAND.job[1]+" →",
  siteAp:"Grad school",siteJob:"Job interviews",eyebrow:"Interview Sprint · Cherry Pick",ap_eyebrow:"Admission Interview · Cherry Pick",
  ap_brand:BRAND.en+" · "+BRAND.ap[1],ap_heroH:"Master's interviews in HK, SG, US, UK, Canada:<br><em>practice them here first</em>.",ap_heroP:"Add the program you applied to and upload your resume. An AI interviewer writes 7 questions for that program and your background, each with a practice outline built from your own experience. Kira mode is timed and one-take; live mode asks follow-ups. Get scored, fix 3 sentences, answer again.",ap_heroSeat:"Practice only · we never write your application · no admission guarantee",
  ap_f1h:"Program + resume = your questions",ap_f1:"Works for master's programs in Hong Kong, Singapore, the US, the UK and Canada. Paste the program description and upload your resume (PDF, image or text) to get 7 tailored questions and the 3 things the program values most.",
@@ -440,7 +441,7 @@ function applyLang(){
  document.documentElement.lang=lang==="en"?"en":"zh-CN";document.title=t("brand")+" · Cherry Pick";
  const chooser=!ENTRY&&!code&&!new URLSearchParams(location.search).get("site");$("#pick").classList.toggle("hide",!chooser);$("#v-login").classList.toggle("choosing",chooser);
  $("#v-login .site").classList.toggle("hide",!!ENTRY);
- $("#swTrack").textContent=t("swTrack");$("#swTrack").href=SITE_PATH[SITE==="ap"?"job":"ap"];
+ $("#swTrack").textContent=t("swTrack");$("#swTrack").href=SITE_PATH[SITE==="ap"?"job":"ap"];$("#swHome").textContent=t("swHome");$("#swHome").href=SITE_PATH[SITE==="ap"?"job":"ap"];
  $("#smp").innerHTML=t("samples").map(([en,z,tag])=>`<div><b>${esc(en)}</b><span>${esc(z)}</span><em>${esc(tag)}</em></div>`).join("");
  document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t(e.dataset.t));document.querySelectorAll("[data-th]").forEach(e=>e.innerHTML=t(e.dataset.th));
  document.querySelectorAll("[data-lang]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.lang===lang));
@@ -481,7 +482,7 @@ fetch("/api/info").then(r=>r.json()).then(i=>{INFO=i;drawPrice()}).catch(()=>{})
 
 // 朗读
 const SS=window.speechSynthesis;let voice=null;
-function pickVoice(){if(!SS)return;const vs=SS.getVoices().filter(v=>/^en[-_](US|GB)/i.test(v.lang));voice=vs.find(v=>/Samantha|Google US English|Aria|Jenny|Daniel|Karen|Natural/i.test(v.name))||vs[0]||null}
+function pickVoice(){if(!SS)return;const all=SS.getVoices(),us=all.filter(v=>/^en[-_]US/i.test(v.lang));const pref=[/Google US English/i,/Samantha/i,/Ava/i,/Allison/i,/Aria.*Natural/i,/Jenny.*Natural/i,/Guy.*Natural/i,/Natural/i,/Aria|Jenny|Guy|Zira/i];let v=null;for(const r of pref){v=us.find(x=>r.test(x.name));if(v)break}voice=v||us.find(x=>x.localService)||us[0]||null}
 if(SS){pickVoice();SS.onvoiceschanged=pickVoice}
 let unlocked=false;function unlock(){if(unlocked||!SS)return;unlocked=true;try{const u=new SpeechSynthesisUtterance(" ");u.volume=0;SS.speak(u)}catch(e){}}
 document.addEventListener("touchend",unlock,{passive:true});document.addEventListener("click",unlock);
@@ -604,10 +605,10 @@ if(isText())textMode(SR?t("srFail"):"");
 document.addEventListener("click",e=>{if(e.target.closest("[data-retry-mic]")){LS.del("nosr");textOn=false;document.querySelectorAll(".nomic").forEach(n=>n.classList.add("hide"));if(current==="iv")ivScreen(true)}});
 
 // 登录
-async function login(c){
+async function login(c,auto){
  code=String(c||"").normalize("NFKC").replace(/[\s​-‍﻿]/g,"").replace(/[‐-―−ー－]/g,"-").toUpperCase();$("#lmsg").textContent=t("checking");
- try{D=await api("/api/login",{});LS.set("code",code);$("#lmsg").textContent="";SITE=D.ap?"ap":"job";LS.set("site",SITE);if(location.pathname!==SITE_PATH[SITE])history.replaceState(null,"",SITE_PATH[SITE]);applyLang();home()}
- catch(e){$("#lmsg").textContent=e.message;LS.del("code");show("login")}
+ try{D=await api("/api/login",{});const cs=D.ap?"ap":"job";LS.set("code_"+cs,code);if(auto&&ENTRY&&cs!==ENTRY){LS.set("code",code);code="";$("#lmsg").textContent="";D=null;SITE=ENTRY;LS.set("site",SITE);applyLang();show("login");return}LS.set("code",code);$("#lmsg").textContent="";SITE=D.ap?"ap":"job";LS.set("site",SITE);if(location.pathname!==SITE_PATH[SITE])history.replaceState(null,"",SITE_PATH[SITE]);applyLang();home()}
+ catch(e){$("#lmsg").textContent=e.message;if(auto&&ENTRY&&LS.get("code_"+ENTRY)===code)LS.del("code_"+ENTRY);else LS.del("code");show("login")}
 }
 $("#go").onclick=()=>login($("#code").value);$("#code").onkeydown=e=>{if(e.key==="Enter")login($("#code").value)};
 function drawQuota(){$("#quota").textContent=t("quota",t("kinds")[D.kind]||D.kind,D.left,D.expires)}
@@ -1065,7 +1066,7 @@ function me(){
 $("#tHome").onclick=()=>{if(D)home()};$("#tMe").onclick=()=>{if(D)me()};
 
 applyLang();
-if(code)login(code);
+{const c0=(ENTRY&&LS.get("code_"+ENTRY))||code;if(c0)login(c0,true)}
 }
 </script>
 </body>
