@@ -135,6 +135,8 @@ textarea.inp{min-height:150px;line-height:1.6;resize:vertical}
 .devs{display:grid;gap:8px;margin:10px 0}
 .hits{display:grid;gap:6px;margin-top:-6px}.hits:empty{display:none}
 .hit{display:grid;gap:2px;text-align:left;padding:10px 12px;border:1px solid var(--rule);border-radius:8px;background:var(--sheet);font:inherit;color:var(--ink);cursor:pointer;text-decoration:none}.hit:hover,.hit:focus-visible{border-color:var(--ink)}.hit span{color:var(--ink2);font-size:13px}
+.schools{margin-top:-4px;align-items:center}.schools .chip{font-size:13px;padding:4px 10px;min-height:30px}
+.req{margin:6px 0;padding-left:18px;font-size:14px;line-height:1.6}.req li{margin:2px 0}
 .picked{border-left:3px solid var(--pine);background:var(--pine-bg);padding:12px 14px;border-radius:0 8px 8px 0}.picked p{margin:0 0 4px}.picked span{color:var(--ink2);font-size:14px}
 .frow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .devs label{display:flex;align-items:center;gap:10px;border:1px solid var(--rule);border-radius:8px;padding:10px 12px;background:var(--sheet);font-weight:400}
@@ -302,8 +304,13 @@ const apReg=()=>{const r=LS.get("yp_reg");return Y.regs.some(x=>x.id===r)?r:"hk"
 const lstn=en=>Math.min(12,Math.max(5,Math.ceil(en.split(/\s+/).length/2.6)+2));
 const AP_RUBOF={i:"apintro",w:"why",b:"star",o:"acad",g:"acad",c:"curve",a:"ask",t:"tech",k:"case"};
 const AP_FMAP={biz:"biz",eng:"stem",soc:"media",edu:"edu"};
+// 项目库按需加载（/progs.json，1 小时缓存）；每条有核对月份 ck，超过 12 个月提示以官网为准
+let PROGS=null,PROGS_CK="";
+async function progs(){if(!PROGS){try{const j=await (await fetch("/progs.json")).json();PROGS=j.progs||[];PROGS_CK=j.checked||""}catch(e){PROGS=[]}}return PROGS}
+const REGN=id=>(REG(id).t||[""])[0];
+const stale=ck=>{const m=String(ck||"").match(/^(\d{4})-(\d{2})/);if(!m)return false;const d=new Date();return (d.getFullYear()-+m[1])*12+(d.getMonth()+1-+m[2])>12};
+const progDesc=P=>P.desc+(P.req&&P.req.length?"\nAdmission requirements (official site, checked "+(P.ck||PROGS_CK)+"): "+P.req.join("; "):"")+(P.iv?"\nInterview: "+P.iv:"");
 // 项目搜索的别名：学校中英文简称、常见专业缩写
-const SCH={HKU:"香港大学 港大 hku",CUHK:"香港中文大学 港中文 中大 cuhk",HKUST:"香港科技大学 港科大 科大 hkust ust",PolyU:"香港理工大学 理大 polyu",NUS:"新加坡国立大学 新国大 国大 nus",NTU:"南洋理工大学 南洋理工 南大 ntu",Imperial:"帝国理工 帝国理工学院 imperial ic"};
 const PAL={cs:["computer","计算机"],ds:["data science","数据科学"],ba:["business analytics","商业分析"],fin:["finance","金融"],mkt:["marketing","营销"],acc:["accounting","accountancy","会计"],ee:["electrical","电子","电机"],econ:["economics","经济"],tesol:["tesol","linguistics","语言学","英语教学"],law:["laws","法学"],mpa:["public administration","公共行政"],psy:["psychology","心理"],mim:["management","管理"],mgmt:["management","管理"],design:["design","设计"],civil:["civil","土木"],media:["media","传播","新媒体"],comm:["communication","传播"]};
 const JOB_TMAP={"job-ib":"fin","job-big4":"fin","job-da":"data","job-swe":"swe","job-pm":"data","job-mkt":"mkt"};
 function bankItem(F,qi,mode,reg){
@@ -342,7 +349,7 @@ async function route(){
   if(r==="field"){const F=FIELD(h[1]);if(!F)return go("#/home");LINE=F.line;LS.set("yp_line",LINE);setView(loadingHTML(),"home");await load(LINE);return fieldView(F)}
   if(r==="q"){const F=FIELD(h[1]);if(!F)return go("#/home");LINE=F.line;LS.set("yp_line",LINE);setView(loadingHTML(),"home");await load(LINE);fieldView(F);return ivOpen(bankItem(F,Math.min(+h[2]||0,F.qs.length-1)),false,null,"#/field/"+F.id)}
   if(r==="prog"||r==="jd"){LINE=r==="prog"?"ap":"job";setView(loadingHTML(),"home");await load(LINE);const j=D[LINE].jobs.find(x=>x.id==h[1]);if(!j)return go("#/home");return jobView(j)}
-  if(r==="new"){LINE=h[1]==="job"?"job":"ap";await load(LINE);return LINE==="ap"?newProg(h[2]):newJD()}
+  if(r==="new"){LINE=h[1]==="job"?"job":"ap";await load(LINE);if(LINE==="ap")await progs();return LINE==="ap"?newProg(h[2]):newJD()}
   if(r==="mock"){LINE="ap";await load("ap");return kiraMock()}
   if(r==="rec"){setView(loadingHTML(),"rec");await load(LINE);return recView()}
   if(r==="me"){setView(loadingHTML(),"me");await load(LINE);return meView()}
@@ -470,9 +477,11 @@ function fieldView(F){
  let h=`<p class="kick"><a href="#/home/${F.line}">${LN[F.line]}</a> / ${esc(Y.cats[F.line].find(c=>c[0]===F.cat)[1])}</p><div class="vh"><h1>${esc(F.name)}</h1></div><p class="note">${esc(F.who)}</p>
  <details class="law" ${seen?"":"open"}><summary>面经规律和常见坑</summary><p class="note" style="margin-top:0">${esc(F.fmt)}</p><ul>${F.laws.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><ul class="tr" style="margin-top:12px">${F.traps.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></details>`;
  if(ap){const R=REG(apReg());h+=`<p class="note" style="margin:14px 0 0">当前模式：${apMode()==="kira"?`Kira 机面 · ${esc(R.t[0])} · 准备 ${R.kp} 秒、作答 ${R.ks} 秒`:"真人面 · 答完会追问"}（在「练习」首页切换）</p>`}
- if(ap){const ps=Y.progs.filter(P=>P.fid===F.id);if(ps.length)h+=`<details class="law"><summary>这个方向的热门项目（${ps.length} 个）：选一个出定制题</summary><div class="hits" style="margin:10px 0 0">${ps.map(P=>`<a class="hit" href="#/new/ap/${P.id}"><b>${esc(P.sz)} · ${esc(P.zh)}</b><span lang="en">${esc(P.name)} · ${esc(P.dur)}</span></a>`).join("")}</div></details>`}
+ if(ap)h+=`<div id="fProgs"></div>`;
  h+=Object.entries(by).map(([ty,is])=>`<p class="qty">${esc(Y.tyn[ty]||ty)}</p><div>${is.map(i=>qRow(bankItem(F,i))).join("")}</div>`).join("");
  setView(h,"home");wireList("#/field/"+F.id);
+ if(ap)progs().then(all=>{const box=$("#fProgs");if(!box)return;const reg=apReg(),ps=all.filter(P=>P.fid===F.id&&P.reg===reg),other=all.filter(P=>P.fid===F.id&&P.reg!==reg).length;
+  box.innerHTML=`<details class="law" open><summary>${esc(REGN(reg))} · ${esc(F.name)}热门项目（${ps.length} 个）：选一个出定制题</summary>${ps.length?`<div class="hits" style="margin:10px 0 0">${ps.map(P=>`<a class="hit" href="#/new/ap/${P.id}"><b>${esc(P.sz)} · ${esc(P.zh)}</b><span lang="en">${esc(P.name)} · ${esc(P.dur)}</span></a>`).join("")}</div>`:`<p class="note">${esc(REGN(reg))}的这个方向还没收录项目。可以在<a href="#/new/ap">添加申请项目</a>里手动填学校和项目名。</p>`}<p class="note" style="margin:8px 0 0">只显示${esc(REGN(reg))}的项目${other?`，其他地区还有 ${other} 个`:""}。换地区：回「练习」首页点上面的地区。</p></details>`});
 }
 function olHtml(ol){return`<div class="olbox"><ol>${ol.pts.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>${ol.tip?`<div class="tip">${esc(ol.tip)}</div>`:""}<div class="tip">提纲只给思路，不是背诵稿：用自己的话说出来。</div></div>`}
 function jobView(j){
@@ -492,10 +501,11 @@ function newProg(pre){
  const reg=apReg(),fs=Y.bank.filter(f=>f.line==="ap"&&f.cat!=="gen");let file=null;
  setView(`<p class="kick"><a href="#/home/ap">留学面</a> / 添加申请项目</p><div class="vh"><h1>添加申请项目</h1></div><p class="note">AI 读项目介绍和你的简历，出 7 道这个项目最可能问你的题，每题配一份用你真实经历写的提纲。约 20 秒。</p>
  <form class="form" id="pf" style="margin-top:16px">
-  <label>找你的项目<input class="inp" id="pFind" autocomplete="off" placeholder="学校或专业，如：港大 金融、NUS CS、帝国理工"><span class="hint">已整理 ${Y.progs.length} 个港新英热门项目的官网介绍，选中后自动带入，不用自己复制。找不到就直接在下面手动填。</span></label>
+  <label>先选申请地区<div class="chips" id="pReg">${Y.regs.map(r=>`<button type="button" class="chip" data-reg="${r.id}" aria-pressed="${r.id===reg}">${esc(r.t[0])}</button>`).join("")}</div></label>
+  <label>找你的项目<input class="inp" id="pFind" autocomplete="off" placeholder="学校或专业，如：哥大 商业分析、港大 金融、UBC"><span class="hint">已整理 ${PROGS.length} 个美英港新加热门项目的官网介绍和申请要求，选中后自动带入。只搜当前选中的地区；找不到就直接在下面手动填。</span></label>
+  <div id="pSchools" class="chips schools"></div>
   <div id="pHits" class="hits" role="listbox"></div>
   <div id="pPick"></div>
-  <label>申请地区<div class="chips" id="pReg">${Y.regs.map(r=>`<button type="button" class="chip" data-reg="${r.id}" aria-pressed="${r.id===reg}">${esc(r.t[0])}</button>`).join("")}</div></label>
   <label>专业方向<select class="inp" id="pField">${fs.map(f=>`<option value="${f.id}">${esc(Y.cats.ap.find(c=>c[0]===f.cat)[1])} · ${esc(f.name)}</option>`).join("")}</select></label>
   <label>学校<input class="inp" id="pSchool" maxlength="80" placeholder="如 HKU、NUS、LSE"></label>
   <label>项目名称<input class="inp" id="pProg" maxlength="120" placeholder="如 MSc in Marketing"></label>
@@ -508,14 +518,19 @@ function newProg(pre){
   <p class="formmsg" id="pMsg" aria-live="polite"></p>
   <button class="btn btn-ink btn-wide" id="pGo">生成 7 道题和提纲</button>
  </form>`,"home");
- let R=reg;$("#pReg").onclick=e=>{const b=e.target.closest("[data-reg]");if(!b)return;R=b.dataset.reg;$$("#pReg .chip").forEach(x=>x.setAttribute("aria-pressed",x===b))};
- const setReg=id=>{R=id;$$("#pReg .chip").forEach(x=>x.setAttribute("aria-pressed",x.dataset.reg===id))};
- const pick=P=>{if(!P)return;setReg(P.reg);if($(`#pField option[value="${P.fid}"]`))$("#pField").value=P.fid;$("#pSchool").value=P.school;$("#pProg").value=P.name;$("#pDesc").value=P.desc;$("#pFind").value="";$("#pHits").innerHTML="";
-  $("#pPick").innerHTML=`<div class="picked"><p><b>${esc(P.sz)} · ${esc(P.zh)}</b> <span lang="en">${esc(P.school)} ${esc(P.name)}</span></p><p class="note">${esc(P.dur)} · 官网介绍已带入下面的「项目介绍」，可以修改。<a href="${esc(P.url)}" target="_blank" rel="noopener">看官网</a></p>${P.iv?`<p class="note" style="color:var(--ink)">面试：${esc(P.iv)}</p>`:""}<p class="note">整理于 ${esc(Y.progsChecked)}，以学校最新公布为准。下一步：上传简历，题会更贴你的经历。</p></div>`};
- const hits=q=>{const t=q.toLowerCase().split(/\s+/).filter(Boolean);if(!t.length)return[];return Y.progs.filter(P=>{const F=FIELD(P.fid),hay=[P.school,P.sz,P.name,P.zh,P.id,F?F.name:"",F?F.en:"",SCH[P.school]||""].join(" ").toLowerCase();return t.every(w=>(PAL[w]||[]).some(a=>hay.includes(a))||(/^[a-z]{1,4}$/.test(w)?new RegExp("(^|[^a-z])"+w+"([^a-z]|$)").test(hay):hay.includes(w)))}).slice(0,8)};
- $("#pFind").oninput=e=>{const hs=hits(e.target.value);$("#pHits").innerHTML=e.target.value.trim()?(hs.length?hs.map(P=>`<button type="button" class="hit" data-p="${P.id}"><b>${esc(P.sz)} · ${esc(P.zh)}</b><span lang="en">${esc(P.name)}</span></button>`).join(""):`<p class="note">没找到。换个说法（学校简称或专业），或者直接在下面手动填。</p>`):""};
- $("#pHits").onclick=e=>{const b=e.target.closest("[data-p]");if(b)pick(Y.progs.find(P=>P.id===b.dataset.p))};
- if(pre)pick(Y.progs.find(P=>P.id===pre));
+ let R=reg;$("#pReg").onclick=e=>{const b=e.target.closest("[data-reg]");if(!b)return;setReg(b.dataset.reg);LS.set("yp_reg",R);schools();$("#pFind").dispatchEvent(new Event("input"))};
+ function setReg(id){R=id;$$("#pReg .chip").forEach(x=>x.setAttribute("aria-pressed",x.dataset.reg===id))}
+ const schools=()=>{const ss=[...new Set(PROGS.filter(P=>P.reg===R).map(P=>P.sz))];$("#pSchools").innerHTML=ss.length?`<span class="note">${esc(REGN(R))}已收录：</span>`+ss.map(z=>`<button type="button" class="chip" data-sz="${esc(z)}">${esc(z)}</button>`).join(""):`<span class="note">${esc(REGN(R))}还没收录项目，直接在下面手动填。</span>`};
+ $("#pSchools").onclick=e=>{const b=e.target.closest("[data-sz]");if(!b)return;$("#pFind").value=b.dataset.sz;$("#pFind").dispatchEvent(new Event("input"));$("#pFind").focus()};
+ const pick=P=>{if(!P)return;setReg(P.reg);schools();if($(`#pField option[value="${P.fid}"]`))$("#pField").value=P.fid;$("#pSchool").value=P.school;$("#pProg").value=P.name;$("#pDesc").value=progDesc(P);$("#pFind").value="";$("#pHits").innerHTML="";
+  $("#pPick").innerHTML=`<div class="picked"><p><b>${esc(P.sz)} · ${esc(P.zh)}</b> <span lang="en">${esc(P.school)} ${esc(P.name)}</span></p><p class="note">${esc(P.dur)} · 官网介绍已带入下面的「项目介绍」，可以修改。<a href="${esc(P.url)}" target="_blank" rel="noopener">看官网</a></p>${P.iv?`<p class="note" style="color:var(--ink)">面试：${esc(P.iv)}</p>`:""}${P.req&&P.req.length?`<ul class="req">${P.req.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}<p class="note">核对于 ${esc(P.ck||PROGS_CK)}${stale(P.ck||PROGS_CK)?"，已超过一年，申请前请到官网确认最新要求":"，以学校最新公布为准"}。下一步：上传简历，题会更贴你的经历。</p></div>`};
+ const hits=q=>{const t=q.toLowerCase().split(/\s+/).filter(Boolean);if(!t.length)return[];return PROGS.filter(P=>{const F=FIELD(P.fid),hay=[P.school,P.sz,P.name,P.zh,P.id,F?F.name:"",F?F.en:"",P.al||""].join(" ").toLowerCase();return t.every(w=>(PAL[w]||[]).some(a=>hay.includes(a))||(/^[a-z]{1,4}$/.test(w)?new RegExp("(^|[^a-z])"+w+"([^a-z]|$)").test(hay):hay.includes(w)))})};
+ const hitBtn=P=>`<button type="button" class="hit" data-p="${P.id}"><b>${esc(P.sz)} · ${esc(P.zh)}</b><span lang="en">${esc(P.name)}</span></button>`;
+ $("#pFind").oninput=e=>{const q=e.target.value.trim();if(!q){$("#pHits").innerHTML="";return}const all=hits(q),mine=all.filter(P=>P.reg===R),other=all.filter(P=>P.reg!==R);
+  $("#pHits").innerHTML=mine.length?mine.slice(0,20).map(hitBtn).join(""):`<p class="note">${esc(REGN(R))}没找到「${esc(q)}」。${other.length?`其他地区有 ${other.length} 个匹配：`:"换个说法（学校简称或专业），或者直接在下面手动填。"}</p>${other.slice(0,6).map(P=>hitBtn(P).replace("<b>",`<b>${esc(REGN(P.reg))} · `)).join("")}`};
+ $("#pHits").onclick=e=>{const b=e.target.closest("[data-p]");if(b)pick(PROGS.find(P=>P.id===b.dataset.p))};
+ schools();
+ if(pre)pick(PROGS.find(P=>P.id===pre));
  $("#pFile").onchange=e=>{const f=e.target.files[0];file=null;if(!f)return;if(f.size>5e6){msgIn($("#pMsg"),"文件太大了（上限 5MB），可以改成粘贴文字");return}
   const fr=new FileReader();fr.onload=()=>{file={data:String(fr.result).split(",")[1],mime:f.type};$("#pFileN").textContent="已选："+f.name};fr.readAsDataURL(f)};
  $("#pf").onsubmit=async e=>{e.preventDefault();const prog=$("#pProg").value.trim(),desc=$("#pDesc").value.trim();

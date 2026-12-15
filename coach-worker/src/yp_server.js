@@ -527,8 +527,9 @@ const REG_ZH = { hk: "香港", sg: "新加坡", uk: "英国", us: "美国", ca: 
 function progBlock(F) {
   const ps = YP_PROGS.filter((p) => p.fid === F.id);
   if (!ps.length) return "";
-  return `<section class="wrap band"><h2 class="h2">这个方向的热门项目</h2><p class="sub">选一个项目，樱答会读它的官网介绍和你的简历，出 7 道这个项目最可能问你的题。信息整理自各校官网（${YP_PROGS_CHECKED} 核对），以学校最新公布为准。</p>
-<ul class="progs">${ps.map((p) => `<li><div><b>${H(p.sz)} · ${H(p.zh)}</b><span lang="en">${H(p.school)} ${H(p.name)}</span><small>${H(REG_ZH[p.reg] || "")} · ${H(p.dur)}${p.iv ? " · " + H(p.iv) : ""}</small></div><span class="pact"><a href="${H(p.url)}" rel="nofollow noopener" target="_blank">官网</a><a class="btn btn-ink btn-sm" href="/app#/new/ap/${p.id}">用它出题</a></span></li>`).join("")}</ul></section>`;
+  const regs = ["us", "uk", "hk", "sg", "ca"].filter((r) => ps.some((p) => p.reg === r));
+  return `<section class="wrap band"><h2 class="h2">这个方向的热门项目</h2><p class="sub">按地区列出。选一个项目，樱答会读它的官网介绍、申请要求和你的简历，出 7 道这个项目最可能问你的题。信息整理自各校官网，每条标了核对月份，以学校最新公布为准。</p>
+${regs.map((r) => `<h3 class="tyh">${H(REG_ZH[r])}</h3><ul class="progs">${ps.filter((p) => p.reg === r).map((p) => `<li><div><b>${H(p.sz)} · ${H(p.zh)}</b><span lang="en">${H(p.school)} ${H(p.name)}</span><small>${H(p.dur)}${p.iv ? " · " + H(p.iv) : ""} · 核对于 ${H(p.ck || YP_PROGS_CHECKED)}</small></div><span class="pact"><a href="${H(p.url)}" rel="nofollow noopener" target="_blank">官网</a><a class="btn btn-ink btn-sm" href="/app#/new/ap/${p.id}">用它出题</a></span></li>`).join("")}</ul>`).join("")}</section>`;
 }
 function ypFieldPage(url, F) {
   const isAp = F.line === "ap", lp = isAp ? "/liuxue" : "/qiuzhi";
@@ -624,7 +625,7 @@ function ypSitemap(url) {
 }
 // 练习 App 用到的静态数据（题库、题型、地区、评分要点），注入到 /app 页面里，省一次请求
 function ypAppData(env) {
-  return { bank: YP_BANK, progs: YP_PROGS, progsChecked: YP_PROGS_CHECKED, cats: YP_CATS, ty: YP_TY, tyn: YP_TYN, plans: YP_PLANS, buy: YP_BUY, maxDev: YP_MAX_DEV, invDays: YP_INV_DAYS,
+  return { bank: YP_BANK, progN: YP_PROGS.length, cats: YP_CATS, ty: YP_TY, tyn: YP_TYN, plans: YP_PLANS, buy: YP_BUY, maxDev: YP_MAX_DEV, invDays: YP_INV_DAYS,
     regs: Object.entries(AP_REG).map(([id, r]) => ({ id, t: r.t, place: r.place, kp: r.kp, ks: r.ks, f: r.f })), rubs: Object.fromEntries(Object.keys(ALLRUB).map((k) => [k, rubOut(k)])),
     scn: Object.entries(SCN).map(([id, c]) => ({ id, t: c.t, secs: c.secs, prep: c.prep, rub: c.rub, questions: c.questions })), afd: afdOn(env), afdPlans: afdOn(env) ? afdList(env) : [], google: googleOn(env) };
 }
@@ -639,6 +640,7 @@ async function ypRoute(req, env, url) {
     if (P === "/faq") return ypFaq(url);
     if (P === "/privacy" || P === "/terms") return ypLegal(url, P.slice(1));
     { const m = P.match(/^\/bank\/([a-z-]{3,20})$/); if (m) { const F = ypField(m[1]); if (F) return ypFieldPage(url, F); } }
+    if (P === "/progs.json") return new Response(JSON.stringify({ checked: YP_PROGS_CHECKED, progs: YP_PROGS }), { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "public, max-age=3600" } });
     if (P === "/app") return new Response(YP_APP_HTML.replace("/*__YP_DATA__*/", "window.YP=" + JSON.stringify(ypAppData(env)).replace(/</g, "\\u003c") + ";"), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache", "x-robots-tag": "noindex" } });
     if (P === "/classic") return new Response(IV_HTML, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache", "x-robots-tag": "noindex" } });
     if (P === "/auth/google" || P === "/auth/google/cb") return await googleRoute(req, env, url);
