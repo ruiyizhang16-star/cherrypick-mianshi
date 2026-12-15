@@ -15,7 +15,7 @@ Recommendation: student discounts and a simple mobile app.`;
  const shot=async n=>{await p.waitForTimeout(400);await p.screenshot({path:`${OUT}/${n}.png`,fullPage:true})};
  const txt=async sel=>(await p.locator(sel).first().innerText().catch(()=>'')).slice(0,300);
  setMode({});
- await p.goto('http://kouyu.cherrypick.cc/');await p.evaluate(()=>{localStorage.setItem('nosr','1');localStorage.setItem('guided','1');localStorage.setItem('a2hs','1')});await p.reload();
+ await p.goto('http://kouyu.cherrypick.cc/');await p.evaluate(()=>{localStorage.setItem('nosr',String(Date.now()));localStorage.setItem('guided','1');localStorage.setItem('a2hs','1')});await p.reload();
  await shot('0-login');
  await p.fill('#code',CODE);await p.click('#go');await p.waitForSelector('#presCard:visible');await shot('1-home');
  await p.click('#presCard');await shot('2-pres-list');

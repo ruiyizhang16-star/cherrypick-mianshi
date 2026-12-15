@@ -353,7 +353,7 @@ const T={zh:{
  exit:"退出",skipPrep:"跳过准备，直接作答",submit:"说完了，提交",prepLine:(p,s)=>`准备 ${p} 秒 · 作答 ${s} 秒 · 时间到自动提交`,round2:"第 2 次作答 · 用上刚才改好的句子",
  goPrep:"开始准备（会读出题目）",goPrep2:"开始第 2 次（先准备）",tapMic:"🎤 点这里开始说",prep:"准备",answer:"作答",listening:"在听…说完可以直接点「提交」",
  inpPh:"点这里，用键盘上的🎤说英语，或者打字",textModeSt:"这台手机用键盘的 🎤 语音键作答：作答开始后点输入框说英语。",
- noSR:"这个浏览器不支持网页语音识别（国内安卓手机很常见）。<br><b>请点输入框，按输入法键盘上的 🎤 语音键说英语</b>（记得切到英文）。",retryMic:"再试一次网页语音",recMode:"网页语音识别在这台手机上用不了，<b>已自动改成「录音模式」</b>：作答时直接对着手机说，提交后 AI 把录音转成文字（几秒钟）。",toKbd:"改用键盘🎤/打字",toRec:"改回录音模式",recModeSt:"录音模式：开始作答后直接说英语，说完点「提交」。第一次会弹出麦克风权限，请点允许。",recording:"正在录音…",recHint:"直接说就行，说完点「提交」",transcribing:"正在把录音转成文字…",noVoice:"没听到你的声音，已重新开始录音，请再说一遍后提交",recStop:"■ 说完了",srSlow:"说了几秒还没出字？可能是网络连不上语音识别。",toRecNow:"改用录音模式",srFail:"这台手机的浏览器连不上语音识别服务。",switched:"已切换成键盘语音：点输入框，用键盘上的 🎤 继续说。",micDenied:"麦克风权限被拒绝了，可以在浏览器设置里打开，或者点输入框打字",
+ noSR:"这个浏览器不支持网页语音识别（国内安卓手机很常见）。<br><b>请点输入框，按输入法键盘上的 🎤 语音键说英语</b>（记得切到英文）。",retryMic:"再试一次网页语音",recMode:"实时语音识别在这个浏览器上暂时用不了，<b>已改成「录音模式」</b>：作答时直接说，提交后 AI 把录音转成文字（几秒钟）。6 小时后会自动再试实时字幕。",toKbd:"改用键盘🎤/打字",toRec:"改回录音模式",recModeSt:"录音模式：开始作答后直接说英语，说完点「提交」。第一次会弹出麦克风权限，请点允许。",recording:"正在录音…",recHint:"正在录音，看到上面的音量条在跳就说明录上了。录音模式不显示实时字幕，说完点「提交」，几秒后出文字",transcribing:"正在把录音转成文字…",noVoice:"没听到你的声音，已重新开始录音，请再说一遍后提交",recStop:"■ 说完了",srSlow:"说了几秒还没出字？可能是网络连不上语音识别。",toRecNow:"改用录音模式",srFail:"这个浏览器连不上实时语音识别服务（国内网络常见）。",switched:"已切换成键盘语音：点输入框，用键盘上的 🎤 继续说。",micDenied:"麦克风权限被拒绝了，可以在浏览器设置里打开，或者点输入框打字",
  scoring:"AI 面试官正在打分…约 5–10 秒",resubmit:"再提交一次",reRec:"🎙 重新录音",toType:"⌨️ 改为打字",scoreLater:"评分暂未完成，可重试。你的回答已保留，可以直接再提交，或修改后提交。",sttFail:"录音没能转成文字。题目和计时已保留：可以重新录音，或改为打字作答。",noVoice2:"没听清你的回答（转写结果是空的）。可以点「重新录音」再说一遍，或改为打字作答。",tooShort:"回答太短了（不到 4 个英文单词），AI 没法评分，这次不计次数。请补充后再提交。",typeHint:"在框里打字作答（也可以用输入法键盘上的 🎤），写好点「提交」。",lvTop:"很强",lvGood:"不错",lvOk:"合格",lvLow:"需加强",nextH:"下一次的重点",
  first:"第 1 次得分",compare:"两次对比",up:d=>`+${d} 分`,noUp:"这次没有涨分，看看下面还差哪一块",
  skillsH:"JD 看重的能力，讲到了吗？",metricsH:"表达数据",wpm:"语速 · 词/分钟",fill:"填充词",pause:"长停顿 > 3 秒",wpmRef:"参考 120–160",fillRef:f=>f||"um / like / you know",pauseRef:"越少越好",
@@ -415,7 +415,7 @@ const T={zh:{
  exit:"Exit",skipPrep:"Skip prep, answer now",submit:"Done, submit",prepLine:(p,s)=>`${p}s to prepare · ${s}s to answer · auto-submits at zero`,round2:"Second try · use the sentences you just fixed",
  goPrep:"Start prep (question is read aloud)",goPrep2:"Start second try",tapMic:"🎤 Tap to start speaking",prep:"PREP",answer:"ANSWER",listening:"Listening… tap Submit when you're done",
  inpPh:"Tap here and use your keyboard 🎤 to speak, or type",textModeSt:"Use your keyboard's 🎤 key: when the answer timer starts, tap the box and speak.",
- noSR:"This browser can't do web speech recognition (common on Android phones in China).<br><b>Tap the text box and use the 🎤 key on your keyboard</b> (switch it to English).",retryMic:"Try web speech again",recMode:"Web speech recognition doesn't work on this phone, <b>so we switched to Recording mode</b>: just speak when the answer timer starts. After you submit, AI turns the recording into text (a few seconds).",toKbd:"Use keyboard 🎤 / typing",toRec:"Back to recording mode",recModeSt:"Recording mode: speak when the answer timer starts, then tap Submit. Allow microphone access the first time.",recording:"Recording…",recHint:"Just talk, then tap Submit",transcribing:"Turning your recording into text…",noVoice:"We didn't hear anything, so recording restarted. Say it again, then submit.",recStop:"■ Done",srSlow:"No words showing up? The speech service may be blocked on this network.",toRecNow:"Switch to recording mode",srFail:"This browser can't reach the speech service.",switched:"Switched to keyboard voice: tap the box and keep talking with 🎤.",micDenied:"Microphone permission was denied. Allow it in browser settings, or type in the box.",
+ noSR:"This browser can't do web speech recognition (common on Android phones in China).<br><b>Tap the text box and use the 🎤 key on your keyboard</b> (switch it to English).",retryMic:"Try web speech again",recMode:"Live speech recognition isn't available in this browser right now, <b>so we switched to Recording mode</b>: just speak when the answer timer starts. After you submit, AI turns the recording into text (a few seconds). Live captions are retried automatically after 6 hours.",toKbd:"Use keyboard 🎤 / typing",toRec:"Back to recording mode",recModeSt:"Recording mode: speak when the answer timer starts, then tap Submit. Allow microphone access the first time.",recording:"Recording…",recHint:"Recording. If the level bar moves, your voice is being captured. Recording mode has no live captions: tap Submit when done and the text appears in a few seconds",transcribing:"Turning your recording into text…",noVoice:"We didn't hear anything, so recording restarted. Say it again, then submit.",recStop:"■ Done",srSlow:"No words showing up? The speech service may be blocked on this network.",toRecNow:"Switch to recording mode",srFail:"This browser can't reach the speech service.",switched:"Switched to keyboard voice: tap the box and keep talking with 🎤.",micDenied:"Microphone permission was denied. Allow it in browser settings, or type in the box.",
  scoring:"The AI interviewer is scoring… about 5–10 seconds",resubmit:"Submit again",reRec:"🎙 Record again",toType:"⌨️ Type instead",scoreLater:"Scoring isn't finished yet. Please try again. Your answer is kept: submit it again as is, or edit it first.",sttFail:"We couldn't turn the recording into text. Your question and time are kept: record again, or type your answer.",noVoice2:"We didn't catch your answer (the transcript was empty). Tap “Record again”, or type your answer instead.",tooShort:"That answer is too short (under 4 English words) for the AI to score. This attempt isn't counted. Add more, then submit.",typeHint:"Type your answer in the box (or use the 🎤 key on your keyboard), then tap Submit.",lvTop:"Excellent",lvGood:"Good",lvOk:"OK",lvLow:"Needs work",nextH:"Focus for next time",
  first:"First try",compare:"Before → after",up:d=>`+${d}`,noUp:"No gain this time. See what's still missing below.",
  skillsH:"Did you show what the JD asks for?",metricsH:"Delivery",wpm:"Pace · words/min",fill:"Filler words",pause:"Pauses > 3s",wpmRef:"Aim for 120–160",fillRef:f=>f||"um / like / you know",pauseRef:"Fewer is better",
@@ -490,14 +490,14 @@ function say(text){if(!SS||!text)return;if(SS.speaking||SS.pending)SS.cancel();t
 
 // 语音识别：国内安卓常不支持 → 用输入法的 🎤
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let textOn=false,mrec=null;
-const isText=()=>!SR||!!LS.get("nosr");
+const isText=()=>!SR||(Date.now()-Number(LS.get("nosr")||0)<6*3600e3); // 网页语音失败后 6 小时内用录音模式，之后自动再试
 // 录音模式：网页语音识别不可用时，浏览器录音 → 服务器用 Gemini 转写（国内手机能用）
 const AC=window.AudioContext||window.webkitAudioContext;
 const useRec=()=>isText()&&REC&&!LS.get("kbd");
 function textMode(why){textOn=true;document.querySelectorAll(".nomic").forEach(n=>{n.classList.remove("hide");
  n.innerHTML=useRec()?t("recMode")+` <button class="spk" data-kbd>${t("toKbd")}</button> <button class="spk" data-mictest>${lang==="en"?"🎙 Test my mic":"🎙 测试麦克风"}</button>`:(why?esc(why)+"<br>":"")+t("noSR")+(REC?` <button class="spk" data-torec>${t("toRec")}</button>`:"")+(SR?` <button class="spk" data-retry-mic>${t("retryMic")}</button>`:"")})}
 document.addEventListener("click",e=>{const k=e.target.closest("[data-kbd],[data-torec]");if(!k)return;if(k.hasAttribute("data-kbd"))LS.set("kbd","1");else LS.del("kbd");textMode();if(current==="iv"&&iv&&iv.phase!=="answer")ivScreen()});
-document.addEventListener("click",e=>{if(!e.target.closest("[data-sr2rec]"))return;LS.set("nosr","1");LS.del("kbd");textMode();if(iv&&iv.phase==="answer"){recStop();recBegin()}});
+document.addEventListener("click",e=>{if(!e.target.closest("[data-sr2rec]"))return;LS.set("nosr",String(Date.now()));LS.del("kbd");textMode();if(iv&&iv.phase==="answer"){recStop();recBegin()}});
 // 没有 MediaRecorder（部分旧安卓 / 微信内核）时：WebAudio 采集 PCM，自己编成 16k WAV
 // 声音门：整段录音都没检测到人声就不送去转写（AI 对静音会瞎编）。分析器全是 0（个别 WebView 读不到电平）时视为未知，照常转写
 // ===== 录音核心（两站共用）：兼容 QQ 浏览器 / X5 内核、微信、华为等国内浏览器 =====
@@ -597,7 +597,8 @@ function recFail(el,e){let box=el.parentNode.querySelector(".mtbox");if(!box){bo
 async function stt(blob){
  if(blob.voiced===false||blob.size<200)return "";
  const b64=await new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(String(fr.result).split(",")[1]||"");fr.onerror=rej;fr.readAsDataURL(blob)});
- return ((await api("/api/iv/stt",{audio:b64,mime:blob.type})).text||"").trim();
+ try{return ((await api("/api/iv/stt",{audio:b64,mime:blob.type})).text||"").trim()}
+ catch(e){await new Promise(r=>setTimeout(r,1500));return ((await api("/api/iv/stt",{audio:b64,mime:blob.type})).text||"").trim()} // 忙时自动再试一次
 }
 function recKill(){if(iv&&iv.mr){const m=iv.mr;iv.mr=null;m.finish()}if(mrecR){const m=mrecR;mrecR=null;m.finish()}}
 let mrecR=null;
@@ -744,7 +745,7 @@ $("#ivInp").addEventListener("input",()=>{if(iv&&iv.phase==="answer")activity()}
 function recStart(){
  try{const r=new SR();r.lang="en-US";r.interimResults=true;r.continuous=true;let live="";
   r.onresult=e=>{activity();live="";for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i];if(x.isFinal)iv.text+=" "+x[0].transcript;else live+=x[0].transcript}$("#ivLive").textContent=(iv.text+" "+live).trim();$("#ivLive").scrollTop=1e9};
-  r.onerror=e=>{if(["network","service-not-allowed","language-not-supported"].includes(e.error)){LS.set("nosr","1");textMode(t("srFail"));if(useRec()&&iv.phase==="answer"){recStop();recBegin();return}$("#ivLive").classList.add("hide");$("#ivInp").classList.remove("hide");$("#ivInp").value=iv.text.trim();$("#ivSt").textContent=t("switched")}else if(e.error==="not-allowed")$("#ivSt").textContent=t("micDenied")};
+  r.onerror=e=>{if(["network","service-not-allowed","language-not-supported"].includes(e.error)){LS.set("nosr",String(Date.now()));textMode(t("srFail"));if(useRec()&&iv.phase==="answer"){recStop();recBegin();return}$("#ivLive").classList.add("hide");$("#ivInp").classList.remove("hide");$("#ivInp").value=iv.text.trim();$("#ivSt").textContent=t("switched")}else if(e.error==="not-allowed")$("#ivSt").textContent=t("micDenied")};
   r.onend=()=>{if(live)iv.text+=" "+live;live="";if(ivRec===r&&iv.phase==="answer"&&!isText()){try{r.start()}catch(e){}}};
   r.start();ivRec=r;$("#ivGo").classList.add("hide");$("#ivSt").textContent=t("listening");
   if(REC)setTimeout(()=>{if(ivRec===r&&!iv.text.trim()&&!$("#ivLive").textContent.trim()&&iv.phase==="answer")$("#ivSt").innerHTML=esc(t("srSlow"))+` <button class="spk" data-sr2rec>${t("toRecNow")}</button>`},8000);
@@ -807,7 +808,7 @@ async function ivSubmit(){
  if(iv.blob&&!iv.heard){$("#ivDone").classList.add("hide");$("#ivSt").textContent=t("transcribing");
   let h;
   try{h=await stt(iv.blob)}
-  catch(e){return ivRecover(t("sttFail")+(e&&e.message?"（"+e.message+"）":""),iv.text.trim())} // 保留录音：直接「再提交一次」会重新转写
+  catch(e){return ivRecover(e&&e.message&&/录音|recording/i.test(e.message)?e.message:t("sttFail")+(e&&e.message?"（"+e.message+"）":""),iv.text.trim())} // 保留录音：直接「再提交一次」会重新转写
   if(!h){iv.blob=null;const nd=RD.err==="NoData";ivRecover(t("noVoice2"),iv.text.trim());if(nd)recFail($("#ivSt"),{name:"NoData"});return}
   iv.heard=h;iv.text=(iv.text+" "+h).trim();$("#ivLive").textContent=iv.text}
  const answer=(!$("#ivInp").classList.contains("hide")?$("#ivInp").value:iv.text).trim()||iv.text.trim();
@@ -886,7 +887,7 @@ function mic(btn,onText,status){
  if(!SR)return;if(mrec){mrec.stop();return}if(SS)SS.cancel();
  let heard="",live="";const label=btn.textContent;mrec=new SR();mrec.lang="en-US";mrec.interimResults=true;mrec.continuous=true;
  mrec.onresult=e=>{live="";for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i];if(x.isFinal)heard+=" "+x[0].transcript;else live+=x[0].transcript}status((heard+" "+live).trim())};
- mrec.onerror=e=>{if(["network","service-not-allowed","language-not-supported"].includes(e.error)){LS.set("nosr","1");textMode(t("srFail"))}status(e.error==="not-allowed"?t("micDenied"):"")};
+ mrec.onerror=e=>{if(["network","service-not-allowed","language-not-supported"].includes(e.error)){LS.set("nosr",String(Date.now()));textMode(t("srFail"))}status(e.error==="not-allowed"?t("micDenied"):"")};
  mrec.onend=()=>{mrec=null;btn.classList.remove("on");btn.textContent=label;const x=(heard+" "+live).trim();if(x)onText(x)};
  try{mrec.start();btn.textContent=t("stop")}catch(e){mrec=null}
 }

@@ -43,6 +43,7 @@ NEXT: 下次加一个具体数字。`;
 http.createServer((req,res)=>{let b='';req.on('data',d=>b+=d);req.on('end',()=>{
  const m=mode();fs.appendFileSync('/tmp/mock_log.txt',req.url+'\n');
  if(req.url.includes(':generateContent')&&m.stt_fail){res.writeHead(503);return res.end('{}')}
+ if(req.url.includes(':generateContent')&&m.stt_fail_n&&(global.__fc=(global.__fc||0)+1)<=m.stt_fail_n){res.writeHead(503);return res.end('{}')}
  if(req.url.includes(':generateContent')){ // 转写
   const t=m.stt??'I am very interesting in data and I do many project so that is why I apply';
   res.writeHead(200,{'content-type':'application/json'});return res.end(JSON.stringify({candidates:[{content:{parts:[{text:t}]}}]}))}

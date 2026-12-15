@@ -184,14 +184,11 @@ async function saveMistake(env, code, sid, sc, m) {
 }
 
 // 录音转文字（口语站）：国内手机浏览器常常用不了网页语音识别，改成录音后交给 Gemini 转写。不扣次数
-async function sttRoute(env, p) {
-  const audio = String(p.audio || "");
-  if (!audio) return err("没有录到声音");
-  if (audio.length > 6e6) return err("录音太长了，请控制在 2 分钟内");
-  let mime = String(p.mime || "audio/webm").split(";")[0].toLowerCase();
+// 录音转文字（口语站 /api/stt 与面试站 /api/iv/stt 共用）。返回 {ok, text, last}
+async function transcribe(env, audio, mimeIn) {
+  let mime = String(mimeIn || "audio/webm").split(";")[0].toLowerCase();
   if (/mp4|m4a|aac/.test(mime)) mime = "audio/aac";
   else if (!/^audio\/(webm|ogg|wav|mpeg|mp3|opus|flac)$/.test(mime)) mime = "audio/webm";
-  if (!env.GEMINI_API_KEY) return err("GEMINI_API_KEY missing");
   const body = JSON.stringify({
     contents: [{ role: "user", parts: [
       { inline_data: { mime_type: mime, data: audio } },
@@ -199,23 +196,43 @@ async function sttRoute(env, p) {
     ] }],
     generationConfig: { temperature: 0 },
   });
-  let text = "", last = 0;
-  for (const m of [IV_MODEL, "gemini-flash-lite-latest"]) {
+  // 依次试几个模型；503/超时（Gemini 免费档高峰常见）稍等再试；都不行再用 Workers AI 的 Whisper（有 AI 绑定时）
+  let text = "", last = 0, ok = false;
+  const tries = env.GEMINI_API_KEY ? [[IV_MODEL, 0], ["gemini-flash-lite-latest", 0], [IV_MODEL, 1200], ["gemini-flash-latest", 0], ["gemini-flash-lite-latest", 2500]] : [];
+  const t0 = Date.now();
+  for (const [m, wait] of tries) {
+    if (Date.now() - t0 > 40000) break;
+    if (wait) await new Promise((res) => setTimeout(res, wait));
     try {
       const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {
-        method: "POST", headers: { "x-goog-api-key": env.GEMINI_API_KEY, "content-type": "application/json" }, body, signal: AbortSignal.timeout(25000),
+        method: "POST", headers: { "x-goog-api-key": env.GEMINI_API_KEY, "content-type": "application/json" }, body, signal: AbortSignal.timeout(15000),
       });
       last = r.status;
-      if (!r.ok) continue;
+      if (!r.ok) { console.log("stt", m, r.status); if (r.status === 400 || r.status === 413) break; continue; }
       const j = await r.json();
       text = (j.candidates?.[0]?.content?.parts || []).map((x) => x.text || "").join("").trim();
+      ok = true;
       break;
-    } catch (e) { last = last || 1; }
+    } catch (e) { console.log("stt", m, String((e && e.name) || e)); last = last || 1; }
   }
-  if (last === 429 && !text) return err("今天大家练得太多，AI 免费额度暂时用完了，可以先用输入法的语音键或打字");
-  if (!text && last !== 200) return err("录音转文字失败了（" + last + "），再录一次试试，或用输入法的语音键");
+  if (!ok && env.AI) {
+    try {
+      const out = await env.AI.run("@cf/openai/whisper-large-v3-turbo", { audio, language: "en" });
+      if (out) { text = String(out.text || "").trim() || "[silence]"; ok = true; last = 200; }
+    } catch (e) { console.log("stt whisper", String((e && e.message) || e)); }
+  }
   if (/^\[silence\]$/i.test(text)) text = "";
-  return json({ text });
+  return { ok, text, last };
+}
+
+async function sttRoute(env, p) {
+  const audio = String(p.audio || "");
+  if (!audio) return err("没有录到声音");
+  if (audio.length > 6e6) return err("录音太长了，请控制在 2 分钟内");
+  const r = await transcribe(env, audio, p.mime);
+  if (r.ok) return json({ text: r.text });
+  if (r.last === 429) return err("今天大家练得太多，AI 免费额度暂时用完了，可以先打字，或用输入法的语音键", 503);
+  return err("转文字服务这会儿很忙（" + r.last + "），录音还在，再点一次提交就行；也可以打字", 503);
 }
 
 async function handleApi(req, env, path, iv) {
