@@ -1,0 +1,11 @@
+const {chromium}=require('/opt/node22/lib/node_modules/playwright');const OUT=process.argv[2]||'/tmp/s2';require('fs').mkdirSync(OUT,{recursive:true});
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--host-resolver-rules=MAP mianshi.cherrypick.cc 127.0.0.1:8787, MAP kouyu.cherrypick.cc 127.0.0.1:8787']});
+ const errs=[];const c=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true});const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));
+ await p.goto('http://mianshi.cherrypick.cc/app#/signup');await p.waitForTimeout(600);
+ await p.fill('#aEm','s'+Date.now()+'@test.com');await p.fill('#aPw','123456');await p.click('#aGo');await p.waitForTimeout(1500);
+ await p.goto('http://mianshi.cherrypick.cc/app#/home/ap');await p.waitForTimeout(1200);await p.screenshot({path:OUT+'/1-app-home-ap.png'});
+ await p.click('[data-trk="job"]');await p.waitForTimeout(1200);await p.screenshot({path:OUT+'/2-app-home-job.png'});
+ await p.goto('http://mianshi.cherrypick.cc/app#/me');await p.waitForTimeout(1200);await p.screenshot({path:OUT+'/3-app-me.png',fullPage:true});
+ const k=await c.newPage();k.on('pageerror',e=>errs.push(e.message));await k.goto('http://kouyu.cherrypick.cc/');await k.waitForTimeout(800);await k.screenshot({path:OUT+'/4-kouyu-home.png',fullPage:true});
+ const d=await (await b.newContext({viewport:{width:1366,height:860}})).newPage();await d.goto('http://kouyu.cherrypick.cc/');await d.waitForTimeout(800);await d.screenshot({path:OUT+'/5-kouyu-desktop.png'});
+ console.log('errors',JSON.stringify(errs));await b.close()})();

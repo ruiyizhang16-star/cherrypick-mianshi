@@ -22,6 +22,7 @@ async function ypInit(env) {
     env.DB.prepare("CREATE TABLE IF NOT EXISTS yp_users (id INTEGER PRIMARY KEY AUTOINCREMENT, email TEXT UNIQUE, pw TEXT, created INTEGER, inv TEXT UNIQUE, ref INTEGER, ap_exp INTEGER DEFAULT 0, iv_exp INTEGER DEFAULT 0, paid INTEGER DEFAULT 0, devices TEXT DEFAULT '[]', rmlog TEXT DEFAULT '[]', invlog TEXT DEFAULT '[]', fails INTEGER DEFAULT 0, lock INTEGER DEFAULT 0, note TEXT)"),
     env.DB.prepare("CREATE TABLE IF NOT EXISTS yp_sess (tok TEXT PRIMARY KEY, uid INTEGER, dev TEXT, at INTEGER)"),
     env.DB.prepare("CREATE INDEX IF NOT EXISTS yp_sess_uid ON yp_sess (uid)"),
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS yp_afd (otn TEXT PRIMARY KEY, uid INTEGER, plan TEXT, lines TEXT, amount TEXT, at INTEGER)"),
   ]);
   try { await env.DB.prepare("ALTER TABLE codes ADD COLUMN used_by TEXT").run(); } catch (e) {}
   YP_READY = true;
@@ -86,6 +87,82 @@ async function addDays(env, uid, lines, days, now) {
   await env.DB.prepare("UPDATE yp_users SET ap_exp=?, iv_exp=? WHERE id=?").bind(ap, iv, uid).run();
 }
 
+// 第一次付费（兑换码或爱发电）：标记付费；有邀请人的话双方各 +7 天（邀请人每月最多 10 次）
+async function ypFirstPaid(env, u, lines, now) {
+  if (u.paid) return 0;
+  await env.DB.prepare("UPDATE yp_users SET paid=1 WHERE id=?").bind(u.id).run();
+  if (!u.ref) return 0;
+  const r = await env.DB.prepare("SELECT invlog FROM yp_users WHERE id=?").bind(u.ref).first();
+  if (!r) return 0;
+  const log = JSON.parse(r.invlog || "[]"), m = month();
+  if (log.filter((x) => x.m === m).length >= YP_INV_MONTH) return 0;
+  log.push({ m, at: now, uid: u.id });
+  await addDays(env, u.ref, lines, YP_INV_DAYS, now); await addDays(env, u.id, lines, YP_INV_DAYS, now);
+  await env.DB.prepare("UPDATE yp_users SET invlog=? WHERE id=?").bind(JSON.stringify(log), u.ref).run();
+  return YP_INV_DAYS;
+}
+
+// ===== 爱发电：网页直接付款，付款后自动给账号加天数 =====
+// 需要：Secrets AFDIAN_USER_ID、AFDIAN_TOKEN（爱发电「开发者」页面）；变量 AFDIAN_PLANS = {"sprint":"方案ID","month":"…","season":"…","all":"…"}
+// 爱发电的 Webhook 没有签名，所以收到通知后一律用订单号回查爱发电 API，金额和状态对了才加天数；同一订单只加一次。
+const afdPlans = (env) => { try { return JSON.parse(env.AFDIAN_PLANS || "{}") || {}; } catch (e) { return {}; } };
+const afdOn = (env) => !!(env.AFDIAN_USER_ID && env.AFDIAN_TOKEN && Object.keys(afdPlans(env)).length);
+async function md5hex(t) { return hex(await crypto.subtle.digest("MD5", new TextEncoder().encode(t))); }
+async function afdQuery(env, otn) {
+  const params = JSON.stringify({ out_trade_no: otn }), ts = Math.floor(Date.now() / 1000), uid = env.AFDIAN_USER_ID;
+  const sign = await md5hex(env.AFDIAN_TOKEN + "params" + params + "ts" + ts + "user_id" + uid);
+  const r = await fetch("https://afdian.com/api/open/query-order", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ user_id: uid, params, ts, sign }), signal: AbortSignal.timeout(10000) });
+  const j = await r.json().catch(() => ({}));
+  if (j.ec !== 200) throw new Error("爱发电查询失败（" + (j.ec || r.status) + "）");
+  return (j.data?.list || []).find((o) => o.out_trade_no === otn) || null;
+}
+// 订单 → 哪个套餐：先看方案 ID，再按原价对价格表
+function afdPlan(env, o) {
+  const ids = afdPlans(env), byId = Object.keys(ids).find((k) => ids[k] && ids[k] === o.plan_id);
+  if (byId) return YP_PLANS.find((p) => p.id === byId) || null;
+  const amt = Number(o.show_amount || o.total_amount || 0);
+  return YP_PLANS.find((p) => Math.abs(Number(p.price) - amt) < 0.01) || null;
+}
+// 备注 / 自定义订单号里带的「YP-邀请码-线」→ 账号和线
+function afdTag(o) {
+  const m = String((o.custom_order_id || "") + " " + (o.remark || "")).match(/YP-([A-Z2-9]{6})-(ap|job|all)/i);
+  return m ? { inv: m[1].toUpperCase(), line: m[2].toLowerCase() } : null;
+}
+async function afdCredit(env, o, uid, lineHint, now) {
+  if (!o || Number(o.status) !== 2) return { error: "这笔订单还没有付款成功" };
+  const otn = String(o.out_trade_no), plan = afdPlan(env, o);
+  if (!plan) return { error: "没认出这笔订单买的是哪个套餐，请私信 Cherry Pick" };
+  const done = await env.DB.prepare("SELECT uid FROM yp_afd WHERE otn=?").bind(otn).first();
+  if (done && done.uid) return done.uid === uid ? { error: "这笔订单已经加过天数了", dup: true } : { error: "这笔订单已经加到别的账号上了，如有疑问请私信 Cherry Pick" };
+  if (!uid) { await env.DB.prepare("INSERT OR IGNORE INTO yp_afd (otn, uid, plan, lines, amount, at) VALUES (?, NULL, ?, '', ?, ?)").bind(otn, plan.id, String(o.total_amount || ""), now).run(); return { pending: true }; }
+  let line = plan.lines === 2 ? "all" : lineHint;
+  if (line !== "ap" && line !== "job" && line !== "all") return { error: "请选择要加到留学面还是求职面", needLine: true, plan: plan.id };
+  const lines = line === "all" ? ["ap", "job"] : [line];
+  const ins = await env.DB.prepare("INSERT INTO yp_afd (otn, uid, plan, lines, amount, at) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(otn) DO UPDATE SET uid=excluded.uid, lines=excluded.lines, at=excluded.at WHERE yp_afd.uid IS NULL").bind(otn, uid, plan.id, lines.join(","), String(o.total_amount || ""), now).run();
+  if (!ins.meta || !ins.meta.changes) return { error: "这笔订单已经加过天数了", dup: true };
+  await addDays(env, uid, lines, plan.days, now);
+  const u = await env.DB.prepare("SELECT * FROM yp_users WHERE id=?").bind(uid).first();
+  const bonus = await ypFirstPaid(env, u, lines, now);
+  return { ok: true, lines, days: plan.days, bonus, plan: plan.name };
+}
+// 爱发电 Webhook：任何情况都回 ec 200（否则爱发电会一直重试），真正的判断靠回查
+async function afdWebhook(req, env, now) {
+  const ok = () => json({ ec: 200, em: "" });
+  try {
+    if (!afdOn(env)) return ok();
+    await ypInit(env);
+    const b = await req.json().catch(() => ({})), otn = String(b?.data?.order?.out_trade_no || "");
+    if (!/^[0-9A-Za-z_-]{6,64}$/.test(otn)) return ok();
+    const o = await afdQuery(env, otn);
+    if (!o) return ok();
+    const tag = afdTag(o);
+    const u = tag ? await env.DB.prepare("SELECT id FROM yp_users WHERE inv=?").bind(tag.inv).first() : null;
+    const r = await afdCredit(env, o, u ? u.id : null, tag ? tag.line : "", now);
+    console.log("afdian", otn, JSON.stringify(r));
+  } catch (e) { console.log("afdian err", String((e && e.message) || e)); }
+  return ok();
+}
+
 async function ypAccount(req, env, path, p, now) {
   const dev = s(p.dev, 64), ua = req.headers.get("user-agent") || "";
   if (path === "/api/yp/register") {
@@ -145,19 +222,32 @@ async function ypAccount(req, env, path, p, now) {
     const me = "U" + u.id;
     await env.DB.batch([env.DB.prepare("UPDATE codes SET used_by=?, disabled=1 WHERE code=?").bind(me, code),
       env.DB.prepare("UPDATE iv_runs SET code=? WHERE code=?").bind(me, code), env.DB.prepare("UPDATE iv_jobs SET code=? WHERE code=?").bind(me, code), env.DB.prepare("UPDATE mistakes SET code=? WHERE code=?").bind(me, code)]);
-    let bonus = 0;
-    if (!u.paid) {
-      await env.DB.prepare("UPDATE yp_users SET paid=1 WHERE id=?").bind(u.id).run();
-      if (u.ref) { // 邀请奖励：被邀请人第一次兑换付费码后，双方各 +7 天（邀请人每月最多 10 次）
-        const r = await env.DB.prepare("SELECT invlog FROM yp_users WHERE id=?").bind(u.ref).first();
-        if (r) { const log = JSON.parse(r.invlog || "[]"), m = month();
-          if (log.filter((x) => x.m === m).length < YP_INV_MONTH) { log.push({ m, at: now, uid: u.id });
-            await addDays(env, u.ref, lines, YP_INV_DAYS, now); await addDays(env, u.id, lines, YP_INV_DAYS, now); bonus = YP_INV_DAYS;
-            await env.DB.prepare("UPDATE yp_users SET invlog=? WHERE id=?").bind(JSON.stringify(log), u.ref).run(); } }
-      }
-    }
+    const bonus = await ypFirstPaid(env, u, lines, now);
     const nu = await env.DB.prepare("SELECT * FROM yp_users WHERE id=?").bind(u.id).first();
     return json({ me: userOut(nu, now), added: { lines, days, bonus } });
+  }
+  // 爱发电：生成付款链接（链接里带「YP-邀请码-线」，付款后自动认出是谁）
+  if (path === "/api/yp/buy") {
+    if (!afdOn(env)) return err("网页付款还没开通，请先在小红书下单兑换码");
+    const plan = YP_PLANS.find((x) => x.id === p.plan), ids = afdPlans(env);
+    if (!plan || !ids[plan.id]) return err("没有这个套餐");
+    const line = plan.lines === 2 ? "all" : p.line === "ap" ? "ap" : "job", tag = `YP-${u.inv}-${line}`;
+    const url = `https://afdian.com/order/create?plan_id=${encodeURIComponent(ids[plan.id])}&product_type=0&remark=${encodeURIComponent(tag)}&custom_order_id=${encodeURIComponent(tag)}`;
+    return json({ url, tag });
+  }
+  // 爱发电：没自动到账时，填订单号自己领取
+  if (path === "/api/yp/claim") {
+    if (!afdOn(env)) return err("网页付款还没开通");
+    const otn = s(p.otn, 64).replace(/\s/g, "");
+    if (!/^[0-9A-Za-z_-]{6,64}$/.test(otn)) return err("订单号格式不对：在爱发电「我的订单」里复制完整订单号");
+    let o; try { o = await afdQuery(env, otn); } catch (e) { return err(e.message); }
+    if (!o) return err("爱发电上查不到这个订单号，检查是否复制完整");
+    const tag = afdTag(o);
+    if (tag && tag.inv !== u.inv) return err("这笔订单付款时绑定的是另一个账号。如有疑问请私信 Cherry Pick");
+    const r = await afdCredit(env, o, u.id, (tag && tag.line) || p.line, now);
+    if (r.error) return json(r, 400);
+    const nu = await env.DB.prepare("SELECT * FROM yp_users WHERE id=?").bind(u.id).first();
+    return json({ me: userOut(nu, now), added: r });
   }
   // ===== 练习：同一时间最多 2 台设备在练（10 分钟内有练习算在用），和兑换码规则一致 =====
   { const list = JSON.parse(u.devices || "[]"), me = list.find((d) => d.id === dev);
@@ -311,13 +401,14 @@ ${Object.entries(byTy).map(([ty, arr]) => `<h3 class="tyh">${H(YP_TYN[ty] || ty)
   return ypPage(url, { title: `${F.name}${isAp ? "硕士面试" : "面试"}高频题和面经规律（${F.en}）| 樱聘`, desc: `${F.name}（${F.who}）${isAp ? "申请面试" : "求职面试"}的 ${F.qs.length} 道高频英文题、面经规律和常见坑，每道题都写了面试官想听什么。`, path: "/bank/" + F.id, body, active: F.line, ld });
 }
 
-function ypPricing(url) {
+function ypPricing(url, env) {
+  const buyTxt = afdOn(env) ? "注册登录后，在「我的」里选套餐直接付款（爱发电，支持微信和支付宝），付完天数自动到账。也可以在小红书搜「Cherry Pick 樱聘」下单兑换码。" : YP_BUY;
   const body = `<section class="wrap pagehead"><p class="crumb"><a href="/">樱聘</a> / 会员</p><h1>会员价格</h1><p class="lead">注册就有免费体验。付费是一次性买天数，不会自动续费；到期前再买，天数会接着往后加。</p></section>
 <section class="wrap band"><div class="plans">
 <div class="plan"><h2>免费体验</h2><p class="price">0<small>元</small></p><ul><li>留学面 5 次打分，正好一套 Kira 全真模拟</li><li>求职面 3 次打分</li><li>上传简历出题 1 次，贴 JD 出题 1 次</li><li>全部题库和面经规律都能看</li></ul><a class="btn btn-line" href="/app#/signup">免费注册</a></div>
 ${YP_PLANS.map((p) => `<div class="plan${p.hot ? " plan-hot" : ""}"><h2>${H(p.name)}</h2><p class="price">${H(p.price)}<small>元 / ${p.days} 天</small></p><ul><li>${p.lines === 2 ? "留学面和求职面都能用" : "留学面或求职面任选一条"}</li><li>${H(p.note)}</li><li>每月 ${YP_PAID_CAP} 次 AI 打分和出题</li><li>${p.lines === 2 ? "两条线各存 3 个申请项目 / 目标岗位" : "最多同时存 3 个申请项目或目标岗位"}</li></ul><span class="plan-code">兑换码前缀 ${H(p.prefix)}</span></div>`).join("")}
 </div>
-<div class="rules"><h2 class="h2">怎么买、怎么用</h2><ol class="flow small"><li><b>下单</b><span>${H(YP_BUY)}</span></li><li><b>兑换</b><span>登录后打开「我的」，粘贴兑换码，天数立刻加到账号上。</span></li><li><b>多设备</b><span>一个账号最多登录 ${YP_MAX_DEV} 台设备（比如手机、电脑、平板），同一时间最多 ${YP_ON_DEV} 台在练习，满了可以自己移除旧设备，每 7 天最多 ${YP_RM_PER_WEEK} 次。</span></li></ol>
+<div class="rules"><h2 class="h2">怎么买、怎么用</h2><ol class="flow small"><li><b>下单</b><span>${H(buyTxt)}</span></li><li><b>兑换</b><span>登录后打开「我的」，粘贴兑换码，天数立刻加到账号上。</span></li><li><b>多设备</b><span>一个账号最多登录 ${YP_MAX_DEV} 台设备（比如手机、电脑、平板），同一时间最多 ${YP_ON_DEV} 台在练习，满了可以自己移除旧设备，每 7 天最多 ${YP_RM_PER_WEEK} 次。</span></li></ol>
 <h2 class="h2">邀请好友</h2><p class="sub">在「我的」里复制你的邀请链接。好友用它注册，并第一次兑换付费码后，你们俩各加 ${YP_INV_DAYS} 天（每人每月最多奖励 ${YP_INV_MONTH} 次）。</p>
 <p class="sub">以前买的 IV- / IVS- / AP- 兑换码也能兑换到账号里，剩余天数和练习记录会一起搬过来。</p></div></section>`;
   return ypPage(url, { title: "会员价格 | 樱聘 AI 面试陪练", desc: `樱聘会员：冲刺卡 ${YP_PLANS[0].price} 元 / 14 天，月卡 ${YP_PLANS[1].price} 元，季卡 ${YP_PLANS[2].price} 元，全家桶 ${YP_PLANS[3].price} 元。注册免费体验，一个账号 ${YP_MAX_DEV} 台设备，邀请好友各得 ${YP_INV_DAYS} 天。`, path: "/pricing", body, active: "price", ld: [ORG_LD(url), { "@context": "https://schema.org", "@type": "Product", name: "樱聘 AI 面试陪练会员", brand: "Cherry Pick", offers: YP_PLANS.map((p) => ({ "@type": "Offer", name: p.name, price: p.price, priceCurrency: "CNY" })) }] });
@@ -360,10 +451,10 @@ function ypSitemap(url) {
   return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${ps.map((p) => `<url><loc>${o}${p}</loc></url>`).join("")}</urlset>`, { headers: { "content-type": "application/xml; charset=utf-8" } });
 }
 // 练习 App 用到的静态数据（题库、题型、地区、评分要点），注入到 /app 页面里，省一次请求
-function ypAppData() {
+function ypAppData(env) {
   return { bank: YP_BANK, cats: YP_CATS, ty: YP_TY, tyn: YP_TYN, plans: YP_PLANS, buy: YP_BUY, maxDev: YP_MAX_DEV, invDays: YP_INV_DAYS,
     regs: Object.entries(AP_REG).map(([id, r]) => ({ id, t: r.t, place: r.place, kp: r.kp, ks: r.ks, f: r.f })), rubs: Object.fromEntries(Object.keys(ALLRUB).map((k) => [k, rubOut(k)])),
-    scn: Object.entries(SCN).map(([id, c]) => ({ id, t: c.t, secs: c.secs, prep: c.prep, rub: c.rub, questions: c.questions })) };
+    scn: Object.entries(SCN).map(([id, c]) => ({ id, t: c.t, secs: c.secs, prep: c.prep, rub: c.rub, questions: c.questions })), afd: afdOn(env) };
 }
 
 async function ypRoute(req, env, url) {
@@ -372,10 +463,10 @@ async function ypRoute(req, env, url) {
     if (P === "/") return ypHome(url);
     if (P === "/liuxue") return ypLine(url, "ap");
     if (P === "/qiuzhi") return ypLine(url, "job");
-    if (P === "/pricing") return ypPricing(url);
+    if (P === "/pricing") return ypPricing(url, env);
     if (P === "/faq") return ypFaq(url);
     { const m = P.match(/^\/bank\/([a-z-]{3,20})$/); if (m) { const F = ypField(m[1]); if (F) return ypFieldPage(url, F); } }
-    if (P === "/app") return new Response(YP_APP_HTML.replace("/*__YP_DATA__*/", "window.YP=" + JSON.stringify(ypAppData()).replace(/</g, "\\u003c") + ";"), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache", "x-robots-tag": "noindex" } });
+    if (P === "/app") return new Response(YP_APP_HTML.replace("/*__YP_DATA__*/", "window.YP=" + JSON.stringify(ypAppData(env)).replace(/</g, "\\u003c") + ";"), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache", "x-robots-tag": "noindex" } });
     if (P === "/classic") return new Response(IV_HTML, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache", "x-robots-tag": "noindex" } });
     if (P === "/llms.txt") return ypLlms(url);
     if (P === "/sitemap.xml") return ypSitemap(url);

@@ -4,9 +4,15 @@ set -e
 SRC=$(cd $1 && pwd); W=/tmp/ypw; rm -rf $W; mkdir -p $W/src
 cp $SRC/src/*.js $SRC/src/*.html $SRC/src/*.css $SRC/src/*.json $SRC/src/build.py $W/src/
 python3 -I $W/src/build.py $W/src
-sed -i 's#https://generativelanguage.googleapis.com#http://127.0.0.1:9999#g' $W/src/worker.js
+sed -i 's#https://generativelanguage.googleapis.com#http://127.0.0.1:9999#g; s#https://afdian.com/api/open#http://127.0.0.1:9999/api/open#g' $W/src/worker.js
 cp $SRC/wrangler.toml.example $W/wrangler.toml
-printf 'GEMINI_API_KEY=fake\nADMIN_PASSWORD=testpw\n' > $W/.dev.vars
+cat > $W/.dev.vars <<'VARS'
+GEMINI_API_KEY=fake
+ADMIN_PASSWORD=testpw
+AFDIAN_USER_ID=afduser
+AFDIAN_TOKEN=tok123
+AFDIAN_PLANS='{"sprint":"p1","month":"p2","season":"p3","all":"p4"}'
+VARS
 pkill -f mock_gemini.js || true; pkill -f "wrangler.*dev" || true; sleep 1
 nohup node $(dirname $0)/mock_gemini.js > /tmp/mock.out 2>&1 &
 (cd $W && nohup npx -y wrangler@4 dev --local --port 8787 > /tmp/wr.out 2>&1 < /dev/null &)

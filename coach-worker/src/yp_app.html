@@ -18,6 +18,22 @@ body.app{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 .seg button{border:0;background:none;padding:0 14px;min-height:34px;font-weight:600;font-size:14px;cursor:pointer;color:var(--ink2)}
 .seg button+button{border-left:1.5px solid var(--ink)}
 .seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.trk{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1.5px solid var(--ink);border-radius:12px;overflow:hidden;background:var(--sheet);margin:4px 0 18px}
+.trk button{border:0;background:none;cursor:pointer;text-align:left;padding:14px 18px;display:grid;gap:2px;color:var(--ink2);min-height:68px;position:relative}
+.trk button+button{border-left:1.5px solid var(--ink)}
+.trk b{font-size:20px;font-weight:800;color:inherit;letter-spacing:.02em}.trk span{font-size:13px;color:var(--mute)}
+.trk button[aria-pressed=true]{background:var(--ink);color:#fff}.trk button[aria-pressed=true] span{color:#C3CAD8}
+.trk button[aria-pressed=true]::after{content:"";position:absolute;left:18px;bottom:10px;width:22px;height:3px;border-radius:2px;background:var(--cherry)}
+.trk button[aria-pressed=false]:hover{background:#F7F8FA;color:var(--ink)}
+.buyline{display:flex;align-items:center;gap:10px;margin:4px 0 10px;font-size:14px;color:var(--mute)}
+.seg-b{border:1.5px solid var(--rule);background:var(--sheet);border-radius:999px;min-height:36px;padding:0 16px;font-weight:600;cursor:pointer;color:var(--ink2)}
+.seg-b[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:#fff}
+.buyplans{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.buyp{display:grid;gap:2px;text-align:left;border:1.5px solid var(--rule);background:var(--sheet);border-radius:12px;padding:14px 16px;cursor:pointer;color:var(--ink)}
+.buyp:hover{border-color:var(--ink)}.buyp.hot{border-color:var(--ink);box-shadow:inset 0 3px 0 var(--cherry)}
+.buyp b{font-size:16px}.buyp .pr{font:600 28px/1.2 var(--en)}.buyp .pr small{font:14px var(--sans);color:var(--mute)}.buyp .d{font-size:13px;color:var(--mute)}
+.claim{margin-top:10px;font-size:14px}.claim summary{cursor:pointer;color:var(--ink2)}
+@media (max-width:760px){#seg{display:none}}
 .anav{display:flex;gap:2px;margin-left:auto}
 .anav a{text-decoration:none;color:var(--ink2);padding:6px 12px;font-size:15px;border-radius:8px}
 .anav a[aria-current]{color:var(--ink);font-weight:700;box-shadow:inset 0 -2px 0 var(--ink);border-radius:0}
@@ -303,6 +319,7 @@ async function route(){
  }catch(e){if(!TOK)return;setView(`<p class="warnline">${esc(e.message)}</p><button class="btn btn-ink" onclick="location.reload()">重新加载</button>`,"home")}
 }
 addEventListener("hashchange",route);
+document.addEventListener("click",e=>{const b=e.target.closest("[data-trk]");if(!b)return;LINE=b.dataset.trk;LS.set("yp_line",LINE);go("#/home/"+LINE)});
 $("#seg").onclick=e=>{const b=e.target.closest("[data-line]");if(!b)return;LINE=b.dataset.line;LS.set("yp_line",LINE);const r=(location.hash.split("/")[1]||"home");go(r==="rec"||r==="me"?"#/"+r:"#/home/"+LINE)};
 $$("[data-nav]").forEach(a=>a.addEventListener("click",e=>{if(a.dataset.nav==="home"){e.preventDefault();go("#/home/"+LINE)}}));
 
@@ -347,7 +364,7 @@ function catList(line){
 }
 function home(){
  const L=D[LINE],ap=LINE==="ap",mine=L.jobs.filter(j=>!!j.ap===ap),lim=L.jobLimit;
- let h=`<div class="vh"><div><p class="kick">${ap?"硕士申请面试":"海外英文面试"}</p><h1>${LN[LINE]}</h1></div></div>${statusBar()}`;
+ let h=`<div class="trk" role="group" aria-label="切换：留学面 / 求职面"><button data-trk="ap" aria-pressed="${ap}"><b>留学面</b><span>硕士申请面试</span></button><button data-trk="job" aria-pressed="${!ap}"><b>求职面</b><span>实习 · 全职英文面试</span></button></div>${statusBar()}`;
  if(ap){const reg=apReg(),R=REG(reg),mode=apMode();
   h+=`<div class="setup"><span class="lb">申请地区</span><div class="chips">${Y.regs.map(r=>`<button class="chip" data-reg="${r.id}" aria-pressed="${r.id===reg}">${esc(r.t[0])}</button>`).join("")}</div>
   <span class="lb">面试形式</span><div class="modes"><button data-mode="kira" aria-pressed="${mode==="kira"}"><b>Kira 机面</b><span>准备 ${R.kp} 秒 · 作答 ${R.ks} 秒 · 一次机会</span></button><button data-mode="live" aria-pressed="${mode==="live"}"><b>真人面</b><span>Zoom 教授 / 招生官 · 答完会追问</span></button></div>
@@ -452,20 +469,20 @@ function say(text){if(!SS||!text)return;if(SS.speaking||SS.pending)SS.cancel();t
 
 // ---------- 语音识别 / 录音 ----------
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let mrec=null;
-const isText=()=>!SR||!!LS.get("nosr");
+const isText=()=>!SR||(Date.now()-Number(LS.get("nosr")||0)<6*3600e3); // 实时识别失败后 6 小时内用录音模式，之后自动再试
 const AC=window.AudioContext||window.webkitAudioContext;
 const useRec=()=>isText()&&REC&&!LS.get("kbd");
-const T={srFail:"这台手机的浏览器连不上语音识别服务。",recMode:"网页语音识别在这台手机上用不了，<b>已自动改成录音模式</b>：作答时直接对着手机说，提交后 AI 把录音转成文字（几秒钟）。",toKbd:"改用键盘 🎤 / 打字",
+const T={srFail:"这个浏览器连不上实时语音识别服务（国内网络常见）。",recMode:"实时字幕在这个浏览器上暂时用不了，<b>已改成录音模式</b>：作答时直接说，提交后 AI 把录音转成文字（几秒钟）。6 小时后会自动再试实时字幕。",toKbd:"改用键盘 🎤 / 打字",
  noSR:"这个浏览器不支持网页语音识别（国内安卓手机很常见）。<b>请点输入框，按输入法键盘上的 🎤 语音键说英语</b>（记得切到英文）。",toRec:"改用录音模式",retryMic:"再试一次网页语音",
  recModeSt:"录音模式：开始作答后直接说英语，说完点「提交」。第一次会弹出麦克风权限，请点允许。",textModeSt:"打字或用输入法的 🎤 语音键作答：作答开始后点输入框说英语。",
- recording:"正在录音…",recHint:"直接说就行，说完点「提交」",transcribing:"正在把录音转成文字…",listening:"在听…说完可以直接点「提交」",srSlow:"说了几秒还没出字？可能是网络连不上语音识别。",toRecNow:"改用录音模式",
+ recording:"正在录音…",recHint:"正在录音，音量条在跳就说明录上了。录音模式没有实时字幕，说完点「提交」，几秒后出文字",transcribing:"正在把录音转成文字…",listening:"在听…说完可以直接点「提交」",srSlow:"说了几秒还没出字？可能是网络连不上语音识别。",toRecNow:"改用录音模式",
  micDenied:"麦克风权限被拒绝了，可以在浏览器设置里打开，或者改为打字",sttFail:"录音没能转成文字。题目和计时已保留：可以重新录音，或改为打字作答。",
  noVoice2:"没听清你的回答（转写结果是空的）。可以点「重新录音」再说一遍，或改为打字作答。",tooShort:"回答太短了（不到 4 个英文单词），AI 没法评分，这次不计次数。请补充后再提交。",
  typeHint:"在框里打字作答（也可以用输入法键盘上的 🎤），写好点「提交」。",scoring:"AI 面试官正在批改…约 5–15 秒",scoreLater:"评分暂未完成，可重试。你的回答已保留，可以直接再提交，或修改后提交。",recStop:"■ 说完了"};
 function textMode(why){document.querySelectorAll(".nomic").forEach(n=>{n.classList.remove("hide");
  n.innerHTML=useRec()?T.recMode+` <button class="spk" data-kbd>${T.toKbd}</button> <button class="spk" data-mictest>🎙 测试麦克风</button>`:(why?esc(why)+"<br>":"")+T.noSR+(REC?` <button class="spk" data-torec>${T.toRec}</button>`:"")+(SR?` <button class="spk" data-retry-mic>${T.retryMic}</button>`:"")})}
 document.addEventListener("click",e=>{const k=e.target.closest("[data-kbd],[data-torec]");if(!k)return;if(k.hasAttribute("data-kbd"))LS.set("kbd","1");else LS.del("kbd");textMode();if(iv&&iv.phase==="ready")roomScreen()});
-document.addEventListener("click",e=>{if(!e.target.closest("[data-sr2rec]"))return;LS.set("nosr","1");LS.del("kbd");textMode();if(iv&&iv.phase==="answer"){recStop();recBegin()}});
+document.addEventListener("click",e=>{if(!e.target.closest("[data-sr2rec]"))return;LS.set("nosr",String(Date.now()));LS.del("kbd");textMode();if(iv&&iv.phase==="answer"){recStop();recBegin()}});
 document.addEventListener("click",e=>{if(e.target.closest("[data-retry-mic]")){LS.del("nosr");document.querySelectorAll(".nomic").forEach(n=>n.classList.add("hide"));if(iv&&iv.phase==="ready")roomScreen()}});
 // ===== 录音核心（和旧版面试站同一份）：兼容 QQ 浏览器 / X5 内核、微信、华为等国内浏览器 =====
 const gUMok=!!((navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)||navigator.getUserMedia||navigator.webkitGetUserMedia||navigator.mozGetUserMedia);
@@ -559,7 +576,8 @@ function recFail(el,e){let box=el.parentNode.querySelector(".mtbox");if(!box){bo
 async function stt(blob){
  if(blob.voiced===false||blob.size<200)return "";
  const b64=await new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(String(fr.result).split(",")[1]||"");fr.onerror=rej;fr.readAsDataURL(blob)});
- return ((await api("/api/iv/stt",{audio:b64,mime:blob.type},iv&&iv.it?iv.it.line:LINE)).text||"").trim();
+ const go=()=>api("/api/iv/stt",{audio:b64,mime:blob.type},iv&&iv.it?iv.it.line:LINE);
+ try{return ((await go()).text||"").trim()}catch(e){await new Promise(r=>setTimeout(r,1500));return ((await go()).text||"").trim()} // 忙时自动再试一次
 }
 let mrecR=null;
 function recKill(){if(iv&&iv.mr){const m=iv.mr;iv.mr=null;m.finish()}if(mrecR){const m=mrecR;mrecR=null;m.finish()}}
@@ -602,7 +620,7 @@ $("#rInp").addEventListener("input",()=>{if(iv&&iv.phase==="answer")activity()})
 function recStart(){
  try{const r=new SR();r.lang="en-US";r.interimResults=true;r.continuous=true;let live="";
   r.onresult=e=>{activity();live="";for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i];if(x.isFinal)iv.text+=" "+x[0].transcript;else live+=x[0].transcript}$("#rLive").textContent=(iv.text+" "+live).trim()};
-  r.onerror=e=>{if(["network","service-not-allowed","language-not-supported"].includes(e.error)){LS.set("nosr","1");textMode(T.srFail);if(useRec()&&iv.phase==="answer"){recStop();recBegin();return}$("#rLive").classList.add("hide");$("#rInp").classList.remove("hide");$("#rInp").value=iv.text.trim();altShow()}
+  r.onerror=e=>{if(["network","service-not-allowed","language-not-supported"].includes(e.error)){LS.set("nosr",String(Date.now()));textMode(T.srFail);if(useRec()&&iv.phase==="answer"){recStop();recBegin();return}$("#rLive").classList.add("hide");$("#rInp").classList.remove("hide");$("#rInp").value=iv.text.trim();altShow()}
    else if(e.error==="not-allowed"){$("#rSt").textContent=T.micDenied;$("#rLive").classList.add("hide");$("#rInp").classList.remove("hide");altShow()}};
   r.onend=()=>{if(live)iv.text+=" "+live;live="";if(ivRec===r&&iv.phase==="answer"&&!isText()){try{r.start()}catch(e){}}};
   r.start();ivRec=r;$("#rGo").classList.add("hide");$("#rSt").textContent=T.listening;
@@ -665,7 +683,7 @@ async function ivSubmit(){
  await new Promise(r=>setTimeout(r,600));
  if(iv.mr){const m=iv.mr;iv.mr=null;iv.blob=await m.finish()}
  if(iv.blob&&!iv.heard){$("#rSt").textContent=T.transcribing;let h;
-  try{h=await stt(iv.blob)}catch(e){return ivRecover(T.sttFail+(e&&e.message?"（"+e.message+"）":""),iv.text.trim())}
+  try{h=await stt(iv.blob)}catch(e){return ivRecover(e&&e.message&&/录音/.test(e.message)?e.message:T.sttFail+(e&&e.message?"（"+e.message+"）":""),iv.text.trim())}
   if(!h){iv.blob=null;const nd=RD.err==="NoData";ivRecover(T.noVoice2,iv.text.trim());if(nd)recFail($("#rSt"),{name:"NoData"});return}
   iv.heard=h;iv.text=(iv.text+" "+h).trim();$("#rLive").textContent=iv.text}
  const answer=(!$("#rInp").classList.contains("hide")?$("#rInp").value:iv.text).trim()||iv.text.trim();
@@ -750,7 +768,7 @@ function mic(btn,onText,status){
  if(!SR)return;if(mrec){mrec.stop();return}if(SS)SS.cancel();
  let heard="",live="";const label=btn.textContent;mrec=new SR();mrec.lang="en-US";mrec.interimResults=true;mrec.continuous=true;
  mrec.onresult=e=>{live="";for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i];if(x.isFinal)heard+=" "+x[0].transcript;else live+=x[0].transcript}status((heard+" "+live).trim())};
- mrec.onerror=e=>{if(["network","service-not-allowed","language-not-supported"].includes(e.error)){LS.set("nosr","1");textMode(T.srFail)}status(e.error==="not-allowed"?T.micDenied:"")};
+ mrec.onerror=e=>{if(["network","service-not-allowed","language-not-supported"].includes(e.error)){LS.set("nosr",String(Date.now()));textMode(T.srFail)}status(e.error==="not-allowed"?T.micDenied:"")};
  mrec.onend=()=>{mrec=null;btn.textContent=label;const x=(heard+" "+live).trim();if(x)onText(x)};
  try{mrec.start();btn.textContent="说完了，点这里"}catch(e){mrec=null}
 }
@@ -808,7 +826,13 @@ async function meView(){
  const link=location.origin+"/app?inv="+me.inv;
  const line=l=>me[l].days?`<b>会员</b> · 还剩 ${me[l].days} 天（到 ${esc(me[l].exp)}）`:`免费体验`;
  setView(`<div class="vh"><h1>我的</h1></div><dl class="kv" style="margin-top:12px"><dt>账号</dt><dd>${esc(me.email)}</dd><dt>留学面</dt><dd>${line("ap")}</dd><dt>求职面</dt><dd>${line("job")}</dd></dl>
- <div class="sec-h"><h2>兑换会员</h2><a class="note" href="/pricing" target="_blank" rel="noopener">看价格</a></div>
+ ${Y.afd?`<div class="sec-h"><h2>开通会员</h2><a class="note" href="/pricing" target="_blank" rel="noopener">看价格说明</a></div>
+ <div class="buyline" role="group" aria-label="加到哪条线"><span>加到</span><button class="seg-b" data-bl="ap" aria-pressed="${LINE!=="job"}">留学面</button><button class="seg-b" data-bl="job" aria-pressed="${LINE==="job"}">求职面</button></div>
+ <div class="buyplans">${Y.plans.map(p=>`<button class="buyp${p.hot?" hot":""}" data-buy="${esc(p.id)}"><b>${esc(p.name)}</b><span class="pr">${esc(p.price)}<small> 元</small></span><span class="d">${p.days} 天${p.lines===2?" · 两条线都能用":""}</span></button>`).join("")}</div>
+ <p class="formmsg" id="bMsg" aria-live="polite"></p>
+ <p class="note">点了会跳到爱发电付款，支持微信和支付宝。付完回到这里刷新，天数会自动加上。一次性购买，不会自动续费。</p>
+ <details class="claim"><summary>付完了但天数没加上？</summary><form class="form" id="cf"><label>爱发电订单号<input class="inp" id="cOtn" autocomplete="off" placeholder="在爱发电「我的订单」里复制"></label><p class="formmsg" id="cMsg" aria-live="polite"></p><button class="btn btn-line">领取</button></form></details>
+ <div class="sec-h"><h2>已有兑换码</h2></div>`:`<div class="sec-h"><h2>兑换会员</h2><a class="note" href="/pricing" target="_blank" rel="noopener">看价格</a></div>`}
  <form class="form" id="rf"><label>兑换码<input class="inp" id="rCode" autocomplete="off" placeholder="如 APM-ABCD1234" style="text-transform:uppercase"></label><p class="formmsg" id="rMsg" aria-live="polite"></p><button class="btn btn-ink">兑换</button>
  <p class="note">${esc(Y.buy)} 以前买的 IV- / IVS- / AP- 码也能兑换，剩余天数和练习记录会一起搬过来。</p></form>
  <div class="sec-h"><h2>邀请好友</h2><span>已成功邀请 ${me.invCount} 人</span></div>
@@ -822,6 +846,10 @@ async function meView(){
  <div class="sec-h"><h2>退出</h2></div><button class="btn btn-line" id="lo">退出登录</button>`,"me");
  $("#rf").onsubmit=async e=>{e.preventDefault();const c=$("#rCode").value.trim();if(!c)return msgIn($("#rMsg"),"先粘贴兑换码");msgIn($("#rMsg"),"兑换中…",true);
   try{const j=await api("/api/yp/redeem",{code:c});ME=j.me;D.ap=D.job=null;const a=j.added;msgIn($("#rMsg"),`兑换成功：${a.lines.map(l=>LN[l]).join(" + ")}加了 ${a.days} 天${a.bonus?`，邀请奖励再加 ${a.bonus} 天`:""}。`,true);setTimeout(meView,1600)}catch(er){msgIn($("#rMsg"),er.message)}};
+ let bl=LINE==="job"?"job":"ap";$$("[data-bl]").forEach(x=>x.onclick=()=>{bl=x.dataset.bl;$$("[data-bl]").forEach(y=>y.setAttribute("aria-pressed",y===x))});
+ $$("[data-buy]").forEach(x=>x.onclick=async()=>{msgIn($("#bMsg"),"正在打开付款页…",true);try{const j=await api("/api/yp/buy",{plan:x.dataset.buy,line:bl});LS.set("yp_paying",String(Date.now()));location.href=j.url}catch(er){msgIn($("#bMsg"),er.message)}});
+ if($("#cf"))$("#cf").onsubmit=async e=>{e.preventDefault();const o=$("#cOtn").value.trim();if(!o)return msgIn($("#cMsg"),"先粘贴订单号");msgIn($("#cMsg"),"查询中…",true);
+  try{const j=await api("/api/yp/claim",{otn:o,line:bl});ME=j.me;D.ap=D.job=null;const a=j.added;msgIn($("#cMsg"),`已到账：${a.lines.map(l=>LN[l]).join(" + ")}加了 ${a.days} 天${a.bonus?`，邀请奖励再加 ${a.bonus} 天`:""}。`,true);setTimeout(meView,1600)}catch(er){msgIn($("#cMsg"),er.message)}};
  $("#invC").onclick=()=>{const i=$("#invL");(navigator.clipboard?navigator.clipboard.writeText(i.value):Promise.reject()).then(()=>{$("#invC").textContent="已复制"}).catch(()=>{i.select();$("#invC").textContent="已选中，长按复制"})};
  $$("[data-rm]").forEach(b=>b.onclick=async()=>{if(!confirm2(b,"再点一次移除"))return;try{const j=await api("/api/yp/device",{rm:b.dataset.rm});ME=j.me;meView()}catch(er){b.textContent=er.message}});
  $("#pwf").onsubmit=async e=>{e.preventDefault();try{await api("/api/yp/password",{old:$("#pwO").value,pw:$("#pwN").value});msgIn($("#pwMsg"),"已保存。其他设备需要用新密码重新登录。",true);$("#pwO").value=$("#pwN").value=""}catch(er){msgIn($("#pwMsg"),er.message)}};

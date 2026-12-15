@@ -15,7 +15,7 @@ const U='http://mianshi.cherrypick.cc';
  const m=await mk(390,844,true);
  for(const [n,u] of [['m-home','/'],['m-field','/bank/job-consult'],['m-pricing','/pricing']]){await m.goto(U+u);await shot(m,n)}
  // App：手机
- await m.goto(U+'/app');await m.evaluate(()=>{localStorage.setItem('nosr','1');localStorage.setItem('kbd','1')});
+ await m.goto(U+'/app');await m.evaluate(()=>{localStorage.setItem('nosr',String(Date.now()));localStorage.setItem('kbd','1')});
  await m.goto(U+'/app#/q/ap-fin/1');await m.waitForTimeout(500);await shot(m,'a1-signup');
  await m.fill('#aEm','m'+Date.now()+'@test.com');await m.fill('#aPw','123456');await m.click('#aGo');await m.waitForTimeout(1500);
  await shot(m,'a2-room-ready',false);
@@ -57,7 +57,7 @@ const U='http://mianshi.cherrypick.cc';
  // Kira 模拟（只跑一题确认流程能走）
  await m.goto(U+'/app#/mock');await m.waitForTimeout(800);await shot(m,'a17-mock-room',false);
  // 桌面 App
- const d2=await mk(1366,900);await d2.goto(U+'/app');await d2.evaluate(()=>{localStorage.setItem('nosr','1');localStorage.setItem('kbd','1')});
+ const d2=await mk(1366,900);await d2.goto(U+'/app');await d2.evaluate(()=>{localStorage.setItem('nosr',String(Date.now()));localStorage.setItem('kbd','1')});
  await d2.goto(U+'/app#/signup');await d2.fill('#aEm','d'+Date.now()+'@test.com');await d2.fill('#aPw','123456');await d2.click('#aGo');await d2.waitForTimeout(1500);await shot(d2,'d1-home');
  await d2.goto(U+'/app#/q/job-core/2');await d2.waitForTimeout(1000);await shot(d2,'d2-room',false);
  await d2.click('#rGo');await d2.evaluate(()=>{YPT.iv.it.prep=1});await d2.waitForFunction(()=>YPT.iv.phase==='answer',null,{timeout:40000});
