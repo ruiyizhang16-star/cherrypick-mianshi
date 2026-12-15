@@ -4,7 +4,7 @@
 
 | 网站 | 域名 | 前端文件 |
 |---|---|---|
-| 留子口语陪练（场景对话 + Presentation 陪练） | kouyu.cherrypick.cc | `coach-worker/src/app.html` |
+| 樱说（口语：场景对话 + Presentation 陪练） | kouyu.cherrypick.cc | `coach-worker/src/app.html` |
 | 樱答（英文面试陪练）：首页选方向；求职面 `/qiuzhi`；留学面 `/liuxue` | mianshi.cherrypick.cc | `coach-worker/src/iv.html` |
 
 没有框架、没有 npm 依赖：前端是单文件 HTML + 原生 JS，后端是一个 Worker + D1 数据库。

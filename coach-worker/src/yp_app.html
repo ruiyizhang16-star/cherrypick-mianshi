@@ -112,6 +112,8 @@ textarea.inp{min-height:150px;line-height:1.6;resize:vertical}
 .formmsg.ok{color:var(--pine)}
 .authbox{max-width:440px;margin:24px auto 0}
 .authbox h1{font-size:28px;font-weight:800;margin-bottom:6px}
+.gor{display:flex;align-items:center;gap:12px;margin:20px 0 14px;color:var(--mute);font-size:13px}.gor::before,.gor::after{content:"";flex:1;height:1px;background:var(--rule)}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:10px}.gnote{margin-top:8px}
 .atabs{display:flex;gap:18px;margin:18px 0 16px;border-bottom:1px solid var(--rule)}
 .atabs button{border:0;background:none;padding:8px 0;font-size:16px;color:var(--mute);cursor:pointer}
 .atabs button[aria-pressed=true]{color:var(--ink);font-weight:700;box-shadow:inset 0 -2px 0 var(--ink)}
@@ -313,6 +315,7 @@ async function route(){
  const h=location.hash.replace(/^#\/?/,"").split("/");const r=h[0]||"home";
  if(r==="signup"||r==="login")return authView(r);
  if(r==="forgot")return forgotView();
+ if(r==="g")return gView(h[1]||"");
  if(!TOK){LS.set("yp_next",location.hash||"#/home");return go(LS.get("yp_email")?"#/login":"#/signup")}
  try{
   if(r==="home"){if(h[1]==="ap"||h[1]==="job"){LINE=h[1];LS.set("yp_line",LINE)}setView(loadingHTML(),"home");await load(LINE);return home()}
@@ -344,7 +347,9 @@ function authView(mode){
   <p class="formmsg" id="aMsg" aria-live="polite"></p>
   <button class="btn btn-ink btn-wide" id="aGo">${mode==="signup"?"注册并开始":"登录"}</button>
   <p class="note">在微信里打开也可以。练习需要麦克风，第一次会弹出权限，点允许。</p>
- </form></div>`,"");
+ </form>${Y.google?gBtn():""}</div>`,"");
+ {const ge=new URLSearchParams(location.search).get("gerr");if(ge){msgIn($("#aMsg"),G_ERR[ge]||G_ERR.fail);history.replaceState(null,"",location.pathname+location.hash)}}
+ if($("#gGo"))$("#gGo").onclick=()=>{const v=$("#aInv")?$("#aInv").value.trim():(LS.get("yp_inv")||"");location.href="/auth/google"+(v?"?inv="+encodeURIComponent(v.toUpperCase()):"")};
  $$(".atabs button").forEach(b=>b.onclick=()=>go("#/"+b.dataset.m));
  $("#af").onsubmit=async e=>{e.preventDefault();const b=$("#aGo"),em=$("#aEm").value.trim(),pw=$("#aPw").value,rm=($("input[name=rmdev]:checked")||{}).value;
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em))return msgIn($("#aMsg"),"邮箱格式不对");
@@ -357,6 +362,21 @@ function authView(mode){
    if(er.status===409&&mode==="signup")setTimeout(()=>go("#/login"),1200);
    if(er.data&&er.data.need==="device"){const d=er.data;$("#aDev").innerHTML=`<p class="note" style="color:var(--ink)">选一台不用的设备移除（这 7 天还能移除 ${d.rmLeft} 次）：</p><div class="devs">${d.devices.map(x=>`<label><input type="radio" name="rmdev" value="${esc(x.id)}">${esc(x.name)}<span class="note" style="margin-left:auto">最近 ${esc(x.at)}</span></label>`).join("")}</div>`;b.textContent="移除这台设备并登录";msgIn($("#aMsg"),d.rmLeft>0?"":er.message)}}
  };
+}
+
+// ---------- Google 登录 ----------
+const INAPP=/MicroMessenger|XHSDiscover|xhsdiscover|Weibo|QQ\/|DingTalk|Lark|AlipayClient/i.test(navigator.userAgent);
+const G_ERR={off:"Google 登录还没开通，先用邮箱注册",cancel:"已取消 Google 登录",state:"Google 登录超时了，再点一次「用 Google 继续」",fail:"Google 登录没成功，稍后再试，或者先用邮箱",email:"这个 Google 账号的邮箱没有验证过，换一个账号或用邮箱注册"};
+const gBtn=()=>`<div class="gor"><span>或</span></div>${INAPP?`<p class="note gnote">要用 Google 账号，请先点右上角「在浏览器打开」，App 里的内置浏览器 Google 不让登录。</p>`:`<button type="button" class="btn btn-line btn-wide gbtn" id="gGo"><svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.92c1.7-1.57 2.68-3.88 2.68-6.62z"/><path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.92-2.26c-.8.54-1.84.86-3.04.86-2.34 0-4.32-1.58-5.03-3.7H.96v2.33A9 9 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.97 10.72A5.4 5.4 0 0 1 3.68 9c0-.6.1-1.18.29-1.72V4.95H.96A9 9 0 0 0 0 9c0 1.45.35 2.83.96 4.05l3.01-2.33z"/><path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.58A9 9 0 0 0 .96 4.95l3.01 2.33C4.68 5.16 6.66 3.58 9 3.58z"/></svg>用 Google 继续</button><p class="note gnote">在国内网络下 Google 可能打不开，打不开就用上面的邮箱注册。</p>`}`;
+async function gView(tk,rm){
+ setView(`<div class="authbox"><h1>正在用 Google 登录</h1><div id="gDev"></div><p class="formmsg ok" id="gMsg" aria-live="polite">稍等一下…</p><p class="note"><a href="#/login">改用邮箱登录</a></p></div>`,"");
+ try{const j=await api("/api/yp/gfinish",{ticket:tk,rm});
+  TOK=j.tok;LS.set("yp_tok",TOK);LS.set("yp_email",j.email||"");ME=j.me;D.ap=D.job=null;
+  const fresh=new URLSearchParams(location.search).has("new");if(fresh)history.replaceState(null,"",location.pathname+location.hash);
+  const nx=LS.get("yp_next");LS.del("yp_next");go(nx&&!/signup|login|\/g\//.test(nx)?nx:"#/home/"+LINE)}
+ catch(er){msgIn($("#gMsg"),er.message);
+  if(er.data&&er.data.need==="device"){const d=er.data;$("#gDev").innerHTML=`<p class="note" style="color:var(--ink)">选一台不用的设备移除（这 7 天还能移除 ${d.rmLeft} 次）：</p><div class="devs">${d.devices.map(x=>`<label><input type="radio" name="rmdev" value="${esc(x.id)}">${esc(x.name)}<span class="note" style="margin-left:auto">最近 ${esc(x.at)}</span></label>`).join("")}</div><button class="btn btn-ink btn-wide" id="gRm" style="margin-top:12px">移除这台设备并登录</button>`;
+   $("#gRm").onclick=()=>{const v=($("input[name=rmdev]:checked")||{}).value;if(!v)return msgIn($("#gMsg"),"先选一台要移除的设备");gView(tk,v)}}}
 }
 
 // ---------- 忘记密码：邮箱验证码 ----------
@@ -887,8 +907,9 @@ async function meView(){
  <div class="sec-h"><h2>登录的设备</h2><span>${me.devices.length} / ${Y.maxDev}${rm!=null?` · 这 7 天还能移除 ${rm} 次`:""}</span></div>
  <div class="rows">${me.devices.map(d=>`<div class="rowi" style="cursor:default"><span class="t">${esc(d.name)}</span><span class="s">最近使用 ${esc(d.at)}</span><span class="r"><button class="btn btn-ghost btn-sm" data-rm="${esc(d.id)}">移除</button></span></div>`).join("")}</div>
  <p class="note">换手机或换浏览器（比如从 Safari 换到微信）都算一台新设备。</p>
- <div class="sec-h"><h2>修改密码</h2></div>
- <form class="form" id="pwf"><label>原密码<input class="inp" type="password" id="pwO" autocomplete="current-password"></label><label>新密码<input class="inp" type="password" id="pwN" autocomplete="new-password" minlength="6"></label><p class="formmsg" id="pwMsg"></p><button class="btn btn-line">保存新密码</button></form>
+ <div class="sec-h"><h2>${me.hasPw===false?"设置密码":"修改密码"}</h2></div>
+ ${me.hasPw===false?`<p class="note">你现在用 Google 登录。设一个密码后，打不开 Google 的时候也能用邮箱 + 密码登录。</p>`:""}
+ <form class="form" id="pwf">${me.hasPw===false?"":`<label>原密码<input class="inp" type="password" id="pwO" autocomplete="current-password"></label>`}<label>新密码<input class="inp" type="password" id="pwN" autocomplete="new-password" minlength="6"></label><p class="formmsg" id="pwMsg"></p><button class="btn btn-line">保存新密码</button></form>
  <div class="sec-h"><h2>退出</h2></div><button class="btn btn-line" id="lo">退出登录</button>`,"me");
  $("#rf").onsubmit=async e=>{e.preventDefault();const c=$("#rCode").value.trim();if(!c)return msgIn($("#rMsg"),"先粘贴兑换码");msgIn($("#rMsg"),"兑换中…",true);
   try{const j=await api("/api/yp/redeem",{code:c});ME=j.me;D.ap=D.job=null;const a=j.added;msgIn($("#rMsg"),`兑换成功：${a.lines.map(l=>LN[l]).join(" + ")}加了 ${a.days} 天${a.bonus?`，邀请奖励再加 ${a.bonus} 天`:""}。`,true);setTimeout(meView,1600)}catch(er){msgIn($("#rMsg"),er.message)}};
@@ -898,7 +919,7 @@ async function meView(){
   try{const j=await api("/api/yp/claim",{otn:o,line:bl});ME=j.me;D.ap=D.job=null;const a=j.added;msgIn($("#cMsg"),`已到账：${a.lines.map(l=>LN[l]).join(" + ")}加了 ${a.days} 天${a.bonus?`，邀请奖励再加 ${a.bonus} 天`:""}。`,true);setTimeout(meView,1600)}catch(er){msgIn($("#cMsg"),er.message)}};
  $("#invC").onclick=()=>{const i=$("#invL");(navigator.clipboard?navigator.clipboard.writeText(i.value):Promise.reject()).then(()=>{$("#invC").textContent="已复制"}).catch(()=>{i.select();$("#invC").textContent="已选中，长按复制"})};
  $$("[data-rm]").forEach(b=>b.onclick=async()=>{if(!confirm2(b,"再点一次移除"))return;try{const j=await api("/api/yp/device",{rm:b.dataset.rm});ME=j.me;meView()}catch(er){b.textContent=er.message}});
- $("#pwf").onsubmit=async e=>{e.preventDefault();try{await api("/api/yp/password",{old:$("#pwO").value,pw:$("#pwN").value});msgIn($("#pwMsg"),"已保存。其他设备需要用新密码重新登录。",true);$("#pwO").value=$("#pwN").value=""}catch(er){msgIn($("#pwMsg"),er.message)}};
+ $("#pwf").onsubmit=async e=>{e.preventDefault();try{await api("/api/yp/password",{old:$("#pwO")?$("#pwO").value:"",pw:$("#pwN").value});msgIn($("#pwMsg"),"已保存。其他设备需要用新密码重新登录。",true);if($("#pwO"))$("#pwO").value="";$("#pwN").value="";if(ME)ME.hasPw=true}catch(er){msgIn($("#pwMsg"),er.message)}};
  $("#lo").onclick=async()=>{try{await api("/api/yp/logout",{})}catch(e){}TOK="";LS.del("yp_tok");D.ap=D.job=null;go("#/login")};
 }
 

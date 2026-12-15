@@ -23,9 +23,10 @@ async function ypInit(env) {
     env.DB.prepare("CREATE TABLE IF NOT EXISTS yp_sess (tok TEXT PRIMARY KEY, uid INTEGER, dev TEXT, at INTEGER)"),
     env.DB.prepare("CREATE INDEX IF NOT EXISTS yp_sess_uid ON yp_sess (uid)"),
     env.DB.prepare("CREATE TABLE IF NOT EXISTS yp_afd (otn TEXT PRIMARY KEY, uid INTEGER, plan TEXT, lines TEXT, amount TEXT, at INTEGER)"),
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS yp_tick (t TEXT PRIMARY KEY, uid INTEGER, exp INTEGER)"),
   ]);
   try { await env.DB.prepare("ALTER TABLE codes ADD COLUMN used_by TEXT").run(); } catch (e) {}
-  for (const c of ["rc TEXT", "rc_exp INTEGER DEFAULT 0", "rc_tries INTEGER DEFAULT 0", "rc_log TEXT DEFAULT '[]'"]) { try { await env.DB.prepare("ALTER TABLE yp_users ADD COLUMN " + c).run(); } catch (e) {} }
+  for (const c of ["rc TEXT", "rc_exp INTEGER DEFAULT 0", "rc_tries INTEGER DEFAULT 0", "rc_log TEXT DEFAULT '[]'", "g_sub TEXT"]) { try { await env.DB.prepare("ALTER TABLE yp_users ADD COLUMN " + c).run(); } catch (e) {} }
   YP_READY = true;
 }
 const hex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
@@ -47,7 +48,7 @@ const daysLeft = (exp, now) => (exp > now ? Math.ceil((exp - now) / DAY) : 0);
 
 function userOut(u, now) {
   return { email: u.email, inv: u.inv, ap: { exp: u.ap_exp > now ? day(u.ap_exp) : "", days: daysLeft(u.ap_exp, now) }, job: { exp: u.iv_exp > now ? day(u.iv_exp) : "", days: daysLeft(u.iv_exp, now) },
-    devices: JSON.parse(u.devices || "[]").map((d) => ({ id: d.id.slice(0, 10), name: d.name, at: day(d.at) })), invCount: JSON.parse(u.invlog || "[]").length, paid: !!u.paid };
+    devices: JSON.parse(u.devices || "[]").map((d) => ({ id: d.id.slice(0, 10), name: d.name, at: day(d.at) })), invCount: JSON.parse(u.invlog || "[]").length, paid: !!u.paid, hasPw: !!u.pw };
 }
 async function ypUser(env, tok) {
   if (!/^[0-9a-f]{64}$/.test(tok || "")) return null;
@@ -164,6 +165,52 @@ async function afdWebhook(req, env, now) {
   return ok();
 }
 
+// ===== Google 登录（邮箱注册之外的选项）=====
+// 需要 Cloudflare 里：变量 GOOGLE_CLIENT_ID、Secret GOOGLE_CLIENT_SECRET。Google Cloud 里的「已获授权的重定向 URI」填 https://<网址>/auth/google/cb。
+// 流程：/auth/google → Google 选账号 → /auth/google/cb 换取身份，找到或新建账号 → 给一张 5 分钟一次性票据 → /app#/g/<票据>，页面再带着设备标识换登录态（设备上限照常检查）。
+const G_AUTH = "https://accounts.google.com/o/oauth2/v2/auth", G_TOKEN = "https://oauth2.googleapis.com/token";
+const Y_G_ONLY = "这个邮箱是用 Google 注册的，请点上面的「用 Google 继续」。想用密码登录的话，点「忘记密码」用邮箱验证码设一个。";
+const googleOn = (env) => !!(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
+const gCookie = (url, v, age) => `ypg=${v}; Path=/auth/google; HttpOnly; SameSite=Lax; Max-Age=${age}${url.protocol === "https:" ? "; Secure" : ""}`;
+const gBack = (url, e) => new Response(null, { status: 302, headers: { location: "/app?gerr=" + e + "#/login", "set-cookie": gCookie(url, "", 0), "cache-control": "no-store" } });
+const b64u = (x) => JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(x.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((x.length + 3) % 4)), (c) => c.charCodeAt(0))));
+async function googleRoute(req, env, url) {
+  const P = url.pathname, cb = url.origin + "/auth/google/cb";
+  if (!googleOn(env)) return gBack(url, "off");
+  if (P === "/auth/google") {
+    const st = rnd(16), inv = s(url.searchParams.get("inv"), 8).toUpperCase().replace(/[^A-Z0-9]/g, "");
+    const q = new URLSearchParams({ client_id: env.GOOGLE_CLIENT_ID, redirect_uri: cb, response_type: "code", scope: "openid email", state: st, prompt: "select_account" });
+    return new Response(null, { status: 302, headers: { location: G_AUTH + "?" + q, "set-cookie": gCookie(url, st + "." + inv, 600), "cache-control": "no-store" } });
+  }
+  // 回调
+  const ck = ((req.headers.get("cookie") || "").match(/(?:^|;\s*)ypg=([0-9a-f]{32})\.([A-Z0-9]*)/) || []);
+  if (url.searchParams.get("error")) return gBack(url, "cancel");
+  if (!ck[1] || url.searchParams.get("state") !== ck[1]) return gBack(url, "state");
+  let idt;
+  try {
+    const r = await fetch(G_TOKEN, { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ code: s(url.searchParams.get("code"), 2000), client_id: env.GOOGLE_CLIENT_ID, client_secret: env.GOOGLE_CLIENT_SECRET, redirect_uri: cb, grant_type: "authorization_code" }) });
+    const j = await r.json(); if (!r.ok || !j.id_token) throw new Error("token " + r.status + " " + (j.error || ""));
+    idt = b64u(j.id_token.split(".")[1]); // 直接从 Google 的 HTTPS 接口拿到，按 Google 文档可不再验签；仍核对 aud/iss/有效期
+    if (idt.aud !== env.GOOGLE_CLIENT_ID || !/^(https:\/\/)?accounts\.google\.com$/.test(idt.iss) || idt.exp * 1000 < Date.now()) throw new Error("bad id_token");
+  } catch (e) { console.log("google", String(e.message || e)); return gBack(url, "fail"); }
+  const email = normEmail(idt.email), sub = s(idt.sub, 64);
+  if (!sub || !okEmail(email) || !(idt.email_verified === true || idt.email_verified === "true")) return gBack(url, "email");
+  await ypInit(env);
+  const now = Date.now();
+  let u = await env.DB.prepare("SELECT id, g_sub FROM yp_users WHERE g_sub=?").bind(sub).first() || await env.DB.prepare("SELECT id, g_sub FROM yp_users WHERE email=?").bind(email).first();
+  let fresh = false;
+  if (u && !u.g_sub) await env.DB.prepare("UPDATE yp_users SET g_sub=? WHERE id=?").bind(sub, u.id).run(); // 同一邮箱已用密码注册：Google 已验证邮箱，直接关联
+  if (!u) {
+    const ref = ck[2] ? await env.DB.prepare("SELECT id FROM yp_users WHERE inv=?").bind(ck[2]).first() : null;
+    let inv = invCode(); for (let i = 0; i < 5 && (await env.DB.prepare("SELECT id FROM yp_users WHERE inv=?").bind(inv).first()); i++) inv = invCode();
+    u = await env.DB.prepare("INSERT INTO yp_users (email, pw, created, inv, ref, devices, g_sub) VALUES (?,?,?,?,?,?,?) RETURNING id").bind(email, "", now, inv, ref ? ref.id : null, "[]", sub).first();
+    fresh = true;
+  }
+  const t = rnd(24);
+  await env.DB.batch([env.DB.prepare("DELETE FROM yp_tick WHERE exp<?").bind(now), env.DB.prepare("INSERT INTO yp_tick (t, uid, exp) VALUES (?,?,?)").bind(t, u.id, now + 5 * 60000)]);
+  return new Response(null, { status: 302, headers: { location: "/app" + (fresh ? "?new=1" : "") + "#/g/" + t, "set-cookie": gCookie(url, "", 0), "cache-control": "no-store", "referrer-policy": "no-referrer" } });
+}
+
 // ===== 发邮件（找回密码验证码）=====
 // 优先用 Cloudflare Email Service 绑定 EMAIL（需要 Workers 付费版）；否则用 Resend（免费每天 100 封，密钥 RESEND_API_KEY 放在 Cloudflare Secrets）。
 // 两个都没配时找回密码会提示「请私信」。发件人用 MAIL_FROM，例如「樱答 <no-reply@mail.cherrypick.cc>」，域名要先在服务商那里验证。
@@ -228,10 +275,24 @@ async function ypAccount(req, env, path, p, now) {
     if (!(await ypDevice(env, u, dev, ua, now))) return json({ ...devFull(u, now), error: "密码已经改好了。" + devFull(u, now).error }, 409);
     return json({ tok: await newSess(env, u, dev, now), me: userOut(u, now) });
   }
+  if (path === "/api/yp/gfinish") { // Google 登录最后一步：票据 + 设备 → 登录态；设备满了可以带 rm 再来一次
+    const tk = String(p.ticket || "");
+    if (!/^[0-9a-f]{48}$/.test(tk)) return err("登录链接不完整，请重新点「用 Google 继续」");
+    const r = await env.DB.prepare("SELECT uid, exp FROM yp_tick WHERE t=?").bind(tk).first();
+    if (!r || r.exp < now) return err("这次 Google 登录已过期，请重新点「用 Google 继续」");
+    if (dev.length < 8) return err("浏览器没有生成设备标识，刷新页面再试");
+    const u = await env.DB.prepare("SELECT * FROM yp_users WHERE id=?").bind(r.uid).first();
+    if (!u) return err("账号不存在，请重新登录");
+    if (p.rm) { try { await rmDevice(env, u, s(p.rm, 10), now); } catch (e) { return err(e.message); } }
+    if (!(await ypDevice(env, u, dev, ua, now))) return json(devFull(u, now), 409);
+    await env.DB.prepare("DELETE FROM yp_tick WHERE t=?").bind(tk).run();
+    return json({ tok: await newSess(env, u, dev, now), me: userOut(u, now), email: u.email });
+  }
   if (path === "/api/yp/login") {
     const email = normEmail(p.email), pw = String(p.pw || "");
     const u = await env.DB.prepare("SELECT * FROM yp_users WHERE email=?").bind(email).first();
     if (!u) return err("没有这个账号。检查邮箱拼写，或者先注册");
+    if (!u.pw) return err(Y_G_ONLY);
     if (u.lock > now) return err(`密码错误次数太多，请 ${Math.ceil((u.lock - now) / 60000)} 分钟后再试`, 429);
     const [salt] = String(u.pw).split(":");
     if ((await pwHash(pw, salt)) !== u.pw) {
@@ -251,9 +312,9 @@ async function ypAccount(req, env, path, p, now) {
   if (path === "/api/yp/me") return json({ me: userOut(u, now), rmLeft: rmLeft(u, now) });
   if (path === "/api/yp/logout") { await env.DB.prepare("DELETE FROM yp_sess WHERE tok=?").bind(p.tok).run(); return json({ ok: true }); }
   if (path === "/api/yp/device") { try { await rmDevice(env, u, s(p.rm, 10), now); } catch (e) { return err(e.message); } return json({ me: userOut(u, now), rmLeft: rmLeft(u, now) }); }
-  if (path === "/api/yp/password") {
+  if (path === "/api/yp/password") { // 只用 Google 注册的账号第一次设密码，不需要原密码
     const [salt] = String(u.pw).split(":");
-    if ((await pwHash(String(p.old || ""), salt)) !== u.pw) return err("原密码不对");
+    if (u.pw && (await pwHash(String(p.old || ""), salt)) !== u.pw) return err("原密码不对");
     if (String(p.pw || "").length < 6) return err("新密码至少 6 位");
     await env.DB.batch([env.DB.prepare("UPDATE yp_users SET pw=? WHERE id=?").bind(await pwHash(String(p.pw)), u.id), env.DB.prepare("DELETE FROM yp_sess WHERE uid=? AND tok<>?").bind(u.id, p.tok)]);
     return json({ ok: true });
@@ -266,7 +327,7 @@ async function ypAccount(req, env, path, p, now) {
     if (rec.used_by) return err(rec.used_by === "U" + u.id ? "这个码你已经兑换过了" : "这个码已经被兑换过了。如果不是你本人操作，请私信 Cherry Pick");
     if (rec.disabled) return err("这个兑换码已停用，请联系卖家");
     const lines = YP_GRANT[rec.kind];
-    if (!lines) return err(/trial/.test(rec.kind) ? "体验码不用兑换：注册账号就自带免费体验" : "这是口语陪练的兑换码，请到 kouyu.cherrypick.cc 使用");
+    if (!lines) return err(/trial/.test(rec.kind) ? "体验码不用兑换：注册账号就自带免费体验" : "这是樱说（口语站）的兑换码，请到 kouyu.cherrypick.cc 使用");
     const days = rec.exp ? daysLeft(rec.exp, now) : rec.days || YP_KIND_DAYS[rec.kind];
     if (days <= 0) return err("这个兑换码已经过期了");
     await addDays(env, u.id, lines, days, now);
@@ -514,7 +575,7 @@ function ypSitemap(url) {
 function ypAppData(env) {
   return { bank: YP_BANK, progs: YP_PROGS, progsChecked: YP_PROGS_CHECKED, cats: YP_CATS, ty: YP_TY, tyn: YP_TYN, plans: YP_PLANS, buy: YP_BUY, maxDev: YP_MAX_DEV, invDays: YP_INV_DAYS,
     regs: Object.entries(AP_REG).map(([id, r]) => ({ id, t: r.t, place: r.place, kp: r.kp, ks: r.ks, f: r.f })), rubs: Object.fromEntries(Object.keys(ALLRUB).map((k) => [k, rubOut(k)])),
-    scn: Object.entries(SCN).map(([id, c]) => ({ id, t: c.t, secs: c.secs, prep: c.prep, rub: c.rub, questions: c.questions })), afd: afdOn(env) };
+    scn: Object.entries(SCN).map(([id, c]) => ({ id, t: c.t, secs: c.secs, prep: c.prep, rub: c.rub, questions: c.questions })), afd: afdOn(env), google: googleOn(env) };
 }
 
 async function ypRoute(req, env, url) {
@@ -528,9 +589,10 @@ async function ypRoute(req, env, url) {
     { const m = P.match(/^\/bank\/([a-z-]{3,20})$/); if (m) { const F = ypField(m[1]); if (F) return ypFieldPage(url, F); } }
     if (P === "/app") return new Response(YP_APP_HTML.replace("/*__YP_DATA__*/", "window.YP=" + JSON.stringify(ypAppData(env)).replace(/</g, "\\u003c") + ";"), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache", "x-robots-tag": "noindex" } });
     if (P === "/classic") return new Response(IV_HTML, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache", "x-robots-tag": "noindex" } });
+    if (P === "/auth/google" || P === "/auth/google/cb") return await googleRoute(req, env, url);
     if (P === "/llms.txt") return ypLlms(url);
     if (P === "/sitemap.xml") return ypSitemap(url);
-    if (P === "/robots.txt") return new Response(`User-agent: *\nAllow: /\nDisallow: /app\nDisallow: /admin\nDisallow: /classic\nSitemap: https://${url.host}/sitemap.xml\n`, { headers: { "content-type": "text/plain" } });
+    if (P === "/robots.txt") return new Response(`User-agent: *\nAllow: /\nDisallow: /app\nDisallow: /admin\nDisallow: /classic\nDisallow: /auth/\nSitemap: https://${url.host}/sitemap.xml\n`, { headers: { "content-type": "text/plain" } });
   }
   return null;
 }

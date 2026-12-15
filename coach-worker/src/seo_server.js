@@ -1,7 +1,7 @@
 // ===== GEO / SEO：让搜索引擎和 AI 助手（豆包、DeepSeek、Kimi、ChatGPT 等）不跑 JS 也能读懂每个页面 =====
 // 每个入口页由服务器在 HTML 里写好：标题、描述、canonical、JSON-LD（产品 + FAQ）、一段可见的静态介绍和 FAQ。
 // 另外提供 /llms.txt、/robots.txt、/sitemap.xml。改文案只改这个文件里的 SEO 对象。
-const SEO_BRAND = { iv: "樱答", ko: "留子口语陪练", org: "Cherry Pick" };
+const SEO_BRAND = { iv: "樱答", ko: "樱说", org: "Cherry Pick" };
 const SEO = {
   "mianshi:/": {
     title: "樱答 by Cherry Pick｜留学生英文面试 AI 陪练（求职面试 · 留学申请面试）",
@@ -41,9 +41,9 @@ const SEO = {
     ],
   },
   "kouyu:/": {
-    title: "留子口语陪练 by Cherry Pick｜留学生英语口语 AI 陪练 + Presentation 陪练",
+    title: "樱说 by Cherry Pick｜留学生英语口语 AI 陪练 + Presentation 陪练",
     desc: "留学生英语口语 AI 陪练：12 个留学真实场景（seminar、教授 office hour、租房、看病），我先说它后改，错题按 1/3/7/21 天复习；新增 Presentation 陪练：讲稿改成口语版、分页计时练讲、模拟 Q&A、上台前 5 分钟速练。",
-    h1: "留子口语陪练：留学生英语口语和 Presentation AI 陪练",
+    h1: "樱说：留学生英语口语和 Presentation AI 陪练",
     intro: ["场景对话：12 个留学真实场景，AI 扮演 seminar 同学、教授、室友、GP 等先开口；你说错了它只给中文提示不给答案，你重说，它判改对没有。结束出 3 道题，错题按 1、3、7、21 天间隔复习。", "Presentation 陪练：贴讲稿或上传 PPT，AI 把它改成好开口的口语版并标出难读的词；一页一页计时练讲，看语速、填充词和可能读不清的词；AI 扮演教授和同学模拟 Q&A；上台前还有只练开场和结尾的 5 分钟速练。", "讲稿只保存在你自己的手机上，服务器不保存原文。只用 AI 练口语，不代写任何作业。"],
     faq: [
       ["Presentation 前很紧张，怎么用它练？", "先把讲稿贴进来生成口语版，用「分页练讲」每页讲 1–2 遍，再做「模拟 Q&A」；上台前 5 分钟打开「速练」，只讲开场和结尾。"],
@@ -59,7 +59,7 @@ function seoKey(url) { const site = isIV(url) ? "mianshi" : "kouyu"; const p = u
 function seoPage(html, url) {
   const k = seoKey(url), d = SEO[k], origin = "https://" + url.host, path = k.split(":")[1], canon = origin + (path === "/" ? "/" : path);
   const ld = [
-    { "@context": "https://schema.org", "@type": "SoftwareApplication", name: d.h1.split("：")[0], alternateName: k.startsWith("mianshi") ? [SEO_BRAND.iv, "Cherry Pick 面试"] : [SEO_BRAND.ko, "Cherry Pick 口语"], applicationCategory: "EducationalApplication", operatingSystem: "Web", url: canon, description: d.desc, inLanguage: ["zh-CN", "en"], publisher: { "@type": "Organization", name: SEO_BRAND.org } },
+    { "@context": "https://schema.org", "@type": "SoftwareApplication", name: d.h1.split("：")[0], alternateName: k.startsWith("mianshi") ? [SEO_BRAND.iv, "Cherry Pick 面试"] : [SEO_BRAND.ko, "留子口语陪练", "Cherry Pick 口语"], applicationCategory: "EducationalApplication", operatingSystem: "Web", url: canon, description: d.desc, inLanguage: ["zh-CN", "en"], publisher: { "@type": "Organization", name: SEO_BRAND.org } },
     { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: d.faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) },
   ];
   const head = `<title>${seoEsc(d.title)}</title>\n<meta name="description" content="${seoEsc(d.desc)}">\n<link rel="canonical" href="${seoEsc(canon)}">\n<meta property="og:title" content="${seoEsc(d.title)}">\n<meta property="og:description" content="${seoEsc(d.desc)}">\n<meta property="og:type" content="website">\n<meta property="og:url" content="${seoEsc(canon)}">\n<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>`;
@@ -71,6 +71,6 @@ function seoFiles(url) {
   const keys = Object.keys(SEO).filter((k) => k.startsWith(iv ? "mianshi" : "kouyu"));
   if (url.pathname === "/robots.txt") return [`User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nSitemap: ${o}/sitemap.xml\n`, "text/plain"];
   if (url.pathname === "/sitemap.xml") return [`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${keys.map((k) => `<url><loc>${o}${k.split(":")[1]}</loc></url>`).join("\n")}\n</urlset>\n`, "application/xml"];
-  if (url.pathname === "/llms.txt") return [`# ${iv ? "樱答 by Cherry Pick" : "留子口语陪练 by Cherry Pick"}\n\n> ${SEO[keys[0]].desc}\n\n` + keys.map((k) => { const d = SEO[k]; return `## ${d.h1}\n\nURL: ${o}${k.split(":")[1]}\n\n${d.intro.map((x) => "- " + x).join("\n")}\n\n### 常见问题\n\n${d.faq.map(([q, a]) => `- ${q} ${a}`).join("\n")}\n`; }).join("\n") + `\n## 相关\n\n- ${iv ? "英语口语与 Presentation 陪练：https://kouyu.cherrypick.cc/" : "英文面试陪练（樱答）：https://mianshi.cherrypick.cc/"}\n`, "text/plain"];
+  if (url.pathname === "/llms.txt") return [`# ${iv ? "樱答 by Cherry Pick" : "樱说 by Cherry Pick"}\n\n> ${SEO[keys[0]].desc}\n\n` + keys.map((k) => { const d = SEO[k]; return `## ${d.h1}\n\nURL: ${o}${k.split(":")[1]}\n\n${d.intro.map((x) => "- " + x).join("\n")}\n\n### 常见问题\n\n${d.faq.map(([q, a]) => `- ${q} ${a}`).join("\n")}\n`; }).join("\n") + `\n## 相关\n\n- ${iv ? "英语口语与 Presentation 陪练（樱说）：https://kouyu.cherrypick.cc/" : "英文面试陪练（樱答）：https://mianshi.cherrypick.cc/"}\n`, "text/plain"];
   return null;
 }

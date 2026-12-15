@@ -8,7 +8,7 @@
 - 原项目不是 Git 仓库，没有提交历史；新目录做了一次初始提交。
 
 ## 已上线
-1. **口语陪练** kouyu.cherrypick.cc（后台 /admin）
+1. **樱说**（口语陪练） kouyu.cherrypick.cc（后台 /admin）
    - 12 个留学场景、「我先说它后改」、结束 3 道题、错题本 1/3/7/21 天复习、打卡、席位上限、一码 2 设备、PWA。[已验证：线上真 Gemini 跑通对话/纠错/出题/进度]
    - 录音模式：网页识别失败或 9 秒无反应→WebAudio 录 16k WAV→/api/stt（Gemini 转写，不扣次数）→键盘🎤兜底。[已验证：线上转写；待验证：真微信/华为/QQ]
 2. **面试冲刺** mianshi.cherrypick.cc（后台 /admin，同密码）
@@ -89,3 +89,13 @@
 - 测试：`tests/yp/start.sh ../../coach-worker` 后 `node flow.js /tmp/shots`（注册、题库作答、评分不完整/AI 500 可重试、正常出报告、截图）。旧的 `tests/iv-flow` 现在测 `/classic`。
 - 找回密码（12-15 晚）：登录页「忘记密码」→ 邮箱 6 位验证码（15 分钟有效，60 秒限发 1 次、每天 5 次，输错 5 次作废）→ 重设并登录。发信优先用 Cloudflare Email Service 绑定 `EMAIL`（要 Workers 付费版），否则用 Resend（密钥 `RESEND_API_KEY`，免费每天 100 封），发件人 `MAIL_FROM`。都没配时页面提示私信。
 - 项目库 `yp_progs.js`：41 个港新英热门硕士项目的官网介绍摘要（改写，不是原文）和来源链接。「添加申请项目」里可搜索选择，自动带入学校、项目名、地区、方向和介绍；题库页 /bank/<方向> 也列出该方向的项目。每年核对一次。测试：`node tests/yp/forgot_prog.js /tmp/shots`。
+
+
+## Google 登录（12-16，feat/yingpin-v2）
+- 樱答注册/登录页有「用 Google 继续」，只有 Cloudflare 里设了变量 GOOGLE_CLIENT_ID 和 Secret GOOGLE_CLIENT_SECRET 才显示。
+- 流程：/auth/google → Google → /auth/google/cb（核对 state cookie、换 token、核对 aud/iss/email_verified）→ 找 g_sub 或同邮箱账号（同邮箱自动关联）或新建（无密码，带邀请码）→ yp_tick 一次性票据 5 分钟 → /app#/g/<票据> → /api/yp/gfinish 带设备换登录态（设备满了照常选设备移除）。
+- 只用 Google 注册的账号：密码登录会提示用 Google；「我的」里可以直接设密码；忘记密码也能设。
+- 微信/小红书等内置浏览器不显示 Google 按钮（Google 不允许），提示先「在浏览器打开」。
+- Google Cloud 里重定向 URI：https://mianshi.cherrypick.cc/auth/google/cb（以后换域名要再加一条）。
+- 测试：tests/yp/g_test.js（18 项）、tests/yp/g_shots.js（浏览器走一遍 + 截图）。
+- 口语站品牌名改为「樱说」，面试站「樱答」。
