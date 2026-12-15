@@ -25,6 +25,7 @@ async function ypInit(env) {
     env.DB.prepare("CREATE TABLE IF NOT EXISTS yp_afd (otn TEXT PRIMARY KEY, uid INTEGER, plan TEXT, lines TEXT, amount TEXT, at INTEGER)"),
   ]);
   try { await env.DB.prepare("ALTER TABLE codes ADD COLUMN used_by TEXT").run(); } catch (e) {}
+  for (const c of ["rc TEXT", "rc_exp INTEGER DEFAULT 0", "rc_tries INTEGER DEFAULT 0", "rc_log TEXT DEFAULT '[]'"]) { try { await env.DB.prepare("ALTER TABLE yp_users ADD COLUMN " + c).run(); } catch (e) {} }
   YP_READY = true;
 }
 const hex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
@@ -163,6 +164,24 @@ async function afdWebhook(req, env, now) {
   return ok();
 }
 
+// ===== 发邮件（找回密码验证码）=====
+// 优先用 Cloudflare Email Service 绑定 EMAIL（需要 Workers 付费版）；否则用 Resend（免费每天 100 封，密钥 RESEND_API_KEY 放在 Cloudflare Secrets）。
+// 两个都没配时找回密码会提示「请私信」。发件人用 MAIL_FROM，例如「樱聘 <no-reply@mail.cherrypick.cc>」，域名要先在服务商那里验证。
+const RESEND_URL = "https://api.resend.com/emails";
+const mailReady = (env) => !!(env.EMAIL || env.RESEND_API_KEY);
+async function sendMail(env, to, subject, text, html) {
+  const from = env.MAIL_FROM || "樱聘 <no-reply@cherrypick.cc>";
+  if (env.EMAIL) { await env.EMAIL.send({ from, to, subject, text, html }); return; }
+  if (!env.RESEND_API_KEY) throw new Error("mail not configured");
+  const r = await fetch(RESEND_URL, { method: "POST", headers: { authorization: "Bearer " + env.RESEND_API_KEY, "content-type": "application/json" }, body: JSON.stringify({ from, to: [to], subject, text, html }) });
+  if (!r.ok) throw new Error("mail " + r.status + " " + (await r.text()).slice(0, 200));
+}
+const rcMail = (code) => ({
+  subject: `樱聘验证码 ${code}`,
+  text: `你的樱聘验证码是 ${code}，15 分钟内有效，用来重设密码。\n如果不是你本人操作，忽略这封邮件就行，你的密码不会改变。\n\n樱聘 by Cherry Pick`,
+  html: `<div style="font:15px/1.7 -apple-system,'PingFang SC','Microsoft YaHei',sans-serif;color:#18213A;max-width:460px"><p>你的樱聘验证码是</p><p style="font-size:30px;letter-spacing:6px;font-weight:700;margin:6px 0 14px">${code}</p><p>15 分钟内有效，用来重设密码。</p><p style="color:#6E778C">如果不是你本人操作，忽略这封邮件就行，你的密码不会改变。</p><p style="color:#6E778C">樱聘 by Cherry Pick</p></div>`,
+});
+
 async function ypAccount(req, env, path, p, now) {
   const dev = s(p.dev, 64), ua = req.headers.get("user-agent") || "";
   if (path === "/api/yp/register") {
@@ -176,6 +195,39 @@ async function ypAccount(req, env, path, p, now) {
     const u = await env.DB.prepare("INSERT INTO yp_users (email, pw, created, inv, ref, devices) VALUES (?,?,?,?,?,?) RETURNING *").bind(email, await pwHash(pw), now, inv, ref ? ref.id : null, JSON.stringify([{ id: dev, name: devName(ua), at: now }])).first();
     return json({ tok: await newSess(env, u, dev, now), me: userOut(u, now), invited: !!ref });
   }
+  if (path === "/api/yp/forgot") { // 发验证码：同一邮箱 60 秒 1 次、每天 5 次；不告诉别人这个邮箱有没有注册
+    const email = normEmail(p.email);
+    if (!okEmail(email)) return err("邮箱格式不对");
+    if (!mailReady(env)) return err("找回密码的邮件服务还没开通，请先在小红书私信 Cherry Pick 重置");
+    const u = await env.DB.prepare("SELECT id, rc_log FROM yp_users WHERE email=?").bind(email).first();
+    const ok = json({ ok: true, wait: 60 });
+    if (!u) return ok;
+    const log = JSON.parse(u.rc_log || "[]").filter((t) => now - t < DAY);
+    if (log.length && now - log[log.length - 1] < 60000) return err(`刚发过验证码，${Math.ceil((60000 - (now - log[log.length - 1])) / 1000)} 秒后可以重发`, 429);
+    if (log.length >= 5) return err("今天发验证码的次数用完了，明天再试，或者私信 Cherry Pick", 429);
+    const code = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000000).padStart(6, "0");
+    log.push(now);
+    await env.DB.prepare("UPDATE yp_users SET rc=?, rc_exp=?, rc_tries=0, rc_log=? WHERE id=?").bind(await pwHash(code, "rc" + u.id), now + 15 * 60000, JSON.stringify(log), u.id).run();
+    const m = rcMail(code);
+    try { await sendMail(env, email, m.subject, m.text, m.html); } catch (e) { console.log("mail fail", e.message); return err("验证码邮件没发出去，稍后再试；一直不行请私信 Cherry Pick", 502); }
+    return ok;
+  }
+  if (path === "/api/yp/reset") { // 验证码 + 新密码：5 次输错作废；成功后其他设备全部退出，这台直接登录
+    const email = normEmail(p.email), code = String(p.code || "").replace(/\D/g, ""), pw = String(p.pw || "");
+    if (pw.length < 6 || pw.length > 100) return err("新密码至少 6 位");
+    if (dev.length < 8) return err("浏览器没有生成设备标识，刷新页面再试");
+    const u = await env.DB.prepare("SELECT * FROM yp_users WHERE email=?").bind(email).first();
+    if (!u || !u.rc || u.rc_exp < now) return err("验证码已过期或还没发送，重新获取一个");
+    if ((await pwHash(code, "rc" + u.id)) !== u.rc) {
+      const t = (u.rc_tries || 0) + 1;
+      await env.DB.prepare("UPDATE yp_users SET rc_tries=?, rc=? WHERE id=?").bind(t, t >= 5 ? null : u.rc, u.id).run();
+      return err(t >= 5 ? "验证码输错太多次，已作废，请重新获取" : `验证码不对，还能再试 ${5 - t} 次`);
+    }
+    await env.DB.batch([env.DB.prepare("UPDATE yp_users SET pw=?, rc=NULL, rc_tries=0, fails=0, lock=0 WHERE id=?").bind(await pwHash(pw), u.id), env.DB.prepare("DELETE FROM yp_sess WHERE uid=?").bind(u.id)]);
+    if (p.rm) { try { await rmDevice(env, u, s(p.rm, 10), now); } catch (e) { return err(e.message); } }
+    if (!(await ypDevice(env, u, dev, ua, now))) return json({ ...devFull(u, now), error: "密码已经改好了。" + devFull(u, now).error }, 409);
+    return json({ tok: await newSess(env, u, dev, now), me: userOut(u, now) });
+  }
   if (path === "/api/yp/login") {
     const email = normEmail(p.email), pw = String(p.pw || "");
     const u = await env.DB.prepare("SELECT * FROM yp_users WHERE email=?").bind(email).first();
@@ -185,7 +237,7 @@ async function ypAccount(req, env, path, p, now) {
     if ((await pwHash(pw, salt)) !== u.pw) {
       const f = (u.fails || 0) + 1;
       await env.DB.prepare("UPDATE yp_users SET fails=?, lock=? WHERE id=?").bind(f >= 8 ? 0 : f, f >= 8 ? now + 15 * 60000 : 0, u.id).run();
-      return err("密码不对。忘记密码可以在小红书私信 Cherry Pick 重置");
+      return err("密码不对。忘记了可以点下面的「忘记密码」，用邮箱验证码重设");
     }
     if (u.fails) await env.DB.prepare("UPDATE yp_users SET fails=0 WHERE id=?").bind(u.id).run();
     if (dev.length < 8) return err("浏览器没有生成设备标识，刷新页面再试");
@@ -386,6 +438,14 @@ ${cats.map((c) => `<section class="wrap band"><h2 class="h2">${H(c.n)}</h2><div 
     path: isAp ? "/liuxue" : "/qiuzhi", body, active: line, ld: [ORG_LD(url)] });
 }
 
+// 题库页上的「这个方向的热门项目」：官网信息摘要 + 来源链接，点「用它出题」直接进 App
+const REG_ZH = { hk: "香港", sg: "新加坡", uk: "英国", us: "美国", ca: "加拿大" };
+function progBlock(F) {
+  const ps = YP_PROGS.filter((p) => p.fid === F.id);
+  if (!ps.length) return "";
+  return `<section class="wrap band"><h2 class="h2">这个方向的热门项目</h2><p class="sub">选一个项目，樱聘会读它的官网介绍和你的简历，出 7 道这个项目最可能问你的题。信息整理自各校官网（${YP_PROGS_CHECKED} 核对），以学校最新公布为准。</p>
+<ul class="progs">${ps.map((p) => `<li><div><b>${H(p.sz)} · ${H(p.zh)}</b><span lang="en">${H(p.school)} ${H(p.name)}</span><small>${H(REG_ZH[p.reg] || "")} · ${H(p.dur)}${p.iv ? " · " + H(p.iv) : ""}</small></div><span class="pact"><a href="${H(p.url)}" rel="nofollow noopener" target="_blank">官网</a><a class="btn btn-ink btn-sm" href="/app#/new/ap/${p.id}">用它出题</a></span></li>`).join("")}</ul></section>`;
+}
 function ypFieldPage(url, F) {
   const isAp = F.line === "ap", lp = isAp ? "/liuxue" : "/qiuzhi";
   const byTy = {}; F.qs.forEach((q, i) => (byTy[q[2]] = byTy[q[2]] || []).push([q, i]));
@@ -393,7 +453,7 @@ function ypFieldPage(url, F) {
 <h1>${H(F.name)}${isAp ? "硕士申请面试" : "英文面试"}：高频题和面经规律</h1><p class="lead">${H(F.who)}。${H(F.fmt)}</p></section>
 <section class="wrap band two-col"><div><h2 class="h2">面经规律</h2><ul class="laws">${F.laws.map((x) => `<li>${H(x)}</li>`).join("")}</ul></div>
 <div><h2 class="h2">常见坑</h2><ul class="traps">${F.traps.map((x) => `<li>${H(x)}</li>`).join("")}</ul></div></section>
-<section class="wrap band"><h2 class="h2">高频题（${F.qs.length} 道）</h2>
+${progBlock(F)}<section class="wrap band"><h2 class="h2">高频题（${F.qs.length} 道）</h2>
 ${Object.entries(byTy).map(([ty, arr]) => `<h3 class="tyh">${H(YP_TYN[ty] || ty)}</h3><ol class="qlist">${arr.map(([q, i]) => `<li class="qrow"><p class="qen" lang="en">${H(q[0])}</p><p class="qzh">${H(q[1])}</p><p class="want"><span>面试官想听</span>${H(q[3])}</p><a class="btn btn-line btn-sm" href="/app#/q/${F.id}/${i}">练这道题</a></li>`).join("")}</ol>`).join("")}
 </section>
 <section class="wrap band cta-end"><p class="sub">题目按公开面经的题型规律改写，不是学校或公司原题，以学校和公司邮件为准。</p><a class="btn btn-cherry" href="/app#/field/${F.id}">在樱聘里限时练这 ${F.qs.length} 道</a></section>`;
@@ -452,7 +512,7 @@ function ypSitemap(url) {
 }
 // 练习 App 用到的静态数据（题库、题型、地区、评分要点），注入到 /app 页面里，省一次请求
 function ypAppData(env) {
-  return { bank: YP_BANK, cats: YP_CATS, ty: YP_TY, tyn: YP_TYN, plans: YP_PLANS, buy: YP_BUY, maxDev: YP_MAX_DEV, invDays: YP_INV_DAYS,
+  return { bank: YP_BANK, progs: YP_PROGS, progsChecked: YP_PROGS_CHECKED, cats: YP_CATS, ty: YP_TY, tyn: YP_TYN, plans: YP_PLANS, buy: YP_BUY, maxDev: YP_MAX_DEV, invDays: YP_INV_DAYS,
     regs: Object.entries(AP_REG).map(([id, r]) => ({ id, t: r.t, place: r.place, kp: r.kp, ks: r.ks, f: r.f })), rubs: Object.fromEntries(Object.keys(ALLRUB).map((k) => [k, rubOut(k)])),
     scn: Object.entries(SCN).map(([id, c]) => ({ id, t: c.t, secs: c.secs, prep: c.prep, rub: c.rub, questions: c.questions })), afd: afdOn(env) };
 }

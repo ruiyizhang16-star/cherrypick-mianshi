@@ -4,11 +4,12 @@ set -e
 SRC=$(cd $1 && pwd); W=/tmp/ypw; rm -rf $W; mkdir -p $W/src
 cp $SRC/src/*.js $SRC/src/*.html $SRC/src/*.css $SRC/src/*.json $SRC/src/build.py $W/src/
 python3 -I $W/src/build.py $W/src
-sed -i 's#https://generativelanguage.googleapis.com#http://127.0.0.1:9999#g; s#https://afdian.com/api/open#http://127.0.0.1:9999/api/open#g' $W/src/worker.js
+sed -i 's#https://generativelanguage.googleapis.com#http://127.0.0.1:9999#g; s#https://afdian.com/api/open#http://127.0.0.1:9999/api/open#g; s#https://api.resend.com#http://127.0.0.1:9999#g' $W/src/worker.js
 cp $SRC/wrangler.toml.example $W/wrangler.toml
 cat > $W/.dev.vars <<'VARS'
 GEMINI_API_KEY=fake
 ADMIN_PASSWORD=testpw
+RESEND_API_KEY=fake
 AFDIAN_USER_ID=afduser
 AFDIAN_TOKEN=tok123
 AFDIAN_PLANS='{"sprint":"p1","month":"p2","season":"p3","all":"p4"}'

@@ -23,6 +23,7 @@ const REVIEW_GAPS = [1, 3, 7, 21];
 // __PRES_SERVER__
 // __SEO_SERVER__
 // __YP_BANK__
+// __YP_PROGS__
 // __YP_SERVER__
 const DEFAULT_COHORT = { name: "第 1 期内测", seats: 30, buy: "小红书主页店铺下单，自动发兑换码" };
 

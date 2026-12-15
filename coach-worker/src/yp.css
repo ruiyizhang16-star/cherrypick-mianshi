@@ -169,3 +169,10 @@ mark[data-n]::after{content:attr(data-n);position:relative;top:-.7em;margin-left
 
 /* 老学员提示条 */
 .oldbar{background:#FFF6D6;border-bottom:1px solid #EAD58A;color:var(--ink);font-size:14px;line-height:1.6;padding:10px 0}.oldbar a{color:var(--cherry);font-weight:600;margin:0 2px}
+
+/* 题库页：热门项目 */
+.progs{list-style:none;margin:14px 0 0;padding:0;border-top:1px solid var(--rule)}
+.progs li{display:flex;gap:16px;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--rule)}
+.progs li div{display:grid;gap:2px;min-width:0}.progs b{font-size:16px}.progs span[lang]{color:var(--ink2);font-size:14px}.progs small{color:var(--mute);font-size:13px;line-height:1.5}
+.pact{display:flex;gap:12px;align-items:center;flex-shrink:0}.pact>a:first-child{color:var(--ink2);font-size:14px}
+@media (max-width:640px){.progs li{flex-direction:column;align-items:flex-start;gap:8px}}
