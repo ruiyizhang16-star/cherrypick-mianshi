@@ -36,7 +36,7 @@ let bad=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)bad++};
  const chips2=await p.$$eval('#pSchools [data-sz]',x=>x.map(y=>y.textContent));
  ok(chips2.length===5&&chips2.includes('帝国理工'),'切到英国后学校条：'+chips2.join(' '));
  const h3=await p.$$eval('#pHits .hit',x=>x.map(y=>y.dataset.p));
- ok(h3.length>0&&h3.every(id=>/^ic-/.test(id)),'切到英国后同一搜索直接出帝国理工');
+ ok(h3.length>0&&h3.every(id=>/^(ic|imperial)-/.test(id)),'切到英国后同一搜索直接出帝国理工');
  // 选一个美国项目：申请要求列表 + 介绍带入
  await p.click('#pReg [data-reg="us"]');await p.waitForTimeout(200);
  await p.fill('#pFind','哥大 金融工程');await p.waitForTimeout(300);

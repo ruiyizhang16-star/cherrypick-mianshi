@@ -528,7 +528,7 @@ ${cats.map((c) => `<section class="wrap band"><h2 class="h2">${H(c.n)}</h2><div 
 // 题库页上的「这个方向的热门项目」：官网信息摘要 + 来源链接，点「用它出题」直接进 App
 const REG_ZH = { hk: "香港", sg: "新加坡", uk: "英国", us: "美国", ca: "加拿大" };
 function progBlock(F) {
-  const ps = YP_PROGS.filter((p) => p.fid === F.id);
+  const ps = YP_PROGS.filter((p) => p.fid === F.id && !p.lite);
   if (!ps.length) return "";
   const regs = ["us", "uk", "hk", "sg", "ca"].filter((r) => ps.some((p) => p.reg === r));
   return `<section class="wrap band"><h2 class="h2">这个方向的热门项目</h2><p class="sub">按地区列出。选一个项目，樱答会读它的官网介绍、申请要求和你的简历，出 7 道这个项目最可能问你的题。信息整理自各校官网，每条标了核对月份，以学校最新公布为准。</p>
