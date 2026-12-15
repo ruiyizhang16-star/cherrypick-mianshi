@@ -1,7 +1,7 @@
 // ===== 面试冲刺站（mianshi.cherrypick.cc）=====
 // 码：interview(IV-) 冲刺卡 14 天；ivseason(IVS-) 春招季卡 90 天、限席位；ivtrial(IVT-) 体验 1 次
 // 只陪练，不陪考：不做面试中的实时辅助
-const IV_KINDS = ["interview", "ivseason", "ivtrial", "apply", "aptrial"];
+const IV_KINDS = ["interview", "ivseason", "ivtrial", "apply", "aptrial", "ypap30", "ypjob30", "ypap90", "ypjob90", "ypall90"]; // yp* = 樱聘会员码，只能兑换到账号
 const IV_MODEL = "gemini-3.5-flash-lite"; // 实测中文比 flash-lite-latest 稳；不可用时自动退回
 const lines = (t) => { const o = {}; for (const l of String(t).split(/\r?\n/)) { const m = l.match(/^[\s*#-]*([A-Z]+\d?)\**\s*[:：]\s*(.*)$/); if (m && !(m[1] in o)) o[m[1]] = m[2].replace(/\*+$/, "").trim(); } return o; };
 const zh = (x, n) => s(x, n).replace(/\\u(?![0-9a-fA-F]{4})/g, "").replace(/[\uFFFD\u2022]+/g, "");
@@ -98,6 +98,9 @@ const TRACKS = {
 const AP_KINDS = ["apply", "aptrial"];
 const isAP = (k) => AP_KINDS.includes(k);
 const AP_RUNS_TRIAL = 5;
+const AP_SC = "('ap','prog','fu','bka')"; // 留学面的题，用来分开统计两条线的体验次数
+const runsSQL = (ap) => "SELECT COUNT(*) AS n FROM iv_runs WHERE code=? AND round=1 AND sc " + (ap ? "IN " : "NOT IN ") + AP_SC;
+const jobsSQL = (ap, live) => "SELECT COUNT(*) AS n FROM iv_jobs WHERE code=?" + (live ? " AND del=0" : "") + " AND data " + (ap ? "" : "NOT ") + "LIKE '{\"ap\":true%'";
 // 地区：名称、英文地名、Kira 默认准备/作答秒数、常见面试形式（自己整理，以学校邮件为准）
 const AP_REG = {
   hk: { t: ["香港", "Hong Kong"], place: "Hong Kong", kp: 30, ks: 60,
@@ -142,6 +145,16 @@ const AP_RUB = {
       ["why", "原因", "Why you ask", "一句话说明你为什么关心", "say why you care", "I'm asking because I'd love to work on a real company project."],
       ["close", "收尾", "Close", "简短致谢", "close politely", "Thank you, that's really helpful."]] },
 };
+AP_RUB.tech = { src: ["参考：工程和数据类面试官对「讲项目 / 讲概念」的常见要求：讲清问题、你的做法、取舍和结果", "Based on: what technical interviewers expect when you explain a project or concept: problem, your approach, trade-offs, result"],
+  items: [["prob", "问题", "Problem", "一句话说清要解决什么问题", "state the problem in one sentence", "We needed to cut the app's load time, which was over 6 seconds."],
+    ["how", "做法", "Approach", "你本人用的方法或原理，讲给外行也能懂", "your approach, simple enough for a non-expert", "I profiled the requests and found the images were loaded one by one, so I added caching and lazy loading."],
+    ["why", "取舍", "Trade-off", "为什么这样选，放弃了什么", "why this choice, and what you gave up", "A CDN was faster, but caching was free and good enough for our traffic."],
+    ["res", "结果", "Result", "数字结果或局限", "a number, or the limits", "Load time dropped to under 2 seconds, though the first visit is still slow."]] };
+AP_RUB.case = { src: ["参考：咨询和商业分析面试常用的案例回答方式：先澄清，再拆结构，给出数字和建议", "Based on: how consulting and analytics interviews expect cases: clarify, structure, numbers, recommendation"],
+  items: [["clar", "澄清", "Clarify", "先确认目标、范围或关键假设", "confirm the goal, scope or key assumptions", "Before I start, are we looking at all stores or only the US ones?"],
+    ["str", "结构", "Structure", "把问题拆成 2–4 块，说出顺序", "break it into 2-4 parts and say the order", "I'd split profit into revenue and costs, and start with revenue since costs were flat."],
+    ["num", "数字", "Numbers", "用到数字、假设或估算", "use numbers, assumptions or estimates", "If 4 million people live there and 30% drink coffee daily, that's about 1.2 million cups."],
+    ["rec", "建议", "Recommendation", "给出明确结论和下一步", "give a clear answer and next step", "So I'd recommend a pilot in two cities first, and track repeat purchases."]] };
 const AP_RUBOF = { i: "apintro", w: "why", b: "star", o: "acad", g: "acad", c: "curve", a: "ask" };
 // 自建题库：[英文, 中文, 类型]。{P} = 地区英文名，{PZ} = 中文名
 const AP_FIELDS = {
@@ -260,6 +273,12 @@ async function resolveQ(env, code, p) {
     return { key: "track:" + s(p.track, 10) + ":" + qi, title: t.t, en: q[0], zh: q[1], secs: q[2] === "b" ? 120 : 90, prep: 30, rub: q[2] === "b" ? "star" : "gen", skills: [] }; }
   if (sc === "job") { const j = await getJob(env, code, p.job); if (!j) return null; const q = j.qs[Math.min(qi, j.qs.length - 1)];
     return { key: "job:" + j.id + ":" + qi, title: [(j.company ? j.company + " · " : "") + j.role, (j.company ? j.company + " · " : "") + j.role], en: q.en, zh: q.zh, secs: q.t === "b" ? 120 : 90, prep: 30, rub: q.t === "b" ? "star" : "gen", skills: j.skills }; }
+  // 樱聘题库：sc=bka（留学面）/ bkj（求职面），fid=方向 id，qi=题号
+  if (sc === "bka" || sc === "bkj") { const F = ypField(s(p.fid, 20)); const line = sc === "bka" ? "ap" : "job"; if (!F || F.line !== line) return null;
+    const q = F.qs[Math.min(qi, F.qs.length - 1)], ty = YP_TY[line][q[2]] || YP_TY[line][line === "ap" ? "o" : "g"];
+    const mode = line === "ap" ? (p.mode === "kira" ? "kira" : "live") : "", reg = AP_REG[s(p.reg, 4)] ? s(p.reg, 4) : "hk";
+    const secs = line === "ap" && mode === "kira" ? AP_REG[reg].ks : ty[1];
+    return { key: sc + ":" + F.id + ":" + qi, title: [F.name, F.en], en: q[0], zh: q[1], secs, prep: line === "ap" ? apPrep(mode, reg) : 30, rub: ty[0], skills: [], ap: line === "ap", mode: mode || undefined, reg, want: q[3], traps: F.traps, field: F.name }; }
   // 申请面试：题库题 / 我的申请项目题 / 追问题。mode=kira（限时、一次机会）或 live（真人面，可追问）
   const mode = p.mode === "kira" ? "kira" : "live", reg = AP_REG[s(p.reg, 4)] ? s(p.reg, 4) : "hk";
   if (sc === "ap") { const f = AP_FIELDS[s(p.field, 8)]; if (!f) return null; const q = apQ(f.qs[Math.min(qi, f.qs.length - 1)], reg);
@@ -360,8 +379,8 @@ async function handleIV(env, path, p, code, q, now) {
     if (q.left <= 0) return err(L(lang, "本月次数已用完，下个月 1 号自动恢复", "You've used this month's quota. It resets on the 1st."));
     const lim = JOB_LIMIT[q.kind] || 3;
     const AP = isAP(q.kind);
-    if (q.kind === "ivtrial" || q.kind === "aptrial") { const m = await env.DB.prepare("SELECT COUNT(*) AS n FROM iv_jobs WHERE code=?").bind(code).first(); if (m.n >= lim) return err(AP ? L(lang, "体验码可以添加 1 个申请项目。想给更多项目出题，可以购买申请面试冲刺卡（29.9 元 / 14 天）", "The trial includes 1 program. Get the Admission Interview pass to add more.") : L(lang, "体验码可以贴 1 次 JD。想给更多岗位出题，可以购买冲刺卡或春招季卡", "The trial includes 1 job description. Get a Sprint or Season pass to add more.")); }
-    else { const m = await env.DB.prepare("SELECT COUNT(*) AS n FROM iv_jobs WHERE code=? AND del=0").bind(code).first(); if (m.n >= lim) return err(AP ? L(lang, `最多同时保存 ${lim} 个申请项目，先删掉一个旧的`, `You can keep up to ${lim} programs. Remove one first.`) : L(lang, `最多同时保存 ${lim} 个目标岗位，先删掉一个旧的`, `You can keep up to ${lim} target jobs. Remove one first.`)); }
+    if (q.kind === "ivtrial" || q.kind === "aptrial") { const m = await env.DB.prepare(jobsSQL(AP)).bind(code).first(); if (m.n >= lim) return err(q.acct ? (AP ? "免费体验可以添加 1 个申请项目。开通留学面会员后可以同时保存 3 个。" : "免费体验可以贴 1 次 JD。开通求职面会员后可以同时保存 3 个目标岗位。") : AP ? L(lang, "体验码可以添加 1 个申请项目。想给更多项目出题，可以购买申请面试冲刺卡（29.9 元 / 14 天）", "The trial includes 1 program. Get the Admission Interview pass to add more.") : L(lang, "体验码可以贴 1 次 JD。想给更多岗位出题，可以购买冲刺卡或春招季卡", "The trial includes 1 job description. Get a Sprint or Season pass to add more.")); }
+    else { const m = await env.DB.prepare(jobsSQL(AP, true)).bind(code).first(); if (m.n >= lim) return err(AP ? L(lang, `最多同时保存 ${lim} 个申请项目，先删掉一个旧的`, `You can keep up to ${lim} programs. Remove one first.`) : L(lang, `最多同时保存 ${lim} 个目标岗位，先删掉一个旧的`, `You can keep up to ${lim} target jobs. Remove one first.`)); }
     if (AP) return await apAdd(env, p, code, q, now, lang);
     const track = TRACKS[s(p.track, 10)] ? s(p.track, 10) : "";
     const jd = s(p.jd, 6000).trim(), role0 = s(p.role, 80).trim(), comp0 = s(p.company, 60).trim();
@@ -459,12 +478,12 @@ O: <point 1>; <point 2>; <point 3> | <reminder>` }], 0.4);
     if (!Q) return err(L(lang, "没有这道题", "Question not found"));
     const round = p.round === 2 ? 2 : 1;
     if (q.kind === "ivtrial" && round === 1) {
-      const n = await env.DB.prepare("SELECT COUNT(*) AS n FROM iv_runs WHERE code=? AND round=1").bind(code).first();
-      if (n.n >= 1) return err(L(lang, "体验码可以完整练 1 题。想继续练，可以购买冲刺卡（29.9 元 / 14 天）或春招季卡（69 元 / 90 天）", "The trial includes 1 full practice. Get a Sprint (14 days) or Season pass (90 days) to keep going."));
+      const n = await env.DB.prepare(runsSQL(false)).bind(code).first();
+      if (n.n >= (q.acct ? 3 : 1)) return err(q.acct ? "免费体验包含 1 次完整的求职面练习，已经用完了。开通求职面会员后可以继续练。" : L(lang, "体验码可以完整练 1 题。想继续练，可以购买冲刺卡（29.9 元 / 14 天）或春招季卡（69 元 / 90 天）", "The trial includes 1 full practice. Get a Sprint (14 days) or Season pass (90 days) to keep going."));
     }
     if (q.kind === "aptrial" && round === 1) {
-      const n = await env.DB.prepare("SELECT COUNT(*) AS n FROM iv_runs WHERE code=? AND round=1").bind(code).first();
-      if (n.n >= AP_RUNS_TRIAL) return err(L(lang, "体验码包含 1 次完整的 5 题模拟，已经用完了。想继续练，可以购买申请面试冲刺卡（29.9 元 / 14 天）", "The trial includes one full 5-question mock, and it's used up. Get the Admission Interview pass (14 days) to keep going."));
+      const n = await env.DB.prepare(runsSQL(true)).bind(code).first();
+      if (n.n >= AP_RUNS_TRIAL) return err(q.acct ? "免费体验包含 5 次留学面打分（正好一套 Kira 全真模拟），已经用完了。开通留学面会员后可以继续练。" : L(lang, "体验码包含 1 次完整的 5 题模拟，已经用完了。想继续练，可以购买申请面试冲刺卡（29.9 元 / 14 天）", "The trial includes one full 5-question mock, and it's used up. Get the Admission Interview pass (14 days) to keep going."));
     }
     if (Q.ap && !isAP(q.kind)) return err(L(lang, "这个码不能用申请面试功能", "This code doesn't include admission interviews"));
     const R = ALLRUB[Q.rub].items, SK = Q.skills || [];
@@ -479,18 +498,25 @@ O: <point 1>; <point 2>; <point 3> | <reminder>` }], 0.4);
       const RG = Q.ap ? (AP_REG[Q.reg] || AP_REG.hk) : null, fu = Q.ap && Q.mode === "live";
       r = await ai(env, [{ role: "user", content:
 `${Q.ap ? `You are a strict but kind graduate admissions interviewer for master's programs in ${RG.place}, coaching a Chinese applicant for an English admission interview${Q.prog ? ` (program: ${Q.prog.program}${Q.prog.school ? " at " + Q.prog.school : ""})` : ""}. ${Q.mode === "kira" ? "This is a one-take recorded video answer (Kira-style)." : "This is a live interview with a professor or admissions officer."}` : "You are a strict but kind US recruiter coaching a Chinese international student for English job interviews."}
-Interview question: "${Q.en}"
+Interview question: "${Q.en}"${Q.want ? `
+What a ${Q.ap ? "admissions" : "hiring"} interviewer for ${Q.field || "this field"} wants to hear in this answer (from patterns in real interview reports): ${Q.want}` : ""}${Q.traps && Q.traps.length ? `\nCommon mistakes in this field: ${Q.traps.join(" / ")}` : ""}
 Time limit: ${Q.secs} seconds, answered by speaking (speech-recognition text: ignore punctuation, capitalisation and small recognition glitches).
 Student's answer: "${answer}"${prev}${skl}
 
 Score 0-10 (integer) as ${Q.ap ? "an admissions interviewer" : "a recruiter"} would:
 0-2 off-topic or a few words; 3-4 understandable but broken English and no structure; 5-6 clear enough but generic or missing parts; 7-8 well structured, specific, natural; 9-10 polished, concise, specific results, memorable.
 Content checklist (yes only if clearly present): ${R.map(([k, l, le, d, de]) => `"${k}": ${le} (${de})`).join("; ")}
-Write all feedback (NOTE, SNOTE, GOOD, HINT, MEANING, NEXT) in ${LANG}. Quotes and BETTER stay in English.
+Write all feedback (VERDICT, NOTE, SNOTE, GOOD, HINT, MEANING, NEXT) in ${LANG}. Quotes, BETTER and REWRITE stay in English.
+FEEDBACK RULES (very important, the student pays for feedback that is specific to THEM):
+- Every NOTE and NEXT must point at something in THIS answer (quote 2-6 of their words, or name the exact part that is missing) and say exactly what to say instead, with a short English phrase they can use.
+- Never write empty advice such as "be more specific", "add more details", "practice more", "improve your English", "great job", "well done", "keep it up", "overall good". If you would write that, instead write WHICH detail to add and an example of it.
+- Use the student's own facts. Never invent experiences, numbers, schools or companies for them; where a fact is missing, write a placeholder like [your number] or [course name].
+- Sound like a real interviewer thinking out loud, not like a report.
 Pick the 3 sentences (or fragments) that would most raise the score if fixed: grammar, Chinglish, vague wording or a missing specific. Quote them EXACTLY as the student said them.
 For each give a hint that points to the problem WITHOUT giving the answer, a better natural English version in the student's own meaning, and the meaning${lang === "en" ? " restated simply" : " in Chinese"}.
 Reply in EXACTLY this line format, one item per line, nothing else (no JSON, no markdown):
 SCORE: <integer 0-10>
+VERDICT: <one sentence: what an interviewer would remember (or not) after hearing THIS answer, mentioning one concrete thing they said>
 CHECK: ${R.map(([k]) => k + "=yes/no").join("; ")}
 ${R.map(([k, l, le, d, de], i) => `NOTE${i + 1}: <one sentence about "${le}" (${de}) in THIS answer: if present, say concretely what worked and how to make it sharper; if missing or weak, say exactly what to add, with a short English example phrase>`).join("\n")}
 ${SK.length ? `SKILLS: ${SK.map((x, i) => "s" + (i + 1) + "=yes/no").join("; ")}\n${SK.map((x, i) => `SNOTE${i + 1}: <one sentence: did the answer show "${x.en}"? if not, which experience to mention and a short English example phrase>`).join("\n")}\n` : ""}GOOD: <one short sentence on what they did well>
@@ -506,12 +532,13 @@ Q3: ...
 HINT3: ...
 BETTER3: ...
 MEANING3: ...
-NEXT: <one short sentence: the single most important thing to do in the next attempt>${fu ? "\nFOLLOWUP: <the natural follow-up question this interviewer would ask next, based on THIS answer, in English> | <中文>" : ""}` }], 0.2, IV_MODEL, true);
+NEXT: <one short sentence: the single most important thing to do in the next attempt, naming the exact sentence or part to change>
+REWRITE: <the student's answer rewritten as a strong spoken answer of about ${Math.round(Q.secs * 2)} words or fewer, keeping THEIR facts and meaning, following the checklist order, with [placeholders] for facts they did not give. One paragraph, simple natural English.>${fu ? "\nFOLLOWUP: <the natural follow-up question this interviewer would ask next, based on THIS answer, in English> | <中文>" : ""}` }], 0.2, IV_MODEL, true);
       const o = lines(r.text);
       if (!/\d/.test(o.SCORE || "")) throw new Error(L(lang, "AI 这次回答格式乱了，请再提交一次", "The AI reply was garbled. Please submit again."));
       const kv = (t) => Object.fromEntries((t || "").split(/[;；,，]/).map((x) => x.split(/[=:：]/).map((y) => y.trim().toLowerCase())));
       const chk = kv(o.CHECK), sk = kv(o.SKILLS);
-      r = { _m: r._m, score: parseInt(o.SCORE.match(/\d+/)[0]), good_zh: o.GOOD, next_zh: o.NEXT,
+      r = { _m: r._m, score: parseInt(o.SCORE.match(/\d+/)[0]), good_zh: o.GOOD, next_zh: o.NEXT, verdict: o.VERDICT || "", rewrite: o.REWRITE || "",
         rubric: Object.fromEntries(R.map(([k]) => [k, /^(yes|y|true)/.test(chk[k.toLowerCase()] || "")])),
         notes: Object.fromEntries(R.map(([k], i) => [k, o["NOTE" + (i + 1)] || ""])),
         skills: Object.fromEntries(SK.map((x, i) => ["s" + (i + 1), /^(yes|y|true)/.test(sk["s" + (i + 1)] || "")])),
@@ -531,7 +558,7 @@ NEXT: <one short sentence: the single most important thing to do in the next att
     await addTurn(env, code);
     await env.DB.prepare("INSERT INTO iv_runs (code, sc, round, score, at, data) VALUES (?,?,?,?,?,?)").bind(code, s(p.sc, 10), round, score, now, JSON.stringify({ key: Q.key, title: Q.title, qi: +p.qi || 0, words })).run();
     const fu = r.fu && r.fu.en && r.fu.en.length > 8 ? r.fu : null;
-    return json({ score, rubric, notes, skills, good_zh: zh(r.good_zh, 240), fix, next_zh: zh(r.next_zh, 240), fu, m: r._m || "" });
+    return json({ score, rubric, notes, skills, good_zh: zh(r.good_zh, 240), fix, next_zh: zh(r.next_zh, 240), verdict: zh(r.verdict, 260), rewrite: s(r.rewrite, 2000).replace(/^["“]|["”]$/g, ""), fu, m: r._m || "" });
   }
 
   // 重说一句，判对后放进错句本

@@ -1,0 +1,375 @@
+// ===== 樱聘（mianshi.cherrypick.cc）：账号 + 公开页面 =====
+// 一个账号两条线：留学面（ap）和求职面（job）。兑换码充值到账号，最多 3 台设备，邀请好友双方各 +7 天。
+// 练习接口沿用 handleIV：账号在练习数据里的身份是 "U<id>"（兑换码都带短横线，不会撞）。
+const YP_MAX_DEV = 3, YP_RM_PER_WEEK = 2, YP_INV_DAYS = 7, YP_INV_MONTH = 10;
+const YP_FREE_CAP = 40, YP_PAID_CAP = 600; // 每月 AI 次数：免费 / 会员
+// 码的类型 → 给哪条线加多少天（days 为空 = 用码自己的 days）
+const YP_GRANT = { interview: ["job"], ivseason: ["job"], apply: ["ap"], ypap30: ["ap"], ypjob30: ["job"], ypap90: ["ap"], ypjob90: ["job"], ypall90: ["ap", "job"] };
+const YP_KIND_DAYS = { interview: 14, ivseason: 90, apply: 14, ypap30: 30, ypjob30: 30, ypap90: 90, ypjob90: 90, ypall90: 90 };
+// 价格：只在这里改，页面和后台都读这里（待 cc 最终确认）
+const YP_PLANS = [
+  { id: "sprint", name: "冲刺卡", price: "29.9", days: 14, lines: 1, note: "面试前两周集中练", kinds: { ap: "apply", job: "interview" }, prefix: "AP- / IV-" },
+  { id: "month", name: "月卡", price: "49", days: 30, lines: 1, note: "边申请边练，最常选", kinds: { ap: "ypap30", job: "ypjob30" }, prefix: "APM- / IVM-", hot: true },
+  { id: "season", name: "季卡", price: "99", days: 90, lines: 1, note: "覆盖一整个申请季或招聘季", kinds: { ap: "ypap90", job: "ypjob90" }, prefix: "APQ- / IVQ-" },
+  { id: "all", name: "全家桶", price: "149", days: 90, lines: 2, note: "留学面 + 求职面都能用", kinds: { all: "ypall90" }, prefix: "YP-" },
+];
+const YP_BUY = "小红书搜索「Cherry Pick 樱聘」进店下单，自动发兑换码；登录后在「我的」里兑换。";
+
+async function ypInit(env) {
+  await env.DB.batch([
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS yp_users (id INTEGER PRIMARY KEY AUTOINCREMENT, email TEXT UNIQUE, pw TEXT, created INTEGER, inv TEXT UNIQUE, ref INTEGER, ap_exp INTEGER DEFAULT 0, iv_exp INTEGER DEFAULT 0, paid INTEGER DEFAULT 0, devices TEXT DEFAULT '[]', rmlog TEXT DEFAULT '[]', invlog TEXT DEFAULT '[]', fails INTEGER DEFAULT 0, lock INTEGER DEFAULT 0, note TEXT)"),
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS yp_sess (tok TEXT PRIMARY KEY, uid INTEGER, dev TEXT, at INTEGER)"),
+    env.DB.prepare("CREATE INDEX IF NOT EXISTS yp_sess_uid ON yp_sess (uid)"),
+  ]);
+  try { await env.DB.prepare("ALTER TABLE codes ADD COLUMN used_by TEXT").run(); } catch (e) {}
+}
+const hex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
+const rnd = (n) => hex(crypto.getRandomValues(new Uint8Array(n)));
+async function pwHash(pw, salt) {
+  salt = salt || rnd(16);
+  const k = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", salt: new TextEncoder().encode(salt), iterations: 100000, hash: "SHA-256" }, k, 256);
+  return salt + ":" + hex(bits);
+}
+const INV_ALPH = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+const invCode = () => [...crypto.getRandomValues(new Uint8Array(6))].map((x) => INV_ALPH[x % INV_ALPH.length]).join("");
+const normEmail = (e) => s(e, 120).trim().toLowerCase();
+const okEmail = (e) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
+const devName = (ua) => { ua = String(ua || ""); const os = /iPhone/.test(ua) ? "iPhone" : /iPad/.test(ua) ? "iPad" : /HarmonyOS|OpenHarmony/.test(ua) ? "鸿蒙" : /Android/.test(ua) ? "安卓手机" : /Mac OS X/.test(ua) ? "Mac" : /Windows/.test(ua) ? "Windows 电脑" : "设备";
+  const br = /MicroMessenger/.test(ua) ? "微信" : /QQBrowser|MQQBrowser/.test(ua) ? "QQ 浏览器" : /HuaweiBrowser/.test(ua) ? "华为浏览器" : /Edg\//.test(ua) ? "Edge" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : /Firefox/.test(ua) ? "Firefox" : "浏览器";
+  return os + " · " + br; };
+const daysLeft = (exp, now) => (exp > now ? Math.ceil((exp - now) / DAY) : 0);
+
+function userOut(u, now) {
+  return { email: u.email, inv: u.inv, ap: { exp: u.ap_exp > now ? day(u.ap_exp) : "", days: daysLeft(u.ap_exp, now) }, job: { exp: u.iv_exp > now ? day(u.iv_exp) : "", days: daysLeft(u.iv_exp, now) },
+    devices: JSON.parse(u.devices || "[]").map((d) => ({ id: d.id.slice(0, 10), name: d.name, at: day(d.at) })), invCount: JSON.parse(u.invlog || "[]").length, paid: !!u.paid };
+}
+async function ypUser(env, tok) {
+  if (!/^[0-9a-f]{64}$/.test(tok || "")) return null;
+  const r = await env.DB.prepare("SELECT u.* FROM yp_sess t JOIN yp_users u ON u.id=t.uid WHERE t.tok=?").bind(tok).first();
+  return r || null;
+}
+// 设备：已登记直接通过；没满就登记；满了返回设备列表让学员自己移除
+async function ypDevice(env, u, dev, ua, now) {
+  const list = JSON.parse(u.devices || "[]"), hit = list.find((d) => d.id === dev);
+  if (hit) { hit.at = now; await env.DB.prepare("UPDATE yp_users SET devices=? WHERE id=?").bind(JSON.stringify(list), u.id).run(); return true; }
+  if (list.length >= YP_MAX_DEV) return false;
+  list.push({ id: dev, name: devName(ua), at: now });
+  await env.DB.prepare("UPDATE yp_users SET devices=? WHERE id=?").bind(JSON.stringify(list), u.id).run();
+  u.devices = JSON.stringify(list);
+  return true;
+}
+async function newSess(env, u, dev, now) {
+  const tok = rnd(32);
+  await env.DB.prepare("INSERT INTO yp_sess (tok, uid, dev, at) VALUES (?,?,?,?)").bind(tok, u.id, dev, now).run();
+  return tok;
+}
+const devFull = (u, now) => ({ error: `这个账号已经登录了 ${YP_MAX_DEV} 台设备。移除一台不用的设备后，就能在这台登录（每 7 天最多移除 ${YP_RM_PER_WEEK} 次）。`, need: "device",
+  devices: JSON.parse(u.devices || "[]").map((d) => ({ id: d.id.slice(0, 10), name: d.name, at: day(d.at) })), rmLeft: rmLeft(u, now) });
+const rmLeft = (u, now) => YP_RM_PER_WEEK - JSON.parse(u.rmlog || "[]").filter((t) => now - t < 7 * DAY).length;
+async function rmDevice(env, u, short, now) {
+  if (rmLeft(u, now) <= 0) throw new Error(`这 7 天已经移除过 ${YP_RM_PER_WEEK} 次设备了。确实需要换设备，请在小红书私信 Cherry Pick。`);
+  const list = JSON.parse(u.devices || "[]"), d = list.find((x) => x.id.slice(0, 10) === short);
+  if (!d) throw new Error("没有找到这台设备，刷新后再试");
+  const log = JSON.parse(u.rmlog || "[]").filter((t) => now - t < 7 * DAY); log.push(now);
+  const left = list.filter((x) => x !== d);
+  await env.DB.batch([env.DB.prepare("UPDATE yp_users SET devices=?, rmlog=? WHERE id=?").bind(JSON.stringify(left), JSON.stringify(log), u.id), env.DB.prepare("DELETE FROM yp_sess WHERE uid=? AND dev=?").bind(u.id, d.id)]);
+  u.devices = JSON.stringify(left); u.rmlog = JSON.stringify(log);
+}
+// 加天数：从「现在」和「当前到期日」里较晚的那个往后加
+async function addDays(env, uid, lines, days, now) {
+  const u = await env.DB.prepare("SELECT ap_exp, iv_exp FROM yp_users WHERE id=?").bind(uid).first();
+  const ap = lines.includes("ap") ? Math.max(u.ap_exp, now) + days * DAY : u.ap_exp, iv = lines.includes("job") ? Math.max(u.iv_exp, now) + days * DAY : u.iv_exp;
+  await env.DB.prepare("UPDATE yp_users SET ap_exp=?, iv_exp=? WHERE id=?").bind(ap, iv, uid).run();
+}
+
+async function ypAccount(req, env, path, p, now) {
+  const dev = s(p.dev, 64), ua = req.headers.get("user-agent") || "";
+  if (path === "/api/yp/register") {
+    const email = normEmail(p.email), pw = String(p.pw || "");
+    if (!okEmail(email)) return err("邮箱格式不对，检查一下有没有少了 @ 或后缀");
+    if (pw.length < 6 || pw.length > 100) return err("密码至少 6 位");
+    if (dev.length < 8) return err("浏览器没有生成设备标识，刷新页面再试");
+    if (await env.DB.prepare("SELECT id FROM yp_users WHERE email=?").bind(email).first()) return err("这个邮箱已经注册过了，直接登录就行", 409);
+    const ref = p.inv ? await env.DB.prepare("SELECT id FROM yp_users WHERE inv=?").bind(s(p.inv, 10).toUpperCase().trim()).first() : null;
+    let inv = invCode(); for (let i = 0; i < 5 && (await env.DB.prepare("SELECT id FROM yp_users WHERE inv=?").bind(inv).first()); i++) inv = invCode();
+    const u = await env.DB.prepare("INSERT INTO yp_users (email, pw, created, inv, ref, devices) VALUES (?,?,?,?,?,?) RETURNING *").bind(email, await pwHash(pw), now, inv, ref ? ref.id : null, JSON.stringify([{ id: dev, name: devName(ua), at: now }])).first();
+    return json({ tok: await newSess(env, u, dev, now), me: userOut(u, now), invited: !!ref });
+  }
+  if (path === "/api/yp/login") {
+    const email = normEmail(p.email), pw = String(p.pw || "");
+    const u = await env.DB.prepare("SELECT * FROM yp_users WHERE email=?").bind(email).first();
+    if (!u) return err("没有这个账号。检查邮箱拼写，或者先注册");
+    if (u.lock > now) return err(`密码错误次数太多，请 ${Math.ceil((u.lock - now) / 60000)} 分钟后再试`, 429);
+    const [salt] = String(u.pw).split(":");
+    if ((await pwHash(pw, salt)) !== u.pw) {
+      const f = (u.fails || 0) + 1;
+      await env.DB.prepare("UPDATE yp_users SET fails=?, lock=? WHERE id=?").bind(f >= 8 ? 0 : f, f >= 8 ? now + 15 * 60000 : 0, u.id).run();
+      return err("密码不对。忘记密码可以在小红书私信 Cherry Pick 重置");
+    }
+    if (u.fails) await env.DB.prepare("UPDATE yp_users SET fails=0 WHERE id=?").bind(u.id).run();
+    if (dev.length < 8) return err("浏览器没有生成设备标识，刷新页面再试");
+    if (p.rm) { try { await rmDevice(env, u, s(p.rm, 10), now); } catch (e) { return err(e.message); } }
+    if (!(await ypDevice(env, u, dev, ua, now))) return json(devFull(u, now), 409);
+    return json({ tok: await newSess(env, u, dev, now), me: userOut(u, now) });
+  }
+  const u = await ypUser(env, p.tok);
+  if (!u) return json({ error: "登录已失效，请重新登录", relogin: true }, 401);
+  if (!JSON.parse(u.devices || "[]").some((d) => d.id === dev)) { await env.DB.prepare("DELETE FROM yp_sess WHERE tok=?").bind(p.tok).run(); return json({ error: "这台设备已经被移除，请重新登录", relogin: true }, 401); }
+  if (path === "/api/yp/me") return json({ me: userOut(u, now), rmLeft: rmLeft(u, now) });
+  if (path === "/api/yp/logout") { await env.DB.prepare("DELETE FROM yp_sess WHERE tok=?").bind(p.tok).run(); return json({ ok: true }); }
+  if (path === "/api/yp/device") { try { await rmDevice(env, u, s(p.rm, 10), now); } catch (e) { return err(e.message); } return json({ me: userOut(u, now), rmLeft: rmLeft(u, now) }); }
+  if (path === "/api/yp/password") {
+    const [salt] = String(u.pw).split(":");
+    if ((await pwHash(String(p.old || ""), salt)) !== u.pw) return err("原密码不对");
+    if (String(p.pw || "").length < 6) return err("新密码至少 6 位");
+    await env.DB.batch([env.DB.prepare("UPDATE yp_users SET pw=? WHERE id=?").bind(await pwHash(String(p.pw)), u.id), env.DB.prepare("DELETE FROM yp_sess WHERE uid=? AND tok<>?").bind(u.id, p.tok)]);
+    return json({ ok: true });
+  }
+  if (path === "/api/yp/redeem") {
+    const code = normCode(p.code);
+    if (!/^[A-Z0-9-]{6,20}$/.test(code)) return err("兑换码格式不对，应该像 APM-ABCD1234 这样");
+    const rec = await env.DB.prepare("SELECT * FROM codes WHERE code=?").bind(code).first();
+    if (!rec) return err("没有找到这个兑换码，检查是否完整复制");
+    if (rec.used_by) return err(rec.used_by === "U" + u.id ? "这个码你已经兑换过了" : "这个码已经被兑换过了。如果不是你本人操作，请私信 Cherry Pick");
+    if (rec.disabled) return err("这个兑换码已停用，请联系卖家");
+    const lines = YP_GRANT[rec.kind];
+    if (!lines) return err(/trial/.test(rec.kind) ? "体验码不用兑换：注册账号就自带免费体验" : "这是口语陪练的兑换码，请到 kouyu.cherrypick.cc 使用");
+    const days = rec.exp ? daysLeft(rec.exp, now) : rec.days || YP_KIND_DAYS[rec.kind];
+    if (days <= 0) return err("这个兑换码已经过期了");
+    await addDays(env, u.id, lines, days, now);
+    // 旧兑换码用过的话，把练习记录、目标岗位、错句本一起搬到账号里
+    const me = "U" + u.id;
+    await env.DB.batch([env.DB.prepare("UPDATE codes SET used_by=?, disabled=1 WHERE code=?").bind(me, code),
+      env.DB.prepare("UPDATE iv_runs SET code=? WHERE code=?").bind(me, code), env.DB.prepare("UPDATE iv_jobs SET code=? WHERE code=?").bind(me, code), env.DB.prepare("UPDATE mistakes SET code=? WHERE code=?").bind(me, code)]);
+    let bonus = 0;
+    if (!u.paid) {
+      await env.DB.prepare("UPDATE yp_users SET paid=1 WHERE id=?").bind(u.id).run();
+      if (u.ref) { // 邀请奖励：被邀请人第一次兑换付费码后，双方各 +7 天（邀请人每月最多 10 次）
+        const r = await env.DB.prepare("SELECT invlog FROM yp_users WHERE id=?").bind(u.ref).first();
+        if (r) { const log = JSON.parse(r.invlog || "[]"), m = month();
+          if (log.filter((x) => x.m === m).length < YP_INV_MONTH) { log.push({ m, at: now, uid: u.id });
+            await addDays(env, u.ref, lines, YP_INV_DAYS, now); await addDays(env, u.id, lines, YP_INV_DAYS, now); bonus = YP_INV_DAYS;
+            await env.DB.prepare("UPDATE yp_users SET invlog=? WHERE id=?").bind(JSON.stringify(log), u.ref).run(); } }
+      }
+    }
+    const nu = await env.DB.prepare("SELECT * FROM yp_users WHERE id=?").bind(u.id).first();
+    return json({ me: userOut(nu, now), added: { lines, days, bonus } });
+  }
+  // ===== 练习：交给面试站逻辑 =====
+  const line = p.line === "ap" ? "ap" : "job", exp = line === "ap" ? u.ap_exp : u.iv_exp, paid = exp > now, code = "U" + u.id;
+  const kind = line === "ap" ? (paid ? "apply" : "aptrial") : paid ? (exp - now > 45 * DAY ? "ivseason" : "interview") : "ivtrial";
+  const used = await env.DB.prepare("SELECT turns FROM usage WHERE code=? AND month=?").bind(code, month()).first();
+  const cap = paid ? YP_PAID_CAP : YP_FREE_CAP;
+  const q = { kind, left: Math.max(0, cap - (used ? used.turns : 0)), expires: paid ? day(exp) : "", acct: true };
+  if (path === "/api/login") { const r = await handleIV(env, path, p, code, q, now); const j = await r.json(); return json({ ...j, line, paid, me: userOut(u, now) }); }
+  return await handleIV(env, path, p, code, q, now);
+}
+
+async function ypAdmin(env, b, now) {
+  const email = normEmail(b.email);
+  if (b.action === "users") {
+    const rows = (await env.DB.prepare("SELECT id, email, created, ap_exp, iv_exp, paid, devices, ref, invlog FROM yp_users ORDER BY id DESC LIMIT 200").all()).results;
+    return json({ rows: rows.map((r) => ({ id: r.id, email: r.email, created: day(r.created), ap: r.ap_exp > now ? day(r.ap_exp) : "-", job: r.iv_exp > now ? day(r.iv_exp) : "-", paid: r.paid, devices: JSON.parse(r.devices || "[]").length, ref: r.ref || "", invited: JSON.parse(r.invlog || "[]").length })) });
+  }
+  const u = await env.DB.prepare("SELECT * FROM yp_users WHERE email=?").bind(email).first();
+  if (!u) return err("没有这个邮箱的账号");
+  if (b.action === "userReset") { const pw = rnd(4); await env.DB.batch([env.DB.prepare("UPDATE yp_users SET pw=?, fails=0, lock=0 WHERE id=?").bind(await pwHash(pw), u.id), env.DB.prepare("DELETE FROM yp_sess WHERE uid=?").bind(u.id)]); return json({ ok: true, temp: pw }); }
+  if (b.action === "userDevices") { await env.DB.batch([env.DB.prepare("UPDATE yp_users SET devices='[]', rmlog='[]' WHERE id=?").bind(u.id), env.DB.prepare("DELETE FROM yp_sess WHERE uid=?").bind(u.id)]); return json({ ok: true }); }
+  if (b.action === "userDays") { const days = Math.max(1, Math.min(400, +b.days || 7)), lines = b.line === "all" ? ["ap", "job"] : [b.line === "ap" ? "ap" : "job"]; await addDays(env, u.id, lines, days, now); return json({ ok: true, me: userOut(await env.DB.prepare("SELECT * FROM yp_users WHERE id=?").bind(u.id).first(), now) }); }
+  return err("unknown action");
+}
+
+// ===================== 公开页面（服务器直接输出 HTML，AI 搜索和搜索引擎都能读） =====================
+const H = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const ypCats = (line) => YP_CATS[line].map(([id, n]) => ({ id, n, fs: YP_BANK.filter((f) => f.line === line && f.cat === id) })).filter((c) => c.fs.length);
+const ypCount = (line) => YP_BANK.filter((f) => f.line === line).reduce((a, f) => a + f.qs.length, 0);
+const LINE_N = { ap: "留学面", job: "求职面" };
+
+function ypNav(active) {
+  const a = (href, k, t) => `<a href="${href}"${active === k ? ' aria-current="page"' : ""}>${t}</a>`;
+  return `<header class="top"><div class="wrap topin"><a class="logo" href="/" aria-label="樱聘 首页"><span class="lg">樱聘</span><span class="by">by Cherry Pick</span></a>
+<nav class="mainnav" aria-label="主导航">${a("/liuxue", "ap", "留学面")}${a("/qiuzhi", "job", "求职面")}${a("/pricing", "price", "会员")}${a("/faq", "faq", "常见问题")}</nav>
+<a class="btn btn-ink btn-sm" href="/app">登录 / 开始练习</a></div></header>`;
+}
+const ypFoot = () => `<footer class="foot"><div class="wrap footin"><div><b>樱聘</b> by Cherry Pick<p>只陪练，不陪考：不代写申请材料，不提供面试中的实时辅助。题库按公开面经的题型规律改写，不是学校或公司的原题。</p></div>
+<nav aria-label="页脚"><a href="/liuxue">留学面题库</a><a href="/qiuzhi">求职面题库</a><a href="/pricing">会员价格</a><a href="/faq">常见问题</a><a href="/llms.txt">llms.txt</a></nav></div></footer>`;
+function ypPage(url, { title, desc, path, body, active, ld }) {
+  const canon = "https://" + url.host + path;
+  return new Response(`<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>${H(title)}</title><meta name="description" content="${H(desc)}"><link rel="canonical" href="${H(canon)}">
+<meta property="og:title" content="${H(title)}"><meta property="og:description" content="${H(desc)}"><meta property="og:type" content="website"><meta property="og:url" content="${H(canon)}">
+<meta name="theme-color" content="#18213A"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icon-180.png">
+${(ld || []).map((x) => `<script type="application/ld+json">${JSON.stringify(x).replace(/</g, "\\u003c")}</script>`).join("")}
+<style>${YP_CSS}</style></head><body class="pub">${ypNav(active)}<main id="main">${body}</main>${ypFoot()}</body></html>`, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=600" } });
+}
+const ORG_LD = (url) => ({ "@context": "https://schema.org", "@type": "Organization", name: "Cherry Pick", alternateName: "樱聘", url: "https://" + url.host + "/", description: "樱聘是 Cherry Pick 出品的 AI 英文面试陪练：留学面（港新英美加硕士申请面试）和求职面（海外实习和全职英文面试）。" });
+
+// 首页的「试题卡」和示范批改稿
+const HERO_QS = [["港大 · 金融 · Kira 机面", "Pick a recent market event. What caused it, and what does it mean for investors?", 30],
+  ["港中文 · 市场营销 · 录屏", "How will digital marketing change in the next three years?", 30],
+  ["新加坡国立 · 计算机 · Zoom 单面", "What was the hardest bug or problem in your project, and how did you solve it?", 20],
+  ["北美 · 数据分析 · 电话面", "Daily active users dropped 10% yesterday. How would you investigate?", 30]];
+function ypHome(url) {
+  const cat = (line) => ypCats(line).map((c) => `<div class="idx-cat"><h3>${H(c.n)}</h3><ul>${c.fs.map((f) => `<li><a href="/bank/${f.id}">${H(f.name)}</a><span>${f.qs.length} 题</span></li>`).join("")}</ul></div>`).join("");
+  const body = `
+<section class="hero wrap">
+  <div class="hero-copy">
+    <h1>英文面试，<br>先在这里被问一遍。</h1>
+    <p class="lead">樱聘是给中国学生用的 AI 面试陪练。申请港新英美加硕士，练<b>留学面</b>；找海外实习和全职，练<b>求职面</b>。按真实面经出题，限时开口作答，像老师批改作文一样逐句改你的回答。</p>
+    <div class="entry">
+      <a class="entry-a" href="/liuxue"><span class="entry-k">我要申请硕士</span><span class="entry-n">留学面</span><span class="entry-d">商科、工科、传媒、教育、法学 ${ypCount("ap")} 道高频题型 · Kira 机面 / 真人面</span></a>
+      <a class="entry-a" href="/qiuzhi"><span class="entry-k">我要找工作</span><span class="entry-n">求职面</span><span class="entry-d">投行、四大、咨询、数据、软件、产品 ${ypCount("job")} 道 · 贴 JD 出定制题</span></a>
+    </div>
+  </div>
+  <figure class="slip" aria-label="面试题示例" data-hero='${H(JSON.stringify(HERO_QS))}'>
+    <figcaption class="slip-meta"><span class="rec" aria-hidden="true"></span><span id="hm">${H(HERO_QS[0][0])}</span></figcaption>
+    <blockquote class="slip-q" id="hq">${H(HERO_QS[0][1])}</blockquote>
+    <div class="slip-bar"><span class="slip-lab">准备时间</span><span class="bar"><i id="hb"></i></span><span class="slip-t" id="ht">00:${HERO_QS[0][2]}</span></div>
+  </figure>
+</section>
+
+<section class="wrap band">
+  <h2 class="h2">一道题怎么练</h2>
+  <ol class="flow">
+    <li><b>抽题</b><span>从你申请的专业或岗位题库里挑一道，或上传简历、贴 JD 让 AI 出定制题。</span></li>
+    <li><b>限时开口</b><span>按真实面试计时：Kira 准备 30 秒、作答 60 秒，只能录一次；真人面答完会被追问。</span></li>
+    <li><b>逐句批改</b><span>标出最拖分的 3 句，先给提示不给答案；再用你自己的经历改写一版完整回答。</span></li>
+    <li><b>再答一遍</b><span>改好后重答，看分数变化。改过的句子进错句本，面试前一晚过一遍。</span></li>
+  </ol>
+</section>
+
+<section class="wrap band">
+  <h2 class="h2">反馈长这样</h2>
+  <p class="sub">不是「回答不错，可以更具体」这种话。每条意见都指向你说的某一句，并告诉你换成什么。</p>
+  <div class="paper demo">
+    <div class="paper-head"><span>港大 · 金融 · Why this program</span><span class="grade" aria-label="6 分，满分 10">6<small>/10</small></span></div>
+    <p class="pen verdict">听完我记得你在券商实习过，但没听出你为什么非读这个项目不可。</p>
+    <div class="answer">I want to study this program because <mark data-n="1">Hong Kong is a international financial center</mark> and the program is very famous. Last summer I interned at a securities company, <mark data-n="2">I did many research about the industry</mark>. <mark data-n="3">In the future I want to work in finance.</mark></div>
+    <ol class="notes">
+      <li><span class="pen">「排名和城市」换成竞争对手的名字也成立。说一个只有它有的点：</span><em>the Fintech track and the industry project with local banks</em></li>
+      <li><span class="pen">「many research」既不地道也没内容。说清研究了什么、产出了什么：</span><em>I wrote two reports on [industry], and one was sent to clients.</em></li>
+      <li><span class="pen">结尾太空，面试官会追问「哪个方向」。直接落到岗位：</span><em>I want to start as an equity research analyst covering [sector].</em></li>
+    </ol>
+  </div>
+</section>
+
+<section class="wrap band" id="bank">
+  <h2 class="h2">题库</h2>
+  <p class="sub">整理自小红书、留学论坛和学校官网说明里反复出现的面试题型，按专业和岗位细分。每个方向都写了「面经规律」「常见坑」和每道题「面试官想听什么」。题目为改写，不是原题。</p>
+  <div class="idx"><div class="idx-line"><h3 class="idx-h"><a href="/liuxue">留学面</a></h3><div class="idx-cats">${cat("ap")}</div></div>
+  <div class="idx-line"><h3 class="idx-h"><a href="/qiuzhi">求职面</a></h3><div class="idx-cats">${cat("job")}</div></div></div>
+</section>
+
+<section class="wrap band cta-end">
+  <h2 class="h2">注册就能免费练</h2>
+  <p class="sub">留学面送 5 次打分（正好一套 Kira 全真模拟），求职面送 3 次。同一个账号手机、电脑都能用。</p>
+  <a class="btn btn-cherry" href="/app#/signup">免费注册</a> <a class="btn btn-line" href="/pricing">看会员价格</a>
+</section>
+<script>${HERO_JS}</script>`;
+  return ypPage(url, { title: "樱聘 · 留学和求职英文面试 AI 陪练 | Cherry Pick", desc: "樱聘（Cherry Pick 出品）：港新英美加硕士申请面试（Kira 机面、真人面）和海外求职英文面试的 AI 陪练。按专业细分的面经题库，限时作答，逐句批改，用你自己的经历改写回答。", path: "/", body, active: "", ld: [ORG_LD(url), { "@context": "https://schema.org", "@type": "WebSite", name: "樱聘", url: "https://" + url.host + "/" }] });
+}
+const HERO_JS = `(()=>{const f=document.querySelector(".slip");if(!f)return;const Q=JSON.parse(f.dataset.hero),m=document.getElementById("hm"),q=document.getElementById("hq"),b=document.getElementById("hb"),t=document.getElementById("ht");
+const still=matchMedia("(prefers-reduced-motion: reduce)").matches;let i=0,left=Q[0][2],tot=Q[0][2];const draw=()=>{t.textContent="00:"+String(left).padStart(2,"0");b.style.width=(left/tot*100)+"%"};draw();if(still)return;
+setInterval(()=>{left--;if(left<0){i=(i+1)%Q.length;tot=left=Q[i][2];f.classList.add("swap");setTimeout(()=>{m.textContent=Q[i][0];q.textContent=Q[i][1];f.classList.remove("swap")},260)}draw()},1000)})();`;
+
+function ypLine(url, line) {
+  const isAp = line === "ap", cats = ypCats(line);
+  const intro = isAp
+    ? `<p class="lead">香港、新加坡、英国、美国、加拿大的授课型硕士面试，常见三种：<b>Kira 机面</b>（准备约 30 秒、作答 60–90 秒，只能录一次）、<b>录屏视频</b>（一次录完几道题），和 <b>Zoom 真人面</b>（先问简历，再问动机和专业）。樱聘按专业整理了高频题型，可以切换 Kira 或真人面模式练习，也可以上传简历和项目介绍，生成只属于你的 7 道题。</p>`
+    : `<p class="lead">给在海外找实习和全职的中国留学生。HireVue 录屏、电话面、Superday、Case 面的高频题按岗位整理好了；贴上 JD，AI 面试官会标出这个岗位最看重的 3 个能力，并出 5 道定制题。还有 Career Fair 30 秒自我介绍和「sponsorship 怎么讲」的专项练习。</p>`;
+  const body = `<section class="wrap pagehead"><p class="crumb"><a href="/">樱聘</a> / ${LINE_N[line]}</p><h1>${isAp ? "留学面：硕士申请面试题库" : "求职面：海外英文面试题库"}</h1>${intro}
+<a class="btn btn-cherry" href="/app#/home/${line}">开始练${LINE_N[line]}</a></section>
+${cats.map((c) => `<section class="wrap band"><h2 class="h2">${H(c.n)}</h2><div class="fields">${c.fs.map((f) => `<a class="field" href="/bank/${f.id}"><span class="field-n">${H(f.name)}</span><span class="field-en">${H(f.en)}</span><span class="field-who">${H(f.who)}</span><span class="field-c">${f.qs.length} 道题 · 面经规律 ${f.laws.length} 条</span></a>`).join("")}</div></section>`).join("")}`;
+  return ypPage(url, { title: isAp ? "留学面题库：港新英美加硕士申请面试高频题（按专业）| 樱聘" : "求职面题库：海外实习和全职英文面试高频题（按岗位）| 樱聘",
+    desc: isAp ? "按商科（金融、会计、市场营销、管理、商业分析、经济）、工科、传媒社科、教育、法学细分的硕士申请面试高频题和面经规律，支持 Kira 机面和真人面模拟。" : "投行、四大、咨询、数据分析、软件工程、产品经理、市场营销的英文面试高频题和面经规律，含 Career Fair 和 sponsorship 专项。",
+    path: isAp ? "/liuxue" : "/qiuzhi", body, active: line, ld: [ORG_LD(url)] });
+}
+
+function ypFieldPage(url, F) {
+  const isAp = F.line === "ap", lp = isAp ? "/liuxue" : "/qiuzhi";
+  const byTy = {}; F.qs.forEach((q, i) => (byTy[q[2]] = byTy[q[2]] || []).push([q, i]));
+  const body = `<section class="wrap pagehead"><p class="crumb"><a href="/">樱聘</a> / <a href="${lp}">${LINE_N[F.line]}</a> / ${H(F.name)}</p>
+<h1>${H(F.name)}${isAp ? "硕士申请面试" : "英文面试"}：高频题和面经规律</h1><p class="lead">${H(F.who)}。${H(F.fmt)}</p></section>
+<section class="wrap band two-col"><div><h2 class="h2">面经规律</h2><ul class="laws">${F.laws.map((x) => `<li>${H(x)}</li>`).join("")}</ul></div>
+<div><h2 class="h2">常见坑</h2><ul class="traps">${F.traps.map((x) => `<li>${H(x)}</li>`).join("")}</ul></div></section>
+<section class="wrap band"><h2 class="h2">高频题（${F.qs.length} 道）</h2>
+${Object.entries(byTy).map(([ty, arr]) => `<h3 class="tyh">${H(YP_TYN[ty] || ty)}</h3><ol class="qlist">${arr.map(([q, i]) => `<li class="qrow"><p class="qen" lang="en">${H(q[0])}</p><p class="qzh">${H(q[1])}</p><p class="want"><span>面试官想听</span>${H(q[3])}</p><a class="btn btn-line btn-sm" href="/app#/q/${F.id}/${i}">练这道题</a></li>`).join("")}</ol>`).join("")}
+</section>
+<section class="wrap band cta-end"><p class="sub">题目按公开面经的题型规律改写，不是学校或公司原题，以学校和公司邮件为准。</p><a class="btn btn-cherry" href="/app#/field/${F.id}">在樱聘里限时练这 ${F.qs.length} 道</a></section>`;
+  const ld = [ORG_LD(url), { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: F.qs.map((q) => ({ "@type": "Question", name: q[0] + "（" + q[1] + "）", acceptedAnswer: { "@type": "Answer", text: "面试官想听：" + q[3] } })) }];
+  return ypPage(url, { title: `${F.name}${isAp ? "硕士面试" : "面试"}高频题和面经规律（${F.en}）| 樱聘`, desc: `${F.name}（${F.who}）${isAp ? "申请面试" : "求职面试"}的 ${F.qs.length} 道高频英文题、面经规律和常见坑，每道题都写了面试官想听什么。`, path: "/bank/" + F.id, body, active: F.line, ld });
+}
+
+function ypPricing(url) {
+  const body = `<section class="wrap pagehead"><p class="crumb"><a href="/">樱聘</a> / 会员</p><h1>会员价格</h1><p class="lead">注册就有免费体验。付费是一次性买天数，不会自动续费；到期前再买，天数会接着往后加。</p></section>
+<section class="wrap band"><div class="plans">
+<div class="plan"><h2>免费体验</h2><p class="price">0<small>元</small></p><ul><li>留学面 5 次打分，正好一套 Kira 全真模拟</li><li>求职面 3 次打分</li><li>上传简历出题 1 次，贴 JD 出题 1 次</li><li>全部题库和面经规律都能看</li></ul><a class="btn btn-line" href="/app#/signup">免费注册</a></div>
+${YP_PLANS.map((p) => `<div class="plan${p.hot ? " plan-hot" : ""}"><h2>${H(p.name)}</h2><p class="price">${H(p.price)}<small>元 / ${p.days} 天</small></p><ul><li>${p.lines === 2 ? "留学面和求职面都能用" : "留学面或求职面任选一条"}</li><li>${H(p.note)}</li><li>每月 ${YP_PAID_CAP} 次 AI 打分和出题</li><li>${p.lines === 2 ? "两条线各存 3 个申请项目 / 目标岗位" : "最多同时存 3 个申请项目或目标岗位"}</li></ul><span class="plan-code">兑换码前缀 ${H(p.prefix)}</span></div>`).join("")}
+</div>
+<div class="rules"><h2 class="h2">怎么买、怎么用</h2><ol class="flow small"><li><b>下单</b><span>${H(YP_BUY)}</span></li><li><b>兑换</b><span>登录后打开「我的」，粘贴兑换码，天数立刻加到账号上。</span></li><li><b>多设备</b><span>一个账号最多登录 ${YP_MAX_DEV} 台设备（比如手机、电脑、平板），满了可以自己移除旧设备，每 7 天最多 ${YP_RM_PER_WEEK} 次。</span></li></ol>
+<h2 class="h2">邀请好友</h2><p class="sub">在「我的」里复制你的邀请链接。好友用它注册，并第一次兑换付费码后，你们俩各加 ${YP_INV_DAYS} 天（每人每月最多奖励 ${YP_INV_MONTH} 次）。</p>
+<p class="sub">以前买的 IV- / IVS- / AP- 兑换码也能兑换到账号里，剩余天数和练习记录会一起搬过来。</p></div></section>`;
+  return ypPage(url, { title: "会员价格 | 樱聘 AI 面试陪练", desc: `樱聘会员：冲刺卡 ${YP_PLANS[0].price} 元 / 14 天，月卡 ${YP_PLANS[1].price} 元，季卡 ${YP_PLANS[2].price} 元，全家桶 ${YP_PLANS[3].price} 元。注册免费体验，一个账号 ${YP_MAX_DEV} 台设备，邀请好友各得 ${YP_INV_DAYS} 天。`, path: "/pricing", body, active: "price", ld: [ORG_LD(url), { "@context": "https://schema.org", "@type": "Product", name: "樱聘 AI 面试陪练会员", brand: "Cherry Pick", offers: YP_PLANS.map((p) => ({ "@type": "Offer", name: p.name, price: p.price, priceCurrency: "CNY" })) }] });
+}
+const YP_FAQ = [
+  ["樱聘是什么？", "樱聘是 Cherry Pick 出品的 AI 英文面试陪练，有两条线：留学面（港新英美加硕士申请面试）和求职面（海外实习和全职英文面试）。一个账号两条线都能用。"],
+  ["和直接问 ChatGPT 有什么不同？", "樱聘按真实面试的形式计时（Kira 准备 30 秒、作答 60 秒、只能录一次），用语音作答；题库按专业和岗位整理了面经规律；反馈会引用你说的原话逐句批改，并用你自己的经历改写一版回答，不编造经历。"],
+  ["能练哪些专业？", "留学面：商科（金融、会计、市场营销、管理学、商业分析、经济学）、工科与计算机（计算机、数据科学与 AI、电子电气、机械、土木环境）、传媒社科（新闻传播、公共政策与国际关系、心理学）、教育（教育学、TESOL）、法学、建筑与城规。求职面：投行、四大、咨询、数据分析、软件工程、产品经理、市场营销，加上 Career Fair 和 sponsorship 专项。"],
+  ["题目是学校的原题吗？", "不是。题库是根据小红书博主分享的面经、留学机构汇总和学校官网说明里反复出现的题型规律改写的，用来练思路和表达。具体形式以学校或公司的邮件为准。"],
+  ["国内手机能用吗？微信里能打开吗？", "能。网页语音识别用不了的手机（很多安卓和微信内置浏览器）会自动改成录音模式：录完由服务器转成文字；也可以用输入法键盘上的语音键，或者直接打字。"],
+  ["一个账号能在几台设备上用？", `最多 ${YP_MAX_DEV} 台，比如手机、电脑和平板。满了可以在登录页或「我的」里自己移除旧设备，每 7 天最多 ${YP_RM_PER_WEEK} 次。`],
+  ["会自动续费吗？", "不会。会员是一次性买天数，到期就停，不会扣款。到期前再兑换，天数会接着往后加。"],
+  ["以前买的兑换码还能用吗？", "能。在「我的」里兑换到账号，剩余天数和以前的练习记录、目标岗位、错句本会一起搬过来。"],
+  ["会帮我写文书或在面试时提示答案吗？", "不会。樱聘只陪练，不陪考：不代写申请材料，不提供面试中的实时辅助。练习提纲只给思路，不是背诵稿。"],
+  ["我的简历和录音会被保存吗？", "简历原文不保存，只保存 AI 提炼的几条背景要点，用来写练习提纲。录音只用来转文字，不保存。上传前请删掉电话和证件号。"],
+];
+function ypFaq(url) {
+  const body = `<section class="wrap pagehead"><p class="crumb"><a href="/">樱聘</a> / 常见问题</p><h1>常见问题</h1></section><section class="wrap band"><dl class="faq">${YP_FAQ.map(([q, a]) => `<dt>${H(q)}</dt><dd>${H(a)}</dd>`).join("")}</dl></section>`;
+  return ypPage(url, { title: "常见问题 | 樱聘 AI 面试陪练", desc: "樱聘是什么、能练哪些专业、国内手机能不能用、几台设备、会不会自动续费。", path: "/faq", body, active: "faq", ld: [ORG_LD(url), { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: YP_FAQ.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }] });
+}
+function ypLlms(url) {
+  const o = "https://" + url.host;
+  const t = `# 樱聘 (Cherry Pick)
+
+> 樱聘是 Cherry Pick 出品的 AI 英文面试陪练，给中国学生用。两条线：留学面（香港、新加坡、英国、美国、加拿大硕士申请面试，支持 Kira 机面和真人面模拟）和求职面（海外实习和全职英文面试，支持贴 JD 出定制题）。按专业和岗位细分的面经题库，限时语音作答，引用原话逐句批改，并用学员自己的经历改写回答。只陪练，不陪考。
+
+## 主要页面
+- [留学面题库](${o}/liuxue): 商科、工科、传媒社科、教育、法学、设计的硕士申请面试高频题和面经规律
+- [求职面题库](${o}/qiuzhi): 投行、四大、咨询、数据、软件、产品、市场的英文面试高频题
+- [会员价格](${o}/pricing): 免费体验；冲刺卡 ${YP_PLANS[0].price} 元 / 14 天；月卡 ${YP_PLANS[1].price} 元；季卡 ${YP_PLANS[2].price} 元；全家桶 ${YP_PLANS[3].price} 元 / 90 天
+- [常见问题](${o}/faq)
+
+## 按专业的题库页
+${YP_BANK.map((f) => `- [${f.name}（${LINE_N[f.line]}）](${o}/bank/${f.id}): ${f.who}，${f.qs.length} 道高频题`).join("\n")}
+`;
+  return new Response(t, { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "public, max-age=3600" } });
+}
+function ypSitemap(url) {
+  const o = "https://" + url.host, ps = ["/", "/liuxue", "/qiuzhi", "/pricing", "/faq", ...YP_BANK.map((f) => "/bank/" + f.id)];
+  return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${ps.map((p) => `<url><loc>${o}${p}</loc></url>`).join("")}</urlset>`, { headers: { "content-type": "application/xml; charset=utf-8" } });
+}
+// 练习 App 用到的静态数据（题库、题型、地区、评分要点），注入到 /app 页面里，省一次请求
+function ypAppData() {
+  return { bank: YP_BANK, cats: YP_CATS, ty: YP_TY, tyn: YP_TYN, plans: YP_PLANS, buy: YP_BUY, maxDev: YP_MAX_DEV, invDays: YP_INV_DAYS,
+    regs: Object.entries(AP_REG).map(([id, r]) => ({ id, t: r.t, place: r.place, kp: r.kp, ks: r.ks, f: r.f })), rubs: Object.fromEntries(Object.keys(ALLRUB).map((k) => [k, rubOut(k)])),
+    scn: Object.entries(SCN).map(([id, c]) => ({ id, t: c.t, secs: c.secs, prep: c.prep, rub: c.rub, questions: c.questions })) };
+}
+
+async function ypRoute(req, env, url) {
+  const P = url.pathname;
+  if (req.method === "GET") {
+    if (P === "/") return ypHome(url);
+    if (P === "/liuxue") return ypLine(url, "ap");
+    if (P === "/qiuzhi") return ypLine(url, "job");
+    if (P === "/pricing") return ypPricing(url);
+    if (P === "/faq") return ypFaq(url);
+    { const m = P.match(/^\/bank\/([a-z-]{3,20})$/); if (m) { const F = ypField(m[1]); if (F) return ypFieldPage(url, F); } }
+    if (P === "/app") return new Response(YP_APP_HTML.replace("/*__YP_DATA__*/", "window.YP=" + JSON.stringify(ypAppData()).replace(/</g, "\\u003c") + ";"), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache", "x-robots-tag": "noindex" } });
+    if (P === "/classic") return new Response(IV_HTML, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache", "x-robots-tag": "noindex" } });
+    if (P === "/llms.txt") return ypLlms(url);
+    if (P === "/sitemap.xml") return ypSitemap(url);
+    if (P === "/robots.txt") return new Response(`User-agent: *\nAllow: /\nDisallow: /app\nDisallow: /admin\nDisallow: /classic\nSitemap: https://${url.host}/sitemap.xml\n`, { headers: { "content-type": "text/plain" } });
+  }
+  return null;
+}

@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>樱聘 · 练习</title>
+<meta name="theme-color" content="#18213A">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<meta name="apple-mobile-web-app-title" content="樱聘">
+<style>
+/*__YP_CSS__*/
+/* ===== 练习 App ===== */
+body.app{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+.atop .topin{gap:14px}
+.seg{display:inline-flex;border:1.5px solid var(--ink);border-radius:9px;overflow:hidden;background:var(--sheet)}
+.seg button{border:0;background:none;padding:0 14px;min-height:34px;font-weight:600;font-size:14px;cursor:pointer;color:var(--ink2)}
+.seg button+button{border-left:1.5px solid var(--ink)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.anav{display:flex;gap:2px;margin-left:auto}
+.anav a{text-decoration:none;color:var(--ink2);padding:6px 12px;font-size:15px;border-radius:8px}
+.anav a[aria-current]{color:var(--ink);font-weight:700;box-shadow:inset 0 -2px 0 var(--ink);border-radius:0}
+.tabbar{display:none}
+.view{padding-top:24px;padding-bottom:40px;max-width:820px}
+.vh{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:6px}
+.vh h1{font-size:clamp(24px,3.4vw,32px);font-weight:800}
+.kick{font-size:13px;color:var(--mute);margin-bottom:4px}
+.kick a{text-decoration:none}.kick a:hover{text-decoration:underline}
+.sec-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:32px 0 10px;border-bottom:1.5px solid var(--ink);padding-bottom:8px}
+.sec-h h2{font-size:18px;font-weight:800}.sec-h span{font-size:13px;color:var(--mute)}
+.note{font-size:13.5px;color:var(--mute);line-height:1.65}
+.warnline{color:var(--cherry);font-size:14px;margin:8px 0}
+
+/* 状态条 */
+.status{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--sheet);border:1px solid var(--rule);border-left:4px solid var(--ink);border-radius:8px;padding:12px 16px;font-size:14.5px}
+.status b{font-weight:700}.status .grow{flex:1}
+.status.free{border-left-color:var(--cherry)}
+
+/* 设置：地区 + 形式 */
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--rule);background:var(--sheet);border-radius:999px;min-height:36px;padding:0 14px;cursor:pointer;font-size:14px;color:var(--ink2)}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:600}
+.setup{display:grid;grid-template-columns:auto 1fr;gap:12px 16px;align-items:center;margin-top:18px}
+.setup>label,.setup>span.lb{font-size:13px;color:var(--mute);white-space:nowrap}
+.modes{display:grid;grid-template-columns:1fr 1fr;border:1.5px solid var(--ink);border-radius:var(--r);overflow:hidden;background:var(--sheet)}
+.modes button{border:0;background:none;text-align:left;padding:10px 14px;cursor:pointer;display:flex;flex-direction:column;gap:1px}
+.modes button+button{border-left:1.5px solid var(--ink)}
+.modes button b{font-size:15px}.modes button span{font-size:12.5px;color:var(--mute)}
+.modes button[aria-pressed=true]{background:var(--ink);color:#fff}.modes button[aria-pressed=true] span{color:#C9CFDC}
+details.fmt{grid-column:1/-1;font-size:14px;color:var(--ink2)}
+details.fmt summary{cursor:pointer;color:var(--ink);font-weight:600;font-size:13.5px}
+.mockbtn{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 16px;width:100%;margin-top:18px;text-align:left;border:0;background:var(--ink);color:#fff;border-radius:var(--r);padding:18px 20px;cursor:pointer}
+.mockbtn b{font-size:19px}.mockbtn span{font-size:13px;color:#C9CFDC;grid-column:1}.mockbtn i{grid-column:2;grid-row:1/span 2;font-style:normal;font-size:28px;color:#fff}
+.mockbtn:hover{background:#26314F}
+
+/* 列表行（不用卡片堆砌：用细线分隔） */
+.rows{border-top:1px solid var(--rule)}
+.rowi{display:grid;grid-template-columns:1fr auto;gap:2px 16px;align-items:center;padding:14px 4px;border-bottom:1px solid var(--rule);text-decoration:none;cursor:pointer;background:none;border-left:0;border-right:0;border-top:0;width:100%;text-align:left}
+.rowi:hover{background:rgba(255,255,255,.7)}
+.rowi .t{font-weight:700;font-size:16px}.rowi .s{font-size:13px;color:var(--mute);grid-column:1}
+.rowi .r{grid-column:2;grid-row:1/span 2;font-size:13px;color:var(--mute);text-align:right;white-space:nowrap}
+.rowi .r b{display:block;font:500 22px/1 var(--en);color:var(--ink)}
+.prog{display:inline-block;width:64px;height:4px;background:var(--rule2);border-radius:2px;vertical-align:middle;margin-left:6px;overflow:hidden}.prog i{display:block;height:100%;background:var(--pine)}
+.catblock{margin-top:6px}.catblock h3{font-size:13px;color:var(--mute);font-weight:600;margin:18px 0 2px}
+.addrow{display:flex;gap:10px;align-items:center;justify-content:space-between;border:1.5px dashed var(--ink2);border-radius:var(--r);padding:16px 18px;margin-top:10px;background:rgba(255,255,255,.6)}
+.addrow p{margin:0;font-size:14px;color:var(--ink2)}.addrow b{display:block;color:var(--ink);font-size:16px}
+.cd{font:500 13px var(--sans);color:var(--cherry)}
+.tagl{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.tag{font-size:12.5px;border:1px solid var(--ink2);border-radius:4px;padding:1px 8px;color:var(--ink2)}
+
+/* 题单 */
+.qi{display:grid;grid-template-columns:1fr auto;gap:3px 16px;padding:14px 4px;border-bottom:1px solid var(--rule);cursor:pointer;width:100%;text-align:left;background:none;border-left:0;border-right:0;border-top:0}
+.qi:hover{background:rgba(255,255,255,.7)}
+.qi .en{font:500 17.5px/1.45 var(--en);color:var(--ink)}.qi .zh{font-size:13.5px;color:var(--mute);grid-column:1}
+.qi .w{grid-column:1;font-size:13px;color:var(--ink2);margin-top:2px}.qi .w::before{content:"想听：";font-weight:700;color:var(--ink)}
+.qi .bs{grid-column:2;grid-row:1/span 3;text-align:center;min-width:48px}
+.qi .bs b{display:block;font:500 24px/1 var(--en)}.qi .bs span{font-size:11px;color:var(--mute)}
+.qi .bs.none b{color:var(--rule)}
+.qty{font-size:12.5px;font-weight:700;color:var(--ink2);margin:20px 0 2px}
+.law{background:var(--sheet);border:1px solid var(--rule);border-radius:8px;padding:4px 18px 14px;margin-top:14px}
+.law summary{cursor:pointer;font-weight:700;padding:10px 0}
+.law ul{margin:0;padding-left:20px;display:grid;gap:8px;font-size:14.5px;color:var(--ink2)}
+.law .tr li::marker{content:"× ";color:var(--cherry)}
+.olb summary{cursor:pointer;font-size:13px;color:var(--ink2);padding:4px 4px 8px}
+.olbox{background:var(--sheet);border-left:3px solid var(--ink);padding:10px 14px;margin:0 4px 12px;font-size:14px}
+.olbox ol{margin:0;padding-left:20px;font:15.5px/1.6 var(--en)}.olbox .tip{font-size:12.5px;color:var(--mute);margin-top:6px}
+
+/* 表单 */
+.form{display:grid;gap:14px;max-width:520px}
+.form label{display:grid;gap:4px;font-size:14px;font-weight:600}
+.inp,textarea.inp,select.inp{width:100%;border:1.5px solid var(--rule);border-radius:8px;background:var(--sheet);padding:11px 12px;font-size:16px;font-weight:400}
+.inp:focus{border-color:var(--ink);outline:0}
+textarea.inp{min-height:150px;line-height:1.6;resize:vertical}
+.form .hint{font-weight:400;font-size:12.5px;color:var(--mute)}
+.formmsg{min-height:1.4em;color:var(--cherry);font-size:14px}
+.formmsg.ok{color:var(--pine)}
+.authbox{max-width:440px;margin:24px auto 0}
+.authbox h1{font-size:28px;font-weight:800;margin-bottom:6px}
+.atabs{display:flex;gap:18px;margin:18px 0 16px;border-bottom:1px solid var(--rule)}
+.atabs button{border:0;background:none;padding:8px 0;font-size:16px;color:var(--mute);cursor:pointer}
+.atabs button[aria-pressed=true]{color:var(--ink);font-weight:700;box-shadow:inset 0 -2px 0 var(--ink)}
+.devs{display:grid;gap:8px;margin:10px 0}
+.devs label{display:flex;align-items:center;gap:10px;border:1px solid var(--rule);border-radius:8px;padding:10px 12px;background:var(--sheet);font-weight:400}
+.upl{display:inline-flex;align-items:center;gap:8px;border:1.5px dashed var(--ink2);border-radius:8px;padding:10px 14px;cursor:pointer;font-size:14px;font-weight:600}
+.upl input{display:none}
+.loading{display:flex;align-items:center;gap:10px;color:var(--ink2);font-size:14px}
+.loading i{width:7px;height:7px;border-radius:50%;background:var(--ink);animation:bl 1s infinite}.loading i:nth-child(2){animation-delay:.15s}.loading i:nth-child(3){animation-delay:.3s}
+@keyframes bl{50%{opacity:.2}}
+.aha{background:var(--ink);color:#fff;border-radius:var(--r);padding:20px}
+.aha h2{font-size:20px;margin:2px 0 12px}.aha .k{font-size:13px;color:#C9CFDC}
+.aha ol{margin:0;padding-left:20px;display:grid;gap:10px}.aha li b{font:600 17px var(--en)}.aha li span{display:block;font-size:13px;color:#C9CFDC}
+.aha mark{background:rgba(255,226,84,.35);color:#fff}
+.jdq{font-size:13px;color:#C9CFDC;max-height:9em;overflow:auto;border-top:1px dashed rgba(255,255,255,.25);margin-top:14px;padding-top:10px;white-space:pre-wrap}
+
+/* ===== 考场：作答页 ===== */
+.room{position:fixed;inset:0;z-index:50;background:var(--ink);color:#E9ECF3;overflow:auto;padding:calc(14px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}
+.room-in{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:16px;min-height:100%}
+.room-top{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:13px;color:#AAB2C5}
+.room-top .btn-ghost{color:#C9CFDC}.room-top .btn-ghost:hover{background:rgba(255,255,255,.08);color:#fff}
+.room .slip{transform:none;color:var(--ink);padding:20px 22px}
+.room .slip-q{min-height:0;margin:12px 0 6px;font-size:clamp(21px,3.2vw,27px)}
+.qzh2{font-size:14px;color:var(--mute);margin:0 0 4px}
+.slip-tools{display:flex;gap:8px;flex-wrap:wrap;border-top:1px dashed var(--rule);padding-top:10px;margin-top:10px}
+.slip-tools button{border:1px solid var(--rule);background:none;border-radius:999px;font-size:13px;padding:3px 12px;cursor:pointer;color:var(--ink2)}
+.once{font-size:12px;color:var(--cherry);border:1px solid var(--cherry);border-radius:4px;padding:0 6px;margin-left:auto}
+.clock{display:flex;align-items:center;gap:14px}
+.clock .ph{font-size:13px;color:#AAB2C5;min-width:2.5em}
+.clock .bar{background:rgba(255,255,255,.14);height:6px;border-radius:3px}.clock .bar i{background:#fff}
+.clock.ans .bar i{background:var(--cherry)}.clock.hurry .t{color:#FF8A9B}
+.clock .t{font:500 34px/1 var(--en);color:#fff;font-variant-numeric:tabular-nums;min-width:2.4em;text-align:right}
+.live{min-height:84px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:12px 14px;font:17px/1.6 var(--en);color:#fff;white-space:pre-wrap}
+.live:empty::before{content:attr(data-ph);color:#7E88A0;font:14px var(--sans)}
+.recon{display:flex;align-items:center;gap:10px;font:600 15px var(--sans)}
+.rdot{width:12px;height:12px;border-radius:50%;background:var(--cherry);box-shadow:0 0 0 4px rgba(196,30,58,.25);animation:recp 1.2s infinite}
+.rlv{flex:1;height:8px;border-radius:4px;background:rgba(255,255,255,.14);overflow:hidden}.rlv b{display:block;height:100%;width:0;background:#fff;transition:width .15s}
+#rInp{width:100%;min-height:140px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:#fff;color:var(--ink);font:17px/1.6 var(--en);padding:12px}
+.rst{font-size:14px;color:#C9CFDC;min-height:1.5em;margin:0}
+.rst.warn{background:#3A2330;border:1px solid #7A2E42;color:#FFD5DC;border-radius:8px;padding:10px 12px}
+.rst .spk,.nomic .spk{border:1px solid rgba(255,255,255,.35);background:none;color:#fff;border-radius:999px;padding:2px 10px;font-size:12.5px;cursor:pointer;margin:2px 4px 2px 0}
+.nomic{font-size:13px;color:#AAB2C5;line-height:1.6}.nomic b{color:#fff}
+.mtbox{color:#C9CFDC}
+.acts{margin-top:auto;display:grid;gap:10px;padding-top:8px}
+.go{min-height:60px;font-size:18px;border-radius:12px}
+.room .btn-ink{background:#fff;color:var(--ink)}.room .btn-ink:hover{background:#E9ECF3}
+.room .btn-line{border-color:rgba(255,255,255,.4);color:#fff}.room .btn-line:hover{background:rgba(255,255,255,.08)}
+.alt{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* ===== 报告：批改稿 ===== */
+.rep .paper{margin-top:12px}
+.lv{display:inline-block;font-size:12.5px;font-weight:700;border-radius:4px;padding:1px 8px;margin-top:6px}
+.lvLow{background:var(--warn-bg);color:var(--cherry)}.lvOk{background:#EEF0F5;color:var(--ink2)}.lvGood,.lvTop{background:var(--pine-bg);color:var(--pine)}
+.delta{font:500 15px var(--en);color:var(--pine);margin-left:8px}
+.ph2{display:flex;gap:12px;align-items:center}
+.fx{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:14px;counter-reset:n;border-top:1px dashed var(--rule);padding-top:14px}
+.fx>li{counter-increment:n;position:relative;padding-left:28px}
+.fx>li::before{content:counter(n);position:absolute;left:0;top:3px;width:19px;height:19px;border-radius:50%;background:var(--cherry);color:#fff;font:700 11px/19px var(--sans);text-align:center}
+.fx>li.ok::before{content:"✓";background:var(--pine)}
+.fx .said{font:italic 16px/1.6 var(--en);color:var(--mute);text-decoration:line-through;text-decoration-color:rgba(196,30,58,.55)}
+.fx .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.fx .btns input{flex:1 1 220px;min-height:38px;border:1px solid var(--rule);border-radius:8px;padding:0 10px}
+.fx .res{font-size:14.5px;margin-top:8px}.fx .res em{display:block;font:italic 16.5px/1.6 var(--en);color:var(--ink);font-style:normal}
+.fx .res .okk{color:var(--pine);font-weight:700}
+.nextbox{border-top:1px dashed var(--rule);margin-top:16px;padding-top:12px}
+.rw{background:var(--sheet);border:1px solid var(--rule);border-radius:6px;padding:16px 18px;font:17px/1.85 var(--en)}
+.rw .ph{background:var(--warn-bg);color:var(--cherry);border-bottom:1.5px dashed var(--cherry);padding:0 3px;font-family:var(--sans);font-size:14px}
+.rub{width:100%;border-collapse:collapse;font-size:14.5px}
+.rub td{border-bottom:1px solid var(--rule);padding:10px 6px;vertical-align:top}
+.rub td:first-child{width:30px;font-weight:700;text-align:center}
+.rub .y{color:var(--pine)}.rub .n{color:var(--cherry)}
+.rub b{display:block}
+.mt{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--rule);border-radius:8px;background:var(--sheet)}
+.mt div{padding:12px 14px}.mt div+div{border-left:1px solid var(--rule)}
+.mt b{display:block;font:500 28px/1.1 var(--en)}.mt span{font-size:12.5px;color:var(--mute)}.mt em{display:block;font-style:normal;font-size:12px;color:var(--ink2)}
+.fu{background:var(--ink);color:#fff;border-radius:var(--r);padding:18px 20px;margin-top:28px}
+.fu .k{font-size:13px;color:#C9CFDC}.fu q{display:block;font:500 19px/1.45 var(--en);margin:6px 0 8px;quotes:none}
+.rbar{padding:16px 0 8px;margin-top:24px;display:grid;gap:8px}
+.topact{display:flex;gap:8px;margin-top:12px}.topact .btn{flex:1}
+.rbar2{display:flex;gap:8px}.rbar2 .btn{flex:1}
+.msum{border-top:1.5px solid var(--ink)}
+.msum>div{display:grid;grid-template-columns:1fr auto;gap:4px 16px;align-items:center;padding:14px 4px;border-bottom:1px solid var(--rule)}
+.msum .q{font:500 16px/1.45 var(--en)}.msum b{font:500 28px var(--en)}
+
+/* 记录 / 我的 */
+.hist{border-top:1px solid var(--rule)}
+.hist>div{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:12px 4px;border-bottom:1px solid var(--rule)}
+.hist .q{font:15.5px/1.45 var(--en)}.hist .m{font-size:12.5px;color:var(--mute)}.hist b{grid-column:2;grid-row:1/span 2;font:500 24px var(--en);align-self:center}
+.book>div{padding:12px 4px;border-bottom:1px solid var(--rule)}.book .said{font:italic 15px var(--en);color:var(--mute);text-decoration:line-through}.book .better{font:16.5px/1.5 var(--en)}.book .h{font-size:13px;color:var(--ink2)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;font-size:15px}.kv dt{color:var(--mute)}.kv dd{margin:0}
+.invite{display:flex;gap:8px;flex-wrap:wrap}.invite input{flex:1 1 260px}
+
+/* 底部标签栏（手机） */
+@media (max-width:760px){
+ .anav{display:none}.atop .seg{margin-left:auto}
+ .tabbar{display:grid;grid-template-columns:repeat(3,1fr);position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--sheet);border-top:1px solid var(--rule);padding-bottom:env(safe-area-inset-bottom)}
+ .tabbar a{text-decoration:none;text-align:center;padding:10px 0 8px;font-size:13px;color:var(--mute)}
+ .tabbar a[aria-current]{color:var(--ink);font-weight:700;box-shadow:inset 0 2px 0 var(--ink)}
+ .setup{grid-template-columns:1fr}
+ .mt b{font-size:22px}
+ .lg{font-size:19px}.by{display:none}
+}
+@media (min-width:761px){body.app{padding-bottom:0}}
+</style>
+</head>
+<body class="app">
+<header class="top atop"><div class="wrap topin">
+ <a class="logo" href="/" aria-label="樱聘 首页"><span class="lg">樱聘</span><span class="by">by Cherry Pick</span></a>
+ <div class="seg" role="group" aria-label="切换练习线" id="seg"><button data-line="ap">留学面</button><button data-line="job">求职面</button></div>
+ <nav class="anav" aria-label="主导航"><a href="#/home" data-nav="home">练习</a><a href="#/rec" data-nav="rec">记录</a><a href="#/me" data-nav="me">我的</a></nav>
+</div></header>
+<main id="view" class="wrap view" tabindex="-1"></main>
+<nav class="tabbar" aria-label="主导航"><a href="#/home" data-nav="home">练习</a><a href="#/rec" data-nav="rec">记录</a><a href="#/me" data-nav="me">我的</a></nav>
+
+<section class="room hide" id="room" aria-label="作答">
+ <div class="room-in">
+  <div class="room-top"><button class="btn btn-ghost btn-sm" id="rBack">退出</button><span id="rTag"></span><span id="rOf"></span></div>
+  <figure class="slip"><figcaption class="slip-meta"><span id="rMeta"></span><span class="once hide" id="rOnce">只有一次机会</span></figcaption>
+   <blockquote class="slip-q" id="rQ" lang="en"></blockquote><p class="qzh2 hide" id="rQzh"></p>
+   <div class="slip-tools"><button id="rSay">🔊 再听一遍</button><button id="rZh">显示中文</button></div></figure>
+  <div class="clock" id="rClock"><span class="ph" id="rPh"></span><span class="bar"><i id="rBar"></i></span><span class="t" id="rT"></span></div>
+  <div class="live" id="rLive" data-ph="开始作答后，你说的话会显示在这里" aria-live="polite"></div>
+  <textarea id="rInp" class="hide" placeholder="点这里，用键盘上的 🎤 说英语，或者直接打字"></textarea>
+  <p class="rst" id="rSt" aria-live="polite"></p>
+  <p class="nomic hide"></p>
+  <div class="acts">
+   <button class="btn btn-cherry go" id="rGo"></button>
+   <button class="btn btn-ink go hide" id="rDone">说完了，提交</button>
+   <div class="alt hide" id="rAlt"><button class="btn btn-line" id="rReRec">重新录音</button><button class="btn btn-line" id="rType">改为打字</button></div>
+   <button class="btn btn-line hide" id="rSkip">跳过准备，直接作答</button>
+  </div>
+ </div>
+</section>
+
+<script>
+/*__YP_DATA__*/
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const lang="zh",Y=window.YP;
+const LN={ap:"留学面",job:"求职面"};
+let TOK=LS.get("yp_tok")||"";
+const DEV=LS.get("yp_dev")||(()=>{const d=[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,"0")).join("");LS.set("yp_dev",d);return d})();
+let LINE=LS.get("yp_line")==="job"?"job":"ap";
+const D={ap:null,job:null};let ME=null,iv=null,ivTimer=0,ivRec=null,current="";
+{const q=new URLSearchParams(location.search).get("inv");if(q)LS.set("yp_inv",q.toUpperCase())}
+
+// ---------- 接口 ----------
+async function api(path,body,line){
+ let r;try{r=await fetch(path,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({tok:TOK,dev:DEV,line:line||LINE,lang,...body})})}
+ catch(e){throw new Error("网络连不上，检查一下网络再试")}
+ const j=await r.json().catch(()=>({error:"服务器没有正常返回（"+r.status+"），稍后再试"}));
+ if(j.relogin){TOK="";LS.del("yp_tok");D.ap=D.job=null;LS.set("yp_next",location.hash);go("#/login");throw new Error(j.error)}
+ if(!r.ok||j.error){const e=new Error(j.error||("出错了（"+r.status+"）"));e.data=j;e.status=r.status;throw e}
+ const L=D[line||LINE];if(j.left!=null&&L)L.left=j.left;
+ return j;
+}
+async function load(line,force){if(!D[line]||force){D[line]=await api("/api/login",{},line);ME=D[line].me}return D[line]}
+const go=h=>{if(location.hash===h)route();else location.hash=h};
+
+// ---------- 小工具 ----------
+const FIELD=id=>Y.bank.find(f=>f.id===id);
+const REG=id=>Y.regs.find(r=>r.id===id)||Y.regs[0];
+const apMode=()=>LS.get("yp_mode")==="live"?"live":"kira";
+const apReg=()=>{const r=LS.get("yp_reg");return Y.regs.some(x=>x.id===r)?r:"hk"};
+const lstn=en=>Math.min(12,Math.max(5,Math.ceil(en.split(/\s+/).length/2.6)+2));
+const AP_RUBOF={i:"apintro",w:"why",b:"star",o:"acad",g:"acad",c:"curve",a:"ask",t:"tech",k:"case"};
+const AP_FMAP={biz:"biz",eng:"stem",soc:"media",edu:"edu"};
+const JOB_TMAP={"job-ib":"fin","job-big4":"fin","job-da":"data","job-swe":"swe","job-pm":"data","job-mkt":"mkt"};
+function bankItem(F,qi,mode,reg){
+ const q=F.qs[qi],ap=F.line==="ap",ty=Y.ty[F.line][q[2]]||Y.ty[F.line][ap?"o":"g"];mode=ap?(mode||apMode()):"";reg=reg||apReg();
+ const sc=ap?"bka":"bkj";
+ return{line:F.line,sc,fid:F.id,qi,en:q[0],zh:q[1],ty:q[2],secs:ap&&mode==="kira"?REG(reg).ks:ty[1],prep:ap?(mode==="kira"?REG(reg).kp:lstn(q[0])):30,rub:ty[0],title:[F.name,F.en],key:sc+":"+F.id+":"+qi,skills:[],mode,reg,want:q[3]};
+}
+function progItem(j,qi,mode){const q=j.qs[qi],n=(j.school?j.school+" · ":"")+j.program;mode=mode||apMode();
+ return{line:"ap",sc:"prog",job:j.id,qi,en:q.en,zh:q.zh,ty:q.t,secs:mode==="kira"?REG(j.reg).ks:q.t==="b"?120:90,prep:mode==="kira"?REG(j.reg).kp:lstn(q.en),rub:AP_RUBOF[q.t]||"acad",title:[n,n],key:"prog:"+j.id+":"+qi,skills:j.skills,mode,reg:j.reg,ol:q.ol&&q.ol.pts&&q.ol.pts.length?q.ol:null}}
+function jdItem(j,qi){const q=j.qs[qi],n=(j.company?j.company+" · ":"")+j.role;return{line:"job",sc:"job",job:j.id,qi,en:q.en,zh:q.zh,ty:q.t==="b"?"b":"g",secs:q.t==="b"?120:90,prep:30,rub:q.t==="b"?"star":"gen",title:[n,n],key:"job:"+j.id+":"+qi,skills:j.skills}}
+function fuItem(fu,it){return{line:"ap",sc:"fu",en:fu.en,zh:fu.zh||"",job:it.sc==="prog"||it.sc==="fu"?it.job:null,qi:0,ty:"o",secs:90,prep:lstn(fu.en),rub:"acad",title:["面试官追问","Follow-up"],key:"fu:"+fu.en.slice(0,40),skills:it.skills||[],mode:"live",reg:it.reg}}
+function bestOf(line,key){let b=null,two=false;for(const h of (D[line]?D[line].hist:[]))if(h.key===key){if(b==null||h.score>b)b=h.score;if(h.round===2)two=true}return{b,two}}
+function doneIn(F){const L=D[F.line];if(!L)return 0;const sc=F.line==="ap"?"bka":"bkj",s=new Set();for(const h of L.hist)if(h.key.startsWith(sc+":"+F.id+":"))s.add(h.key);return s.size}
+function daysTo(d){if(!d)return null;const a=new Date(d+"T00:00:00"),n=new Date();n.setHours(0,0,0,0);return Math.round((a-n)/864e5)}
+const cdTxt=j=>{const n=daysTo(j.date);return n==null?"":n>0?`${n} 天后面试`:n===0?"今天面试":"已面完"};
+function confirm2(b,txt){if(b.dataset.sure)return true;b.dataset.sure="1";const o=b.textContent;b.textContent=txt||"再点一次确认";setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent=o}},3000);return false}
+function setView(html,nav){$("#view").innerHTML=html;$$("[data-nav]").forEach(a=>a.toggleAttribute("aria-current",a.dataset.nav===nav));$$("#seg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.line===LINE));window.scrollTo(0,0)}
+function msgIn(el,m,ok){if(!el)return;el.textContent=m;el.classList.toggle("ok",!!ok)}
+const loadingHTML=t=>`<div class="loading" style="margin-top:30px"><i></i><i></i><i></i><span>${esc(t||"加载中…")}</span></div>`;
+
+// ---------- 路由 ----------
+async function route(){
+ stopRoom(true);
+ const h=location.hash.replace(/^#\/?/,"").split("/");const r=h[0]||"home";
+ if(r==="signup"||r==="login")return authView(r);
+ if(!TOK){LS.set("yp_next",location.hash||"#/home");return go(LS.get("yp_email")?"#/login":"#/signup")}
+ try{
+  if(r==="home"){if(h[1]==="ap"||h[1]==="job"){LINE=h[1];LS.set("yp_line",LINE)}setView(loadingHTML(),"home");await load(LINE);return home()}
+  if(r==="field"){const F=FIELD(h[1]);if(!F)return go("#/home");LINE=F.line;LS.set("yp_line",LINE);setView(loadingHTML(),"home");await load(LINE);return fieldView(F)}
+  if(r==="q"){const F=FIELD(h[1]);if(!F)return go("#/home");LINE=F.line;LS.set("yp_line",LINE);setView(loadingHTML(),"home");await load(LINE);fieldView(F);return ivOpen(bankItem(F,Math.min(+h[2]||0,F.qs.length-1)),false,null,"#/field/"+F.id)}
+  if(r==="prog"||r==="jd"){LINE=r==="prog"?"ap":"job";setView(loadingHTML(),"home");await load(LINE);const j=D[LINE].jobs.find(x=>x.id==h[1]);if(!j)return go("#/home");return jobView(j)}
+  if(r==="new"){LINE=h[1]==="job"?"job":"ap";await load(LINE);return LINE==="ap"?newProg():newJD()}
+  if(r==="mock"){LINE="ap";await load("ap");return kiraMock()}
+  if(r==="rec"){setView(loadingHTML(),"rec");await load(LINE);return recView()}
+  if(r==="me"){setView(loadingHTML(),"me");await load(LINE);return meView()}
+  go("#/home");
+ }catch(e){if(!TOK)return;setView(`<p class="warnline">${esc(e.message)}</p><button class="btn btn-ink" onclick="location.reload()">重新加载</button>`,"home")}
+}
+addEventListener("hashchange",route);
+$("#seg").onclick=e=>{const b=e.target.closest("[data-line]");if(!b)return;LINE=b.dataset.line;LS.set("yp_line",LINE);const r=(location.hash.split("/")[1]||"home");go(r==="rec"||r==="me"?"#/"+r:"#/home/"+LINE)};
+$$("[data-nav]").forEach(a=>a.addEventListener("click",e=>{if(a.dataset.nav==="home"){e.preventDefault();go("#/home/"+LINE)}}));
+
+// ---------- 注册 / 登录 ----------
+function authView(mode){
+ const inv=LS.get("yp_inv")||"";
+ setView(`<div class="authbox"><h1>${mode==="signup"?"注册樱聘":"登录樱聘"}</h1><p class="note">一个账号，留学面和求职面都能用。注册就有免费体验：留学面 5 次打分，求职面 3 次。</p>
+ <div class="atabs" role="tablist"><button data-m="signup" aria-pressed="${mode==="signup"}">注册</button><button data-m="login" aria-pressed="${mode==="login"}">登录</button></div>
+ <form class="form" id="af" novalidate>
+  <label>邮箱<input class="inp" id="aEm" type="email" autocomplete="email" inputmode="email" value="${esc(LS.get("yp_email")||"")}" required></label>
+  <label>密码<input class="inp" id="aPw" type="password" autocomplete="${mode==="signup"?"new-password":"current-password"}" minlength="6" required><span class="hint">${mode==="signup"?"至少 6 位。没有邮件验证，请记住密码。":"忘记密码：在小红书私信 Cherry Pick 帮你重置。"}</span></label>
+  ${mode==="signup"?`<label>邀请码（选填）<input class="inp" id="aInv" value="${esc(inv)}" maxlength="8" style="text-transform:uppercase"><span class="hint">好友邀请你的话填上。你第一次开通会员后，你们俩各加 ${Y.invDays} 天。</span></label>`:""}
+  <div id="aDev"></div>
+  <p class="formmsg" id="aMsg" aria-live="polite"></p>
+  <button class="btn btn-ink btn-wide" id="aGo">${mode==="signup"?"注册并开始":"登录"}</button>
+  <p class="note">在微信里打开也可以。练习需要麦克风，第一次会弹出权限，点允许。</p>
+ </form></div>`,"");
+ $$(".atabs button").forEach(b=>b.onclick=()=>go("#/"+b.dataset.m));
+ $("#af").onsubmit=async e=>{e.preventDefault();const b=$("#aGo"),em=$("#aEm").value.trim(),pw=$("#aPw").value,rm=($("input[name=rmdev]:checked")||{}).value;
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em))return msgIn($("#aMsg"),"邮箱格式不对");
+  if(pw.length<6)return msgIn($("#aMsg"),"密码至少 6 位");
+  b.disabled=true;msgIn($("#aMsg"),mode==="signup"?"正在注册…":"正在登录…",true);
+  try{const j=await api(mode==="signup"?"/api/yp/register":"/api/yp/login",{email:em,pw,inv:mode==="signup"?$("#aInv").value.trim():undefined,rm});
+   TOK=j.tok;LS.set("yp_tok",TOK);LS.set("yp_email",em);ME=j.me;D.ap=D.job=null;
+   const nx=LS.get("yp_next");LS.del("yp_next");go(nx&&!/signup|login/.test(nx)?nx:"#/home/"+LINE)}
+  catch(er){b.disabled=false;msgIn($("#aMsg"),er.message);
+   if(er.status===409&&mode==="signup")setTimeout(()=>go("#/login"),1200);
+   if(er.data&&er.data.need==="device"){const d=er.data;$("#aDev").innerHTML=`<p class="note" style="color:var(--ink)">选一台不用的设备移除（这 7 天还能移除 ${d.rmLeft} 次）：</p><div class="devs">${d.devices.map(x=>`<label><input type="radio" name="rmdev" value="${esc(x.id)}">${esc(x.name)}<span class="note" style="margin-left:auto">最近 ${esc(x.at)}</span></label>`).join("")}</div>`;b.textContent="移除这台设备并登录";msgIn($("#aMsg"),d.rmLeft>0?"":er.message)}}
+ };
+}
+
+// ---------- 首页 ----------
+function statusBar(){
+ const L=D[LINE],m=ME&&ME[LINE];
+ if(L.paid)return`<div class="status"><span class="grow"><b>${LN[LINE]}会员</b> · 还剩 ${m.days} 天（到 ${esc(m.exp)}）· 本月还能用 ${L.left} 次</span><a class="btn btn-ghost btn-sm" href="#/me">续费 / 兑换</a></div>`;
+ const runs=L.hist.filter(h=>h.round===1&&(LINE==="ap"?/^(bka|prog|fu|ap):/.test(h.key):!/^(bka|prog|fu|ap):/.test(h.key))).length,lim=LINE==="ap"?5:3;
+ return`<div class="status free"><span class="grow"><b>免费体验</b> · ${LINE==="ap"?"留学面":"求职面"}打分已用 ${Math.min(runs,lim)} / ${lim} 次</span><a class="btn btn-cherry btn-sm" href="#/me">开通会员</a></div>`;
+}
+function catList(line){
+ return Y.cats[line].map(([cid,cn])=>{const fs=Y.bank.filter(f=>f.line===line&&f.cat===cid);if(!fs.length)return"";
+  return`<div class="catblock"><h3>${esc(cn)}</h3><div class="rows">${fs.map(F=>{const d=doneIn(F);return`<a class="rowi" href="#/field/${F.id}"><span class="t">${esc(F.name)}</span><span class="s">${esc(F.who)}</span><span class="r">${d?`练过 ${d}/${F.qs.length}<span class="prog"><i style="width:${d/F.qs.length*100}%"></i></span>`:`${F.qs.length} 题`}</span></a>`}).join("")}</div></div>`}).join("");
+}
+function home(){
+ const L=D[LINE],ap=LINE==="ap",mine=L.jobs.filter(j=>!!j.ap===ap),lim=L.jobLimit;
+ let h=`<div class="vh"><div><p class="kick">${ap?"硕士申请面试":"海外英文面试"}</p><h1>${LN[LINE]}</h1></div></div>${statusBar()}`;
+ if(ap){const reg=apReg(),R=REG(reg),mode=apMode();
+  h+=`<div class="setup"><span class="lb">申请地区</span><div class="chips">${Y.regs.map(r=>`<button class="chip" data-reg="${r.id}" aria-pressed="${r.id===reg}">${esc(r.t[0])}</button>`).join("")}</div>
+  <span class="lb">面试形式</span><div class="modes"><button data-mode="kira" aria-pressed="${mode==="kira"}"><b>Kira 机面</b><span>准备 ${R.kp} 秒 · 作答 ${R.ks} 秒 · 一次机会</span></button><button data-mode="live" aria-pressed="${mode==="live"}"><b>真人面</b><span>Zoom 教授 / 招生官 · 答完会追问</span></button></div>
+  <details class="fmt"><summary>${esc(R.t[0])}硕士面试一般怎么考</summary><p style="margin:6px 0 0">${esc(R.f[0])}</p><p class="note">根据公开面经整理，以学校邮件为准。</p></details></div>
+  <button class="mockbtn" id="mockGo"><b>Kira 全真模拟 · 5 题连考</b><span>准备 ${R.kp} 秒、作答 ${R.ks} 秒，中途不能重来，考完一起看分数。题目从你的申请项目和题库里抽。</span><i aria-hidden="true">›</i></button>`}
+ h+=`<div class="sec-h"><h2>${ap?"我的申请项目":"我的目标岗位"}</h2><span>${mine.length} / ${lim}</span></div>`;
+ h+=mine.length?`<div class="rows">${mine.map(j=>`<a class="rowi" href="#/${ap?"prog":"jd"}/${j.id}"><span class="t">${esc(ap?j.program:j.role)}</span><span class="s">${esc(ap?(j.school||REG(j.reg).t[0]):(j.company||""))}${j.skills.length?" · 看重 "+esc(j.skills.map(s=>s.zh||s.en).join("、")):""}</span><span class="r">${j.date?`<span class="cd">${cdTxt(j)}</span>`:""}<br>${j.qs.length} 道定制题</span></a>`).join("")}</div>`:"";
+ if(mine.length<lim)h+=`<div class="addrow"><p><b>${ap?"上传简历，生成这个项目的 7 道题":"贴一段 JD，生成 5 道定制题"}</b>${ap?"AI 读项目介绍和你的简历，标出项目最看重的 3 点，每题附一份用你经历写的提纲。":"AI 标出这个岗位最看重的 3 个能力，题目针对这些能力出。"}</p><a class="btn btn-ink btn-sm" href="#/new/${LINE}">${ap?"添加项目":"添加岗位"}</a></div>`;
+ h+=`<div class="sec-h"><h2>${ap?"按专业练":"按岗位练"}</h2><span>每个方向都有面经规律</span></div>${catList(LINE)}`;
+ setView(h,"home");
+ if(ap){$$("[data-reg]").forEach(b=>b.onclick=()=>{LS.set("yp_reg",b.dataset.reg);home()});$$("[data-mode]").forEach(b=>b.onclick=()=>{LS.set("yp_mode",b.dataset.mode);home()});$("#mockGo").onclick=()=>go("#/mock")}
+}
+
+// ---------- 专业 / 岗位题单 ----------
+let LIST=[],BACK="#/home";
+function qRow(it){const{b,two}=bestOf(it.line,it.key);LIST.push(it);return`<button class="qi" data-q="${LIST.length-1}"><span class="en" lang="en">${esc(it.en)}</span><span class="bs${b==null?" none":""}"><b>${b==null?"–":b}</b><span>${two?"已重答":"最高分"}</span></span><span class="zh">${esc(it.zh)}</span>${it.want?`<span class="w">${esc(it.want)}</span>`:""}</button>`}
+function wireList(back){BACK=back;$$("[data-q]").forEach(b=>b.onclick=()=>ivOpen(LIST[+b.dataset.q],false,null,back))}
+function fieldView(F){
+ LIST=[];const ap=F.line==="ap",seen=LS.get("yp_seen_"+F.id);LS.set("yp_seen_"+F.id,"1");
+ const by={};F.qs.forEach((q,i)=>(by[q[2]]=by[q[2]]||[]).push(i));
+ let h=`<p class="kick"><a href="#/home/${F.line}">${LN[F.line]}</a> / ${esc(Y.cats[F.line].find(c=>c[0]===F.cat)[1])}</p><div class="vh"><h1>${esc(F.name)}</h1></div><p class="note">${esc(F.who)}</p>
+ <details class="law" ${seen?"":"open"}><summary>面经规律和常见坑</summary><p class="note" style="margin-top:0">${esc(F.fmt)}</p><ul>${F.laws.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><ul class="tr" style="margin-top:12px">${F.traps.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></details>`;
+ if(ap){const R=REG(apReg());h+=`<p class="note" style="margin:14px 0 0">当前模式：${apMode()==="kira"?`Kira 机面 · ${esc(R.t[0])} · 准备 ${R.kp} 秒、作答 ${R.ks} 秒`:"真人面 · 答完会追问"}（在「练习」首页切换）</p>`}
+ h+=Object.entries(by).map(([ty,is])=>`<p class="qty">${esc(Y.tyn[ty]||ty)}</p><div>${is.map(i=>qRow(bankItem(F,i))).join("")}</div>`).join("");
+ setView(h,"home");wireList("#/field/"+F.id);
+}
+function olHtml(ol){return`<div class="olbox"><ol>${ol.pts.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>${ol.tip?`<div class="tip">${esc(ol.tip)}</div>`:""}<div class="tip">提纲只给思路，不是背诵稿：用自己的话说出来。</div></div>`}
+function jobView(j){
+ LIST=[];const ap=!!j.ap,back=`#/${ap?"prog":"jd"}/${j.id}`;
+ let h=`<p class="kick"><a href="#/home/${LINE}">${LN[LINE]}</a> / ${ap?"我的申请项目":"我的目标岗位"}</p><div class="vh"><div><p class="kick">${esc(ap?(j.school||REG(j.reg).t[0]):(j.company||""))}</p><h1>${esc(ap?j.program:j.role)}</h1></div>${j.date?`<span class="cd">${cdTxt(j)}</span>`:""}</div>
+ <div class="tagl">${j.skills.map(s=>`<span class="tag" title="${esc(s.ev||"")}">${esc(s.zh||s.en)} · ${esc(s.en)}</span>`).join("")}</div>
+ <div class="sec-h"><h2>${ap?"按你的项目和简历出的题":"按 JD 出的题"}</h2><span>${ap?(apMode()==="kira"?"Kira 机面":"真人面"):""}</span></div>
+ <div>${j.qs.map((q,i)=>{const it=ap?progItem(j,i):jdItem(j,i);return qRow(it)+(it.ol?`<details class="olb"><summary>看练习提纲</summary>${olHtml(it.ol)}</details>`:"")}).join("")}</div>
+ <div class="sec-h"><h2>管理</h2></div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><label class="note">面试日期 <input type="date" class="inp" id="jDate" value="${esc(j.date||"")}" style="width:auto;display:inline-block;padding:6px 8px"></label><button class="btn btn-line btn-sm" id="jDel">删除</button><span class="note" id="jMsg"></span></div>`;
+ setView(h,"home");wireList(back);
+ $("#jDate").onchange=async e=>{try{const r=await api("/api/iv/job",{op:"date",id:j.id,date:e.target.value});j.date=r.job.date;msgIn($("#jMsg"),"已保存",true)}catch(er){msgIn($("#jMsg"),er.message)}};
+ $("#jDel").onclick=async e=>{if(!confirm2(e.target,"再点一次删除（练习记录会保留）"))return;try{await api("/api/iv/job",{op:"del",id:j.id});D[LINE].jobs=D[LINE].jobs.filter(x=>x.id!==j.id);go("#/home/"+LINE)}catch(er){msgIn($("#jMsg"),er.message)}};
+}
+
+// ---------- 新建：申请项目（简历）/ 目标岗位（JD） ----------
+function newProg(){
+ const reg=apReg(),fs=Y.bank.filter(f=>f.line==="ap"&&f.cat!=="gen");let file=null;
+ setView(`<p class="kick"><a href="#/home/ap">留学面</a> / 添加申请项目</p><div class="vh"><h1>添加申请项目</h1></div><p class="note">AI 读项目介绍和你的简历，出 7 道这个项目最可能问你的题，每题配一份用你真实经历写的提纲。约 20 秒。</p>
+ <form class="form" id="pf" style="margin-top:16px">
+  <label>申请地区<div class="chips" id="pReg">${Y.regs.map(r=>`<button type="button" class="chip" data-reg="${r.id}" aria-pressed="${r.id===reg}">${esc(r.t[0])}</button>`).join("")}</div></label>
+  <label>专业方向<select class="inp" id="pField">${fs.map(f=>`<option value="${f.id}">${esc(Y.cats.ap.find(c=>c[0]===f.cat)[1])} · ${esc(f.name)}</option>`).join("")}</select></label>
+  <label>学校<input class="inp" id="pSchool" maxlength="80" placeholder="如 HKU、NUS、LSE"></label>
+  <label>项目名称<input class="inp" id="pProg" maxlength="120" placeholder="如 MSc in Marketing"></label>
+  <label>项目介绍（选填，越具体题越准）<textarea class="inp" id="pDesc" maxlength="6000" placeholder="把官网的培养目标、课程设置、项目特色粘贴到这里"></textarea></label>
+  <label>你的简历（选填）<span class="hint">上传 PDF 或图片，或者把文字粘贴到下面。简历原文不保存，只保存 AI 提炼的几条背景要点。上传前请删掉电话、证件号。</span></label>
+  <div><label class="upl"><input type="file" id="pFile" accept="application/pdf,image/jpeg,image/png,image/webp">上传 PDF / 图片</label> <span class="note" id="pFileN"></span></div>
+  <textarea class="inp" id="pCv" maxlength="8000" placeholder="或者把简历文字粘贴到这里"></textarea>
+  <label>面试日期（选填）<input type="date" class="inp" id="pDate"></label>
+  <div class="loading hide" id="pLoad"><i></i><i></i><i></i><span>AI 面试官正在读项目和简历…约 15–30 秒</span></div>
+  <p class="formmsg" id="pMsg" aria-live="polite"></p>
+  <button class="btn btn-ink btn-wide" id="pGo">生成 7 道题和提纲</button>
+ </form>`,"home");
+ let R=reg;$("#pReg").onclick=e=>{const b=e.target.closest("[data-reg]");if(!b)return;R=b.dataset.reg;$$("#pReg .chip").forEach(x=>x.setAttribute("aria-pressed",x===b))};
+ $("#pFile").onchange=e=>{const f=e.target.files[0];file=null;if(!f)return;if(f.size>5e6){msgIn($("#pMsg"),"文件太大了（上限 5MB），可以改成粘贴文字");return}
+  const fr=new FileReader();fr.onload=()=>{file={data:String(fr.result).split(",")[1],mime:f.type};$("#pFileN").textContent="已选："+f.name};fr.readAsDataURL(f)};
+ $("#pf").onsubmit=async e=>{e.preventDefault();const prog=$("#pProg").value.trim(),desc=$("#pDesc").value.trim();
+  if(!prog&&desc.length<60)return msgIn($("#pMsg"),"请至少填写项目名称，或者粘贴一段项目介绍");
+  const F=FIELD($("#pField").value);$("#pGo").disabled=true;$("#pLoad").classList.remove("hide");msgIn($("#pMsg"),"");
+  try{const r=await api("/api/iv/job",{op:"add",reg:R,field:AP_FMAP[F.cat]||"",school:$("#pSchool").value.trim(),program:prog,desc,cv:$("#pCv").value.trim(),file:file?file.data:"",fmime:file?file.mime:"",date:$("#pDate").value},"ap");
+   r.job.fid=F.id;D.ap.jobs.unshift(r.job);D.ap.jobsMade++;aha(r.job,desc,"#/prog/"+r.job.id)}
+  catch(er){msgIn($("#pMsg"),er.message);$("#pGo").disabled=false;$("#pLoad").classList.add("hide")}};
+}
+function newJD(){
+ const fs=Y.bank.filter(f=>f.line==="job"&&f.cat!=="core");
+ setView(`<p class="kick"><a href="#/home/job">求职面</a> / 添加目标岗位</p><div class="vh"><h1>添加目标岗位</h1></div><p class="note">从 LinkedIn、Handshake 或公司官网复制整段 JD（职责和要求都要），AI 标出这个岗位最看重的 3 个能力，并出 5 道定制题。JD 原文不保存。</p>
+ <form class="form" id="jf" style="margin-top:16px">
+  <label>岗位方向<select class="inp" id="jField">${fs.map(f=>`<option value="${f.id}">${esc(f.name)}</option>`).join("")}</select></label>
+  <label>公司（选填）<input class="inp" id="jCo" maxlength="60"></label>
+  <label>岗位名称（选填）<input class="inp" id="jRole" maxlength="80" placeholder="如 Data Analyst Intern"></label>
+  <label>JD<textarea class="inp" id="jJd" maxlength="6000" style="min-height:220px" placeholder="把整段岗位描述粘贴到这里"></textarea></label>
+  <label>面试日期（选填）<input type="date" class="inp" id="jDate2"></label>
+  <div class="loading hide" id="jLoad"><i></i><i></i><i></i><span>AI 面试官正在读 JD…约 5–10 秒</span></div>
+  <p class="formmsg" id="jMsg2" aria-live="polite"></p>
+  <button class="btn btn-ink btn-wide" id="jGo">生成 5 道定制题</button>
+ </form>`,"home");
+ $("#jf").onsubmit=async e=>{e.preventDefault();const jd=$("#jJd").value.trim(),role=$("#jRole").value.trim();
+  if(jd.length<80&&!role)return msgIn($("#jMsg2"),"请把 JD 整段粘贴进来（至少几行），或者至少填岗位名称");
+  $("#jGo").disabled=true;$("#jLoad").classList.remove("hide");msgIn($("#jMsg2"),"");
+  try{const r=await api("/api/iv/job",{op:"add",track:JOB_TMAP[$("#jField").value]||"",jd,company:$("#jCo").value.trim(),role,date:$("#jDate2").value},"job");
+   D.job.jobs.unshift(r.job);D.job.jobsMade++;aha(r.job,jd,"#/jd/"+r.job.id)}
+  catch(er){msgIn($("#jMsg2"),er.message);$("#jGo").disabled=false;$("#jLoad").classList.add("hide")}};
+}
+function aha(j,src,next){
+ let shown=esc(String(src||"").slice(0,1500));for(const s of j.skills)if(s.ev){const e=esc(s.ev);if(e.length>3&&shown.includes(e))shown=shown.split(e).join(`<mark>${e}</mark>`)}
+ setView(`<div class="aha"><p class="k">${j.ap?"这个项目最看重的 3 点":"这个岗位最看重的 3 个能力"}</p><h2>${esc(j.ap?((j.school?j.school+" · ":"")+j.program):((j.company?j.company+" · ":"")+j.role))}</h2>
+ <ol>${j.skills.map(s=>`<li><b>${esc(s.en)}</b>${s.zh?`<span>${esc(s.zh)}</span>`:""}${s.ev?`<span>原文：“${esc(s.ev)}”</span>`:""}</li>`).join("")}</ol>${shown?`<div class="jdq">${shown}</div>`:""}</div>
+ <p class="note" style="margin-top:14px">接下来的 ${j.qs.length} 道题都围绕这几点出。回答时记得拿一段经历去证明它们。</p><a class="btn btn-cherry btn-wide" href="${next}">看题，开始练</a>`,"home");
+}
+
+// ---------- 朗读 ----------
+const SS=window.speechSynthesis;let voice=null;
+function pickVoice(){if(!SS)return;const vs=SS.getVoices().filter(v=>/^en[-_](US|GB)/i.test(v.lang));voice=vs.find(v=>/Samantha|Google US English|Aria|Jenny|Daniel|Karen|Natural/i.test(v.name))||vs[0]||null}
+if(SS){pickVoice();SS.onvoiceschanged=pickVoice}
+let unlocked=false;function unlock(){if(unlocked||!SS)return;unlocked=true;try{const u=new SpeechSynthesisUtterance(" ");u.volume=0;SS.speak(u)}catch(e){}}
+document.addEventListener("touchend",unlock,{passive:true});document.addEventListener("click",unlock);
+function say(text){if(!SS||!text)return;if(SS.speaking||SS.pending)SS.cancel();try{SS.resume()}catch(e){}const u=new SpeechSynthesisUtterance(text);u.lang="en-US";u.rate=.95;if(voice)u.voice=voice;SS.speak(u)}
+
+// ---------- 语音识别 / 录音 ----------
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let mrec=null;
+const isText=()=>!SR||!!LS.get("nosr");
+const AC=window.AudioContext||window.webkitAudioContext;
+const useRec=()=>isText()&&REC&&!LS.get("kbd");
+const T={srFail:"这台手机的浏览器连不上语音识别服务。",recMode:"网页语音识别在这台手机上用不了，<b>已自动改成录音模式</b>：作答时直接对着手机说，提交后 AI 把录音转成文字（几秒钟）。",toKbd:"改用键盘 🎤 / 打字",
+ noSR:"这个浏览器不支持网页语音识别（国内安卓手机很常见）。<b>请点输入框，按输入法键盘上的 🎤 语音键说英语</b>（记得切到英文）。",toRec:"改用录音模式",retryMic:"再试一次网页语音",
+ recModeSt:"录音模式：开始作答后直接说英语，说完点「提交」。第一次会弹出麦克风权限，请点允许。",textModeSt:"打字或用输入法的 🎤 语音键作答：作答开始后点输入框说英语。",
+ recording:"正在录音…",recHint:"直接说就行，说完点「提交」",transcribing:"正在把录音转成文字…",listening:"在听…说完可以直接点「提交」",srSlow:"说了几秒还没出字？可能是网络连不上语音识别。",toRecNow:"改用录音模式",
+ micDenied:"麦克风权限被拒绝了，可以在浏览器设置里打开，或者改为打字",sttFail:"录音没能转成文字。题目和计时已保留：可以重新录音，或改为打字作答。",
+ noVoice2:"没听清你的回答（转写结果是空的）。可以点「重新录音」再说一遍，或改为打字作答。",tooShort:"回答太短了（不到 4 个英文单词），AI 没法评分，这次不计次数。请补充后再提交。",
+ typeHint:"在框里打字作答（也可以用输入法键盘上的 🎤），写好点「提交」。",scoring:"AI 面试官正在批改…约 5–15 秒",scoreLater:"评分暂未完成，可重试。你的回答已保留，可以直接再提交，或修改后提交。",recStop:"■ 说完了"};
+function textMode(why){document.querySelectorAll(".nomic").forEach(n=>{n.classList.remove("hide");
+ n.innerHTML=useRec()?T.recMode+` <button class="spk" data-kbd>${T.toKbd}</button> <button class="spk" data-mictest>🎙 测试麦克风</button>`:(why?esc(why)+"<br>":"")+T.noSR+(REC?` <button class="spk" data-torec>${T.toRec}</button>`:"")+(SR?` <button class="spk" data-retry-mic>${T.retryMic}</button>`:"")})}
+document.addEventListener("click",e=>{const k=e.target.closest("[data-kbd],[data-torec]");if(!k)return;if(k.hasAttribute("data-kbd"))LS.set("kbd","1");else LS.del("kbd");textMode();if(iv&&iv.phase==="ready")roomScreen()});
+document.addEventListener("click",e=>{if(!e.target.closest("[data-sr2rec]"))return;LS.set("nosr","1");LS.del("kbd");textMode();if(iv&&iv.phase==="answer"){recStop();recBegin()}});
+document.addEventListener("click",e=>{if(e.target.closest("[data-retry-mic]")){LS.del("nosr");document.querySelectorAll(".nomic").forEach(n=>n.classList.add("hide"));if(iv&&iv.phase==="ready")roomScreen()}});
+// ===== 录音核心（和旧版面试站同一份）：兼容 QQ 浏览器 / X5 内核、微信、华为等国内浏览器 =====
+const gUMok=!!((navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)||navigator.getUserMedia||navigator.webkitGetUserMedia||navigator.mozGetUserMedia);
+const REC=gUMok&&!!(window.MediaRecorder||AC);
+const UA=navigator.userAgent||"";
+const CNB=/MQQBrowser|QQBrowser|TBS\/|XWEB|MicroMessenger|HuaweiBrowser|HuaWeiBrowser|HONORBrowser|UCBrowser|Quark|baiduboxapp|baidubrowser|VivoBrowser|HeyTapBrowser|OppoBrowser|MiuiBrowser|XiaoMi|SogouMobileBrowser|360|LieBao|Weibo|DingTalk|Lark|AlipayClient/i.test(UA);
+const brName=()=>{const m=[["MicroMessenger","微信"],["MQQBrowser","QQ浏览器"],["QQBrowser","QQ浏览器"],["QQ/","QQ"],["HuaweiBrowser","华为浏览器"],["HONORBrowser","荣耀浏览器"],["UCBrowser","UC"],["Quark","夸克"],["baidu","百度"],["VivoBrowser","vivo浏览器"],["HeyTapBrowser","OPPO浏览器"],["MiuiBrowser","小米浏览器"],["EdgA","Edge"],["Edg/","Edge"],["CriOS","Chrome"],["Chrome","Chrome"],["Safari","Safari"],["Firefox","Firefox"]].find(([k])=>UA.includes(k));return (m?m[1]:"其他")+(/TBS\/|XWEB/.test(UA)?"(X5)":"")+(/Android/.test(UA)?" · Android":/iPhone|iPad/.test(UA)?" · iOS":"")};
+let ACX=null;
+function acx(){if(!AC)return null;try{if(!ACX||ACX.state==="closed")ACX=new AC();if(ACX.state==="suspended")ACX.resume().catch(()=>{})}catch(e){ACX=null}return ACX}
+["touchend","click","keydown"].forEach(ev=>document.addEventListener(ev,()=>{if(REC)acx()},{capture:true,passive:true}));
+const RD={err:"",stage:"",path:"",bytes:0,max:0,ac:"",mime:""};
+function gUM(c){
+ if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)return navigator.mediaDevices.getUserMedia(c);
+ const f=navigator.getUserMedia||navigator.webkitGetUserMedia||navigator.mozGetUserMedia;
+ if(!f)return Promise.reject(Object.assign(new Error("no getUserMedia"),{name:"NoAPI"}));
+ return new Promise((res,rej)=>f.call(navigator,c,res,rej));
+}
+async function getMic(){
+ RD.stage="permission";
+ try{return await gUM({audio:{echoCancellation:true,noiseSuppression:true}})}
+ catch(e){if(/NotAllowed|PermissionDenied|Security|NoAPI/.test(e.name||""))throw e;return await gUM({audio:true})}
+}
+function lvGate(onLevel){const g={hi:0,max:0,f:v=>{if(v>g.max)g.max=v;if(v>.03)g.hi++;RD.max=Math.max(RD.max,v);onLevel&&onLevel(v)}};g.voiced=()=>g.max<.0005?null:g.hi>=2;return g}
+// WebAudio → 16k 单声道 WAV（几乎所有能拿到麦克风的浏览器都能用）
+function wavCap(s,g){
+ const ctx=acx();if(!ctx)return null;
+ let src,sp;const bufs=[];let on=true,n=0;
+ try{src=ctx.createMediaStreamSource(s);sp=(ctx.createScriptProcessor||ctx.createJavaScriptNode).call(ctx,4096,1,1)}catch(e){return null}
+ sp.onaudioprocess=e=>{if(!on)return;const d=e.inputBuffer.getChannelData(0);bufs.push(new Float32Array(d));n+=d.length;let q=0;for(let i=0;i<d.length;i+=8)q+=d[i]*d[i];g.f(Math.sqrt(q/(d.length/8)))};
+ src.connect(sp);sp.connect(ctx.destination);
+ return{frames:()=>n,stop:()=>{on=false;try{sp.disconnect();src.disconnect()}catch(e){}
+  const sr=ctx.sampleRate,ratio=sr/16000,all=new Float32Array(n);let o=0;for(const b of bufs){all.set(b,o);o+=b.length}
+  const m=Math.floor(n/ratio),dv=new DataView(new ArrayBuffer(44+m*2));const ws=(p,t)=>{for(let i=0;i<t.length;i++)dv.setUint8(p+i,t.charCodeAt(i))};
+  ws(0,"RIFF");dv.setUint32(4,36+m*2,true);ws(8,"WAVE");ws(12,"fmt ");dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,1,true);dv.setUint32(24,16000,true);dv.setUint32(28,32000,true);dv.setUint16(32,2,true);dv.setUint16(34,16,true);ws(36,"data");dv.setUint32(40,m*2,true);
+  for(let i=0;i<m;i++){const v=Math.max(-1,Math.min(1,all[Math.floor(i*ratio)]));dv.setInt16(44+i*2,v<0?v*32768:v*32767,true)}
+  return new Blob([dv],{type:"audio/wav"})}};
+}
+async function recOpen(onLevel){
+ Object.assign(RD,{err:"",stage:"",path:"",bytes:0,max:0,mime:""});
+ if(!REC){const e=new Error("no rec");e.name="NoAPI";RD.err="NoAPI";throw e}
+ acx();
+ let s;try{s=await getMic()}catch(e){RD.err=(e&&e.name)||"Error";throw e}
+ RD.stage="recording";
+ const g=lvGate(onLevel),w=wavCap(s,g);
+ // MediaRecorder 只在可靠浏览器上用（体积小）；国内内核和 Safari 直接用 WAV
+ let m=null,mt="";const ch=[];
+ if(window.MediaRecorder&&!CNB){
+  mt=["audio/webm;codecs=opus","audio/webm","audio/ogg;codecs=opus","audio/ogg"].find(x=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(x))||"";
+  if(mt){try{m=new MediaRecorder(s,{mimeType:mt,audioBitsPerSecond:32000});m.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};m.start(1000)}catch(e){m=null}}
+ }
+ if(!w&&!m){s.getTracks().forEach(x=>x.stop());const e=new Error("no recorder");e.name="NoRecorder";RD.err="NoRecorder";throw e}
+ RD.path=(m?"mr+":"")+(w?"wav":"");RD.ac=ACX?ACX.state:"none";
+ // 1.5 秒后检查：WAV 一帧都没有 = 音频引擎没启动（常见于没有点按就开始录）
+ setTimeout(()=>{if(w&&!w.frames()&&ACX&&ACX.state!=="running")ACX.resume().catch(()=>{})},1500);
+ const finish=()=>new Promise(res=>{let done=false;
+  const end=()=>{if(done)return;done=true;RD.ac=ACX?ACX.state:"none";
+   const mb=ch.length?new Blob(ch,{type:(m&&m.mimeType)||mt||"audio/webm"}):null;const wb=w?w.stop():null;
+   s.getTracks().forEach(x=>x.stop());
+   let b=mb&&mb.size>=2000?mb:(wb&&wb.size>1000?wb:(mb||wb||new Blob([],{type:"audio/wav"})));
+   RD.bytes=b.size;RD.mime=b.type;b.voiced=w&&w.frames()?g.voiced():null;
+   if(b.size<200)RD.err=RD.err||"NoData";res(b)};
+  if(m&&m.state!=="inactive"){m.onstop=end;try{m.stop()}catch(e){end()}setTimeout(end,3000)}else end()});
+ return{mimeType:m?mt:"audio/wav",finish};
+}
+const recEN=()=>typeof lang!=="undefined"&&lang==="en";
+function recWhy(e){
+ const n=(e&&e.name)||RD.err||"",en=recEN(),host=location.host;
+ if(/NotAllowed|PermissionDenied|Security/.test(n))return en?`The browser hasn't let <b>${host}</b> use the microphone. Turning it on in phone Settings isn't enough: in the browser's menu → Settings → Website permissions (or the 🔒 next to the address), allow Microphone for this site, then reload. In WeChat, tap ··· → Open in browser.`:`浏览器没有允许 <b>${host}</b> 用麦克风（手机系统里打开还不够）。请在浏览器菜单 → 设置 → 网站设置/网站权限（或地址栏左边的🔒）里把本网站的「麦克风」改成允许，然后刷新页面；如果之前点过「拒绝」，要先清除本网站的权限。微信里可点右上角 ··· →「在浏览器打开」。`;
+ if(/NotFound|DevicesNotFound/.test(n))return en?"No microphone was found.":"没找到麦克风。";
+ if(/NotReadable|TrackStart|Abort/.test(n))return en?"The microphone is busy (a call, recorder or voice keyboard). Close it and try again.":"麦克风正被别的 App 占用（通话、录音、语音输入法等），关掉后再试。";
+ if(/NoAPI|NoRecorder/.test(n))return en?"This browser can't record on web pages (common with older QQ/X5 browsers). Use the 🎤 key on your keyboard, or open this page in Chrome, Edge or your phone's own browser.":"这个浏览器不支持网页录音（旧版 QQ 浏览器 / X5 内核常见）。可以用输入法键盘上的 🎤，或者复制网址用 Chrome、Edge 或手机自带浏览器打开。";
+ if(/NoData/.test(n))return en?"The browser gave us no sound data. Tap the screen once and try again, or use another browser.":"浏览器没有给到任何声音数据。先点一下屏幕再试一次；还不行就换个浏览器，或用键盘 🎤。";
+ return en?"Couldn't start recording.":"录音没能开始。";
+}
+function recDiag(){return `${brName()} · mic:${gUMok?(navigator.mediaDevices?"✓":"old"):"✗"} · MR:${window.MediaRecorder?(CNB?"skip":"✓"):"✗"} · AC:${RD.ac||(AC?"✓":"✗")} · ${RD.path||"-"} · ${RD.err||"ok"} · ${Math.round(RD.bytes/1024)}KB · lv${RD.max.toFixed(3)}`}
+// 麦克风自检：录 4 秒，显示音量和转写结果
+async function micTest(box,sttFn){
+ const en=recEN();box.innerHTML=`<span class="recon"><i class="rdot"></i>${en?"Say a short English sentence…":"请说一句英文…"}<span class="rlv"><b id="mtLv"></b></span></span>`;
+ let r;try{r=await recOpen(v=>{const b=document.getElementById("mtLv");if(b)b.style.width=Math.min(100,v*600)+"%"})}
+ catch(e){box.innerHTML=`<span style="color:var(--warn,#b4432b)">${recWhy(e)}</span><br><span class="note" style="font-size:11px">${esc(recDiag())}</span>`;return}
+ await new Promise(x=>setTimeout(x,4000));const b=await r.finish();
+ if(b.size<200){box.innerHTML=`<span style="color:var(--warn,#b4432b)">${recWhy({name:"NoData"})}</span><br><span class="note" style="font-size:11px">${esc(recDiag())}</span>`;return}
+ box.innerHTML=en?"Recorded. Transcribing…":"录到了，正在转文字…";
+ let tx="";try{tx=await sttFn(b)}catch(e){tx="⚠ "+e.message}
+ box.innerHTML=(tx?(en?"✓ Microphone works. Heard: ":"✓ 麦克风正常，听到：")+`<b>${esc(tx)}</b>`:(en?"Recorded, but no speech was heard. Speak louder, closer to the phone.":"录到了，但没听到说话声。靠近手机大声一点再试。"))+` <button class="spk" data-mictest>${en?"Test again":"再测一次"}</button><br><span class="note" style="font-size:11px">${esc(recDiag())}</span>`;
+}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-mictest]");if(!b)return;let box=b.closest(".mtbox")||b.parentNode.querySelector(".mtbox");if(!box){box=document.createElement("div");box.className="mtbox note";box.style.cssText="margin-top:6px;font-size:13px";b.after(box)}micTest(box,stt)});
+// 录音失败：在按钮下方显示原因 + 自检按钮 + 诊断
+function recFail(el,e){let box=el.parentNode.querySelector(".mtbox");if(!box){box=document.createElement("div");box.className="mtbox note";box.style.cssText="margin-top:6px;font-size:13px;white-space:normal;text-align:left";el.after(box)}
+ box.innerHTML=`<span style="color:var(--warn,#b4432b)">${recWhy(e)}</span> <button class="spk" data-mictest>${recEN()?"🎙 Test my mic":"🎙 测试麦克风"}</button><br><span class="note" style="font-size:11px">${esc(recDiag())}</span>`}
+async function stt(blob){
+ if(blob.voiced===false||blob.size<200)return "";
+ const b64=await new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(String(fr.result).split(",")[1]||"");fr.onerror=rej;fr.readAsDataURL(blob)});
+ return ((await api("/api/iv/stt",{audio:b64,mime:blob.type},iv&&iv.it?iv.it.line:LINE)).text||"").trim();
+}
+let mrecR=null;
+function recKill(){if(iv&&iv.mr){const m=iv.mr;iv.mr=null;m.finish()}if(mrecR){const m=mrecR;mrecR=null;m.finish()}}
+if(isText())textMode(SR?T.srFail:"");
+
+// ---------- 作答 ----------
+function ivOpen(it,again,mock,back){
+ iv={it,round:again?2:1,phase:"ready",r1:again&&iv?iv.r1:null,text:"",back:back||(iv&&again?iv.back:BACK),mock:mock||null,showZh:LS.get("yp_zh")==="1"};
+ roomScreen();$("#room").classList.remove("hide");document.body.style.overflow="hidden";current="room";
+}
+function roomScreen(){
+ const{it,round}=iv,kira=it.mode==="kira";
+ $("#rTag").textContent=it.title[0];
+ $("#rOf").textContent=iv.mock?`第 ${iv.mock.i+1} / ${iv.mock.list.length} 题`:round===2?"第 2 次作答":"";
+ $("#rMeta").textContent=round===2?"第 2 次作答 · 用上刚才改好的句子":kira?`Kira 机面 · 准备 ${it.prep} 秒 · 作答 ${it.secs} 秒`:it.mode==="live"?`真人面 · 听完题直接回答 · 最多 ${it.secs} 秒`:`准备 ${it.prep} 秒 · 作答 ${it.secs} 秒 · 时间到自动提交`;
+ $("#rOnce").classList.toggle("hide",!(kira&&round===1));
+ $("#rQ").textContent=it.en;$("#rQzh").textContent=it.zh||"";$("#rQzh").classList.toggle("hide",!iv.showZh||!it.zh);$("#rZh").textContent=iv.showZh?"隐藏中文":"显示中文";$("#rZh").classList.toggle("hide",!it.zh);
+ $("#rLive").textContent="";$("#rInp").value="";$("#rInp").classList.add("hide");$("#rLive").classList.toggle("hide",isText()&&!useRec());
+ $("#rGo").textContent=round===2?"开始第 2 次（先准备）":"开始准备（会读出题目）";$("#rGo").classList.remove("hide");$("#rGo").disabled=false;
+ $("#rSkip").classList.add("hide");$("#rDone").classList.add("hide");$("#rDone").disabled=false;$("#rDone").textContent="说完了，提交";$("#rAlt").classList.add("hide");
+ const st=$("#rSt");st.classList.remove("warn");st.textContent=useRec()?T.recModeSt:isText()?T.textModeSt:"";$$("#room .mtbox").forEach(x=>x.remove());
+ clock(it.prep,it.prep,it.mode==="live"?"听题":"准备");$("#rClock").className="clock";
+}
+function clock(left,total,label){$("#rT").textContent=String(left).padStart(2,"0");$("#rPh").textContent=label;$("#rBar").style.width=(total?left/total*100:0)+"%"}
+function tick(total,label,onEnd){clearInterval(ivTimer);let left=total;clock(left,total,label);
+ ivTimer=setInterval(()=>{left--;clock(Math.max(0,left),total,label);if(iv.phase==="answer")$("#rClock").classList.toggle("hurry",left<=10);if(left<=0){clearInterval(ivTimer);onEnd()}},1000)}
+function ivPrep(){iv.phase="prep";say(iv.it.en);$("#rGo").classList.add("hide");$("#rSkip").classList.toggle("hide",iv.it.mode==="kira");tick(iv.it.prep,iv.it.mode==="live"?"听题":"准备",()=>ivAnswer())}
+function ivAnswer(){
+ if(iv.phase==="answer")return;
+ iv.phase="answer";iv.t0=Date.now();iv.lastAct=0;iv.pauses=0;if(SS)SS.cancel();
+ $("#rSkip").classList.add("hide");$("#rDone").classList.remove("hide");$("#rClock").className="clock ans";
+ tick(iv.it.secs,"作答",ivSubmit);
+ if(useRec()){recBegin().then(()=>{if(iv.phase==="answer")altShow()});altShow();return}
+ if(isText()){$("#rInp").classList.remove("hide");$("#rInp").focus();altShow();return}
+ if(!recStart()){$("#rGo").textContent="🎤 点这里开始说";$("#rGo").classList.remove("hide")}
+ altShow();
+}
+function activity(){const n=Date.now();if(iv.lastAct&&n-iv.lastAct>3000)iv.pauses++;iv.lastAct=n}
+$("#rInp").addEventListener("input",()=>{if(iv&&iv.phase==="answer")activity()});
+function recStart(){
+ try{const r=new SR();r.lang="en-US";r.interimResults=true;r.continuous=true;let live="";
+  r.onresult=e=>{activity();live="";for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i];if(x.isFinal)iv.text+=" "+x[0].transcript;else live+=x[0].transcript}$("#rLive").textContent=(iv.text+" "+live).trim()};
+  r.onerror=e=>{if(["network","service-not-allowed","language-not-supported"].includes(e.error)){LS.set("nosr","1");textMode(T.srFail);if(useRec()&&iv.phase==="answer"){recStop();recBegin();return}$("#rLive").classList.add("hide");$("#rInp").classList.remove("hide");$("#rInp").value=iv.text.trim();altShow()}
+   else if(e.error==="not-allowed"){$("#rSt").textContent=T.micDenied;$("#rLive").classList.add("hide");$("#rInp").classList.remove("hide");altShow()}};
+  r.onend=()=>{if(live)iv.text+=" "+live;live="";if(ivRec===r&&iv.phase==="answer"&&!isText()){try{r.start()}catch(e){}}};
+  r.start();ivRec=r;$("#rGo").classList.add("hide");$("#rSt").textContent=T.listening;
+  if(REC)setTimeout(()=>{if(ivRec===r&&!iv.text.trim()&&!$("#rLive").textContent.trim()&&iv.phase==="answer")$("#rSt").innerHTML=esc(T.srSlow)+` <button class="spk" data-sr2rec>${T.toRecNow}</button>`},8000);
+  return true;
+ }catch(e){return false}
+}
+function recStop(){const r=ivRec;ivRec=null;if(r){try{r.stop()}catch(e){}}}
+async function recBegin(){
+ const L=$("#rLive");L.classList.remove("hide");$("#rInp").classList.add("hide");$("#rGo").classList.add("hide");
+ L.innerHTML=`<span class="recon"><i class="rdot"></i>${T.recording}<span class="rlv"><b id="recLv"></b></span></span>`;$("#rSt").textContent=T.recHint;
+ try{iv.mr=await recOpen(v=>{const b=$("#recLv");if(b)b.style.width=Math.min(100,v*600)+"%";if(v>.035&&iv.phase==="answer")activity()});iv.recUsed=true;
+  if(iv.phase!=="answer"&&iv.phase!=="scoring")recKill()}
+ catch(e){iv.mr=null;L.classList.add("hide");$("#rInp").classList.remove("hide");$("#rSt").textContent="";recFail($("#rSt"),e)}
+}
+function fillers(text){
+ const w=text.toLowerCase().replace(/[^a-z'\s]/g," ").split(/\s+/).filter(Boolean),c={};const add=k=>c[k]=(c[k]||0)+1;
+ const likeOk=new Set(["would","i'd","you'd","we'd","they'd","i","you","we","they","feel","feels","felt","look","looks","looked","sound","sounds","seem","seems","just","really","don't","didn't","do","does","did","not","something","things","much","most","more","also","what"]);
+ for(let i=0;i<w.length;i++){const x=w[i],p=w[i-1]||"",n=w[i+1]||"";
+  if(/^(u+m+|u+h+|e+r+m*|h+m+|a+h+)$/.test(x))add("um/uh");
+  else if(x==="like"&&!likeOk.has(p)&&!["to","this","that","a","an","the"].includes(n))add("like");
+  else if(x==="know"&&p==="you"&&!["how","what","that","about"].includes(n)&&(w[i-2]!=="do"))add("you know");
+  else if(x==="mean"&&p==="i"&&!["that","it"].includes(n))add("I mean");
+  else if(x==="of"&&(p==="kind"||p==="sort"))add(p+" of");
+  else if(x==="basically")add("basically")}
+ return c;
+}
+function altShow(){const typing=!$("#rInp").classList.contains("hide");$("#rAlt").classList.remove("hide");$("#rReRec").classList.toggle("hide",!(useRec()||!isText()));$("#rType").classList.toggle("hide",typing);$("#rAlt").style.gridTemplateColumns=$("#rReRec").classList.contains("hide")||typing?"1fr":"1fr 1fr"}
+// 录音 / 转写 / 评分失败：留在这道题，回答放进可编辑的输入框，不扣次数
+function ivRecover(msg,keep){
+ clearInterval(ivTimer);recStop();iv.phase="answer";
+ const L=$("#rLive");if(L.querySelector(".recon"))L.textContent=iv.text.trim();
+ if(keep!=null&&keep!==""){const i=$("#rInp");i.value=keep;i.classList.remove("hide");L.classList.add("hide")}
+ $("#rGo").classList.add("hide");$("#rSkip").classList.add("hide");$("#rDone").classList.remove("hide");$("#rDone").disabled=false;$("#rDone").textContent="再提交一次";
+ const st=$("#rSt");st.textContent=msg;st.classList.add("warn");altShow();
+}
+$("#rReRec").onclick=()=>{if(!iv||iv.phase!=="answer")return;recKill();recStop();iv.blob=null;iv.heard=null;iv.text="";
+ const i=$("#rInp");i.value="";i.classList.add("hide");$("#rSt").classList.remove("warn");$("#rDone").textContent="说完了，提交";
+ if(useRec())recBegin();else{$("#rLive").textContent="";$("#rLive").classList.remove("hide");recStart()}altShow()};
+$("#rType").onclick=()=>{if(!iv||iv.phase!=="answer")return;recKill();recStop();iv.blob=null;
+ $("#rLive").classList.add("hide");const i=$("#rInp");i.value=i.value.trim()||iv.text.trim();i.classList.remove("hide");i.focus();
+ const st=$("#rSt");st.classList.remove("warn");st.textContent=T.typeHint;altShow()};
+function reportGap(j){
+ if(!j||typeof j!=="object")return"empty";
+ if(typeof j.score!=="number"||!Number.isFinite(j.score)||j.score<0||j.score>10)return"score";
+ if(!Array.isArray(j.fix))return"fix";
+ if(!j.rubric||typeof j.rubric!=="object")return"rubric";
+ if(!j.notes||typeof j.notes!=="object")return"notes";
+ if(j.skills!=null&&!Array.isArray(j.skills))return"skills";
+ if(!j.fix.length&&!j.next_zh&&!j.good_zh)return"feedback";
+ return"";
+}
+async function scoreCall(it,round,answer,prev){
+ const j=await api("/api/iv/score",{sc:it.sc,fid:it.fid,job:it.job,qi:it.qi,mode:it.mode,reg:it.reg,en:it.sc==="fu"?it.en:undefined,zh:it.sc==="fu"?it.zh:undefined,round,answer,prev},it.line);
+ const gap=reportGap(j);if(gap){const e=new Error(T.scoreLater);e.incomplete=gap;throw e}
+ return j;
+}
+async function ivSubmit(){
+ if(iv.phase!=="answer")return;iv.phase="scoring";clearInterval(ivTimer);recStop();$("#rSt").classList.remove("warn");$("#rAlt").classList.add("hide");$("#rDone").disabled=true;
+ await new Promise(r=>setTimeout(r,600));
+ if(iv.mr){const m=iv.mr;iv.mr=null;iv.blob=await m.finish()}
+ if(iv.blob&&!iv.heard){$("#rSt").textContent=T.transcribing;let h;
+  try{h=await stt(iv.blob)}catch(e){return ivRecover(T.sttFail+(e&&e.message?"（"+e.message+"）":""),iv.text.trim())}
+  if(!h){iv.blob=null;const nd=RD.err==="NoData";ivRecover(T.noVoice2,iv.text.trim());if(nd)recFail($("#rSt"),{name:"NoData"});return}
+  iv.heard=h;iv.text=(iv.text+" "+h).trim();$("#rLive").textContent=iv.text}
+ const answer=(!$("#rInp").classList.contains("hide")?$("#rInp").value:iv.text).trim()||iv.text.trim();
+ if(!answer)return ivRecover("还没有回答内容：请重新录音，或改为打字作答，再提交。");
+ const nw=answer.split(/\s+/).filter(Boolean).length;
+ if(nw<4)return ivRecover(T.tooShort,answer);
+ const secs=Math.max(5,Math.min(iv.it.secs,(Date.now()-iv.t0)/1000)),fc=fillers(answer);
+ iv.metrics={wpm:Math.round(nw/secs*60),fill:Object.values(fc).reduce((a,b)=>a+b,0),fillList:Object.entries(fc).map(([k,v])=>`${k} ×${v}`).join(" · "),pauses:iv.pauses||0,typed:isText()&&!iv.recUsed};
+ $("#rDone").classList.add("hide");$("#rGo").classList.add("hide");
+ if(iv.mock){iv.phase="done";return mockNext(answer,iv.metrics)}
+ $("#rSt").textContent=T.scoring;
+ const it=iv.it,key=iv.round===1?"r1":"r2",old=iv[key];
+ try{const j=await scoreCall(it,iv.round,answer,iv.round===2&&iv.r1?{answer:iv.r1.answer,score:iv.r1.score}:null);j.answer=answer;j.metrics=iv.metrics;iv[key]=j;report()}
+ catch(e){iv[key]=old;if(e.status===400&&/体验|会员|次数/.test(e.message)){return ivRecover(e.message+" ",answer)}
+  const why=e&&!e.incomplete&&e.message&&!/评分暂未完成/.test(e.message)?"（"+e.message+"）":"";return ivRecover(T.scoreLater+why,answer)}
+ // 报告已经生成，再记历史
+ D[it.line].hist.unshift({key:it.key,title:it.title,round:iv.round,score:iv[key].score,at:Date.now()});if(iv.round===1)D[it.line].runs++;
+}
+function stopRoom(nav){clearInterval(ivTimer);recStop();recKill();if(SS)SS.cancel();$("#room").classList.add("hide");document.body.style.overflow="";if(nav&&iv&&iv.phase!=="report"&&iv.phase!=="msum")iv.phase="off"}
+$("#rGo").onclick=()=>{if(iv.phase==="ready")ivPrep();else if(iv.phase==="answer"&&!isText())recStart()};
+$("#rSkip").onclick=()=>ivAnswer();
+$("#rDone").onclick=()=>{if(iv.phase==="answer")ivSubmit()};
+$("#rSay").onclick=()=>say(iv.it.en);
+$("#rZh").onclick=()=>{iv.showZh=!iv.showZh;LS.set("yp_zh",iv.showZh?"1":"0");$("#rQzh").classList.toggle("hide",!iv.showZh);$("#rZh").textContent=iv.showZh?"隐藏中文":"显示中文"};
+$("#rBack").onclick=()=>{const was=iv.phase;stopRoom();iv.phase="off";if(iv.mock&&iv.mock.res.length){iv={mock:iv.mock,phase:"msum",it:iv.it};return mockSummary()}if(was!=="report")go(iv.back||"#/home/"+LINE)};
+addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#room").classList.contains("hide"))$("#rBack").click()});
+
+// ---------- 报告：批改稿 ----------
+const LVN={lvTop:"可以直接上场",lvGood:"不错，再磨一下",lvOk:"及格，还差关键内容",lvLow:"要重点练"};
+function markAnswer(ans,fix){
+ let h=esc(ans);fix.forEach((f,i)=>{const q=esc(String(f.quote||"").trim().replace(/[.。]+$/,""));if(q.length<3)return;const k=h.toLowerCase().indexOf(q.toLowerCase());if(k<0)return;h=h.slice(0,k)+`<mark data-n="${i+1}">`+h.slice(k,k+q.length)+"</mark>"+h.slice(k+q.length)});return h}
+function rwHtml(t){return esc(t).replace(/\[([^\]]{1,60})\]/g,'<span class="ph">$1</span>')}
+function report(){
+ stopRoom();current="report";iv.phase="report";
+ const two=iv.round===2&&iv.r1,r=two?iv.r2:iv.r1,R=Y.rubs[iv.it.rub]||Y.rubs.gen,m=r.metrics||{},fix=Array.isArray(r.fix)?r.fix:[],it=iv.it;
+ const sc=r.score,lv=sc>=9?"lvTop":sc>=7?"lvGood":sc>=5?"lvOk":"lvLow",d=two?r.score-iv.r1.score:0;
+ const rub=R.items.map(x=>({y:r.rubric&&r.rubric[x.k],l:x.l,d:x.d,note:(r.notes&&r.notes[x.k])||""})),got=rub.filter(x=>x.y).length;
+ const sk=Array.isArray(r.skills)?r.skills:[];
+ let h=`<div class="rep"><p class="kick"><a href="${esc(iv.back||"#/home")}">${esc(it.title[0])}</a> / ${two?"第 2 次作答":"批改"}</p>
+ <div class="paper"><div class="paper-head"><div><span lang="en" style="font:500 17px/1.45 var(--en);color:var(--ink);display:block">${esc(it.en)}</span><span class="lv ${lv}">${LVN[lv]}</span>${two?`<span class="delta">${iv.r1.score} → ${sc}${d>0?`（+${d}）`:""}</span>`:""}</div><span class="grade" aria-label="${sc} 分，满分 10">${sc}<small>/10</small></span></div>
+ ${r.verdict?`<p class="pen verdict">${esc(r.verdict)}</p>`:r.good_zh?`<p class="pen verdict">${esc(r.good_zh)}</p>`:""}
+ <div class="answer" lang="en">${markAnswer(r.answer||"",fix)}</div>
+ ${fix.length?`<ol class="fx">${fix.map((f,i)=>`<li data-i="${i}"><span class="said" lang="en">${esc(f.quote)}</span><div class="pen">${esc(f.hint_zh)}</div>
+  <div class="btns">${isText()&&!useRec()?`<input placeholder="用 🎤 或打字重说这句" data-in><button class="btn btn-line btn-sm" data-send>检查</button>`:`<button class="btn btn-ink btn-sm" data-mic>🎤 重说这句</button>`}<button class="btn btn-ghost btn-sm" data-peek>看参考说法</button></div><div class="res" aria-live="polite"></div></li>`).join("")}</ol>`:""}
+ ${r.next_zh?`<div class="nextbox"><span class="pen">下一遍：</span><span>${esc(r.next_zh)}</span></div>`:""}
+ ${two&&r.good_zh&&r.verdict?`<p class="note" style="margin-top:10px">${esc(r.good_zh)}</p>`:""}</div>
+ <div class="topact">${two?`<button class="btn btn-ink" data-nx>下一题</button>`:`<button class="btn btn-cherry" data-again>改好了，再答一遍</button><button class="btn btn-line" data-nx>下一题</button>`}</div>`;
+ if(r.rewrite)h+=`<div class="sec-h"><h2>用你的经历改写的一版</h2><button class="btn btn-ghost btn-sm" id="rwSay">🔊 听一遍</button></div><div class="rw" lang="en">${rwHtml(r.rewrite)}</div><p class="note" style="margin-top:6px">红色方框是你还没说出来的信息，换成你自己的真实内容。别背：读两遍，合上再用自己的话说。</p>`;
+ h+=`<div class="sec-h"><h2>要点清单</h2><span>讲到 ${got} / ${rub.length}</span></div><table class="rub">${rub.map(x=>`<tr><td class="${x.y?"y":"n"}">${x.y?"✓":"✗"}</td><td><b>${esc(x.l)}</b><span class="note">${esc(x.d)}</span><div>${esc(x.note)}</div></td></tr>`).join("")}</table><p class="note" style="margin-top:6px">${esc(R.src[0])}</p>`;
+ if(sk.length)h+=`<div class="sec-h"><h2>${it.line==="ap"?"项目看重的点":"JD 看重的能力"}，讲到了吗</h2></div><table class="rub">${sk.map(x=>`<tr><td class="${x.y?"y":"n"}">${x.y?"✓":"✗"}</td><td><b>${esc(x.zh||x.en)} · ${esc(x.en)}</b><div>${esc(x.note)}</div></td></tr>`).join("")}</table>`;
+ h+=`<div class="sec-h"><h2>表达数据</h2><span>只作参考，不计入分数</span></div><div class="mt"><div><b>${m.wpm??"–"}</b><span>语速 · 词/分钟</span><em>${m.typed?"打字作答，不准":"参考 120–160"}</em></div><div><b>${m.fill??"–"}</b><span>填充词</span><em>${esc(m.fillList||"um / like / you know")}</em></div><div><b>${m.pauses??"–"}</b><span>超过 3 秒的停顿</span><em>越少越好</em></div></div>`;
+ if(r.fu)h+=`<div class="fu"><p class="k">真人面里，面试官很可能接着问</p><q lang="en">${esc(r.fu.en)}</q>${r.fu.zh?`<p class="note" style="color:#C9CFDC">${esc(r.fu.zh)}</p>`:""}<button class="btn btn-cherry" id="fuGo">回答追问</button></div>`;
+ if(it.line==="ap")h+=`<div class="sec-h"><h2>练习提纲</h2></div><div id="olBox">${it.ol?olHtml(it.ol):`<button class="btn btn-line btn-sm" id="olGo">生成我的个性化提纲</button>`}</div>`;
+ h+=`<p class="note" style="margin-top:18px">重说过的句子已放进「记录」里的错句本，面试前一晚每句大声说 3 遍。</p>
+ <div class="rbar">${two?`<button class="btn btn-ink go" id="nxQ">下一题</button>`:`<button class="btn btn-cherry go" id="again">改好了，再答一遍（限时 ${it.secs} 秒）</button>`}
+ <div class="rbar2">${iv.mock?`<button class="btn btn-line" id="mBack">回到模拟成绩</button>`:two?"":`<button class="btn btn-line" id="nxQ">下一题</button>`}<a class="btn btn-line" href="${esc(iv.back||"#/home")}">回题单</a></div></div></div>`;
+ setView(h,"home");
+ $$(".fx>li").forEach(el=>{const f=fix[+el.dataset.i],res=el.querySelector(".res");
+  const send=async x=>{res.textContent=x?"看看改对没…":"";try{const j=await api("/api/iv/fix",{title:it.title[0],quote:f.quote,hint_zh:f.hint_zh,better:f.better,meaning_zh:f.meaning_zh,text:x},it.line);
+   res.innerHTML=(x?(j.fixed?`<span class="okk">✓ 改对了</span> `:"再想想 · "):"")+esc(j.comment_zh)+`<em lang="en">${esc(j.better)}</em>${f.meaning_zh?`<span class="note">${esc(f.meaning_zh)}</span>`:""}`;if(j.fixed)el.classList.add("ok");say(j.better)}catch(e){res.textContent=e.message}};
+  el.querySelector("[data-peek]").onclick=()=>send("");
+  const mb=el.querySelector("[data-mic]");if(mb)mb.onclick=()=>mic(mb,send,x=>{res.textContent=x});
+  const b=el.querySelector("[data-send]");if(b)b.onclick=()=>{const i=el.querySelector("[data-in]");if(i.value.trim())send(i.value.trim())}});
+ const g=id=>document.getElementById(id);
+ if(g("rwSay"))g("rwSay").onclick=()=>say(r.rewrite.replace(/\[[^\]]*\]/g,""));
+ if(g("again"))g("again").onclick=()=>ivOpen(it,true,iv.mock,iv.back);
+ $$("[data-again]").forEach(b=>b.onclick=()=>ivOpen(it,true,iv.mock,iv.back));
+ $$("[data-nx]").forEach(b=>b.onclick=()=>{const nx=nextItem(it);if(nx)ivOpen(nx,false,null,iv.back);else go(iv.back||"#/home")});
+ if(g("mBack"))g("mBack").onclick=()=>{iv={mock:iv.mock,phase:"msum",it};mockSummary()};
+ if(g("fuGo"))g("fuGo").onclick=()=>ivOpen(fuItem(r.fu,it),false,null,iv.back);
+ if(g("olGo"))g("olGo").onclick=async()=>{const b=g("olGo");b.disabled=true;b.textContent="正在写提纲…";
+  try{const j=await api("/api/ap/outline",{en:it.en,job:it.sc==="prog"||it.sc==="fu"?it.job:null,reg:it.reg},"ap");it.ol=j.ol;g("olBox").innerHTML=olHtml(j.ol)}catch(e){b.disabled=false;b.textContent=e.message}};
+ if(g("nxQ"))g("nxQ").onclick=()=>{const nx=nextItem(it);if(nx)ivOpen(nx,false,null,iv.back);else go(iv.back||"#/home")};
+}
+function nextItem(it){
+ if(it.sc==="bka"||it.sc==="bkj"){const F=FIELD(it.fid);return bankItem(F,(it.qi+1)%F.qs.length,it.mode,it.reg)}
+ const L=D[it.line],j=L.jobs.find(x=>x.id===it.job);if(!j)return null;
+ if(it.sc==="prog")return progItem(j,(it.qi+1)%j.qs.length,it.mode);if(it.sc==="job")return jdItem(j,(it.qi+1)%j.qs.length);return null;
+}
+function mic(btn,onText,status){
+ if(useRec())return recMic(btn,onText,status);
+ if(!SR)return;if(mrec){mrec.stop();return}if(SS)SS.cancel();
+ let heard="",live="";const label=btn.textContent;mrec=new SR();mrec.lang="en-US";mrec.interimResults=true;mrec.continuous=true;
+ mrec.onresult=e=>{live="";for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i];if(x.isFinal)heard+=" "+x[0].transcript;else live+=x[0].transcript}status((heard+" "+live).trim())};
+ mrec.onerror=e=>{if(["network","service-not-allowed","language-not-supported"].includes(e.error)){LS.set("nosr","1");textMode(T.srFail)}status(e.error==="not-allowed"?T.micDenied:"")};
+ mrec.onend=()=>{mrec=null;btn.textContent=label;const x=(heard+" "+live).trim();if(x)onText(x)};
+ try{mrec.start();btn.textContent="说完了，点这里"}catch(e){mrec=null}
+}
+async function recMic(btn,onText,status){
+ if(mrecR){const m=mrecR;mrecR=null;btn.disabled=true;status(T.transcribing);
+  try{const h=await stt(await m.finish());btn.disabled=false;btn.textContent=btn.dataset.l;if(h)onText(h);else{status("没听到你的声音，再录一次");if(RD.err==="NoData")recFail(btn,{name:"NoData"})}}
+  catch(e){btn.disabled=false;btn.textContent=btn.dataset.l;status(e.message)}return}
+ if(SS)SS.cancel();btn.dataset.l=btn.dataset.l||btn.textContent;
+ try{mrecR=await recOpen();btn.textContent=T.recStop;status(T.recording)}catch(e){mrecR=null;status("");recFail(btn,e)}
+}
+
+// ---------- Kira 5 题全真模拟 ----------
+function kiraMock(){
+ const pick=a=>a[Math.floor(Math.random()*a.length)],reg=apReg(),G=FIELD("ap-common"),gi=ty=>G.qs.map((q,i)=>q[2]===ty?i:-1).filter(i=>i>=0);
+ const j=D.ap.jobs.find(x=>x.ap);let L;
+ if(j){const by=ty=>j.qs.map((q,i)=>q.t===ty?i:-1).filter(i=>i>=0),b=by("b"),o=by("o");
+  L=[progItem(j,0,"kira"),progItem(j,1,"kira"),b.length?progItem(j,pick(b),"kira"):bankItem(G,pick(gi("b")),"kira",j.reg),o.length?progItem(j,pick(o),"kira"):bankItem(G,pick(gi("o")),"kira",j.reg),bankItem(G,pick(gi("c")),"kira",j.reg)]}
+ else{const F=Y.bank.filter(f=>f.line==="ap"&&f.cat!=="gen"),fx=FIELD(LS.get("yp_lastap"))||pick(F),fo=fx.qs.map((q,i)=>i);
+  L=[bankItem(G,gi("i")[0],"kira",reg),bankItem(G,pick(gi("w")),"kira",reg),bankItem(G,pick(gi("b")),"kira",reg),bankItem(fx,pick(fo),"kira",reg),bankItem(G,pick(gi("c")),"kira",reg)]}
+ const M={list:L,i:0,res:[]};ivOpen(L[0],false,M,"#/home/ap");
+}
+function mockNext(answer,metrics){
+ const M=iv.mock,it=iv.it,r={it,answer,metrics,score:null,err:""};M.res.push(r);
+ const run=()=>{r.err="";r.score=null;scoreCall(it,1,answer,null).then(j=>{j.answer=answer;j.metrics=metrics;r.j=j;r.score=j.score;D.ap.hist.unshift({key:it.key,title:it.title,round:1,score:j.score,at:Date.now()})}).catch(e=>{r.err=e.incomplete?T.scoreLater:e.message}).finally(()=>{if(iv&&iv.phase==="msum")mockSummary()})};
+ r.run=run;run();M.i++;
+ if(M.i<M.list.length)ivOpen(M.list[M.i],false,M,"#/home/ap");else{iv={mock:M,phase:"msum",it};mockSummary()}
+}
+function mockSummary(){
+ stopRoom();const M=iv.mock,done=M.res.filter(r=>r.score!=null),avg=done.length?(done.reduce((a,r)=>a+r.score,0)/done.length).toFixed(1):"–",wait=done.length<M.res.length;
+ setView(`<p class="kick"><a href="#/home/ap">留学面</a> / Kira 全真模拟</p><div class="vh"><h1>模拟成绩</h1><span class="grade" style="transform:none">${avg}</span></div>
+ <p class="note">${wait?"还在批改，结果出来会自动刷新。":`${M.res.length} 题平均 ${avg} 分。先看分数最低的那题。`}</p>
+ <div class="msum">${M.res.map((r,i)=>`<div><span class="q" lang="en">${esc(r.it.en)}</span><b>${r.score!=null?r.score:r.err?"!":"…"}</b>${r.score!=null?`<button class="btn btn-line btn-sm" data-see="${i}" style="justify-self:start">看批改</button>`:r.err?`<span class="warnline" style="grid-column:1">${esc(r.err)}</span><button class="btn btn-ink btn-sm" data-rt="${i}" style="justify-self:start">重新批改</button>`:`<span class="note">批改中…</span>`}</div>`).join("")}</div>
+ <div class="rbar"><button class="btn btn-cherry go" id="mAgain">再来一套</button><a class="btn btn-line" href="#/home/ap">回到练习</a></div>`,"home");
+ iv.phase="msum";
+ $$("[data-see]").forEach(b=>b.onclick=()=>{const r=M.res[+b.dataset.see];iv={it:r.it,round:1,r1:r.j,back:"#/home/ap",mock:M,phase:"report"};report()});
+ $$("[data-rt]").forEach(b=>b.onclick=()=>{M.res[+b.dataset.rt].run();mockSummary()});
+ $("#mAgain").onclick=kiraMock;
+}
+
+// ---------- 记录 ----------
+function qText(key){const p=key.split(":");if(p[0]==="bka"||p[0]==="bkj"){const F=FIELD(p[1]);return F&&F.qs[+p[2]]?F.qs[+p[2]][0]:""}
+ if(p[0]==="prog"||p[0]==="job"){for(const l of["ap","job"]){const j=D[l]&&D[l].jobs.find(x=>x.id==p[1]);if(j&&j.qs[+p[2]])return j.qs[+p[2]].en}}if(p[0]==="fu")return p.slice(1).join(":")+"…";return""}
+async function recView(){
+ const L=D[LINE],hs=L.hist.filter(h=>LINE==="ap"?/^(bka|prog|fu|ap):/.test(h.key):!/^(bka|prog|fu|ap):/.test(h.key)).slice(0,40);
+ setView(`<div class="vh"><h1>记录</h1></div><p class="note">${LN[LINE]}最近的练习。切换上方「留学面 / 求职面」看另一条线。</p>
+ <div class="sec-h"><h2>成绩</h2><span>${hs.length} 次</span></div>${hs.length?`<div class="hist">${hs.map(h=>`<div><span class="q" lang="en">${esc(qText(h.key)||"")}</span><span class="m">${esc((h.title&&h.title[0])||"")} · ${h.round===2?"第 2 次":"第 1 次"} · ${new Date(h.at).toLocaleDateString("zh-CN")}</span><b>${h.score}</b></div>`).join("")}</div>`:`<p class="note">还没有记录。去「练习」挑一道题，先答一次。</p>`}
+ <div class="sec-h"><h2>错句本</h2><span>两条线共用</span></div><div id="book">${loadingHTML()}</div>`,"rec");
+ try{const j=await api("/api/progress",{});$("#book").innerHTML=j.book.length?`<div class="book">${j.book.map(b=>`<div><div class="said" lang="en">${esc(b.said)}</div><div class="better" lang="en">${esc(b.better)} <button class="btn btn-ghost btn-sm" data-say="${esc(b.better)}">🔊</button></div>${b.hint_zh?`<div class="h">${esc(b.hint_zh)}</div>`:""}</div>`).join("")}</div>`:`<p class="note">还没有错句。在批改页点「重说这句」或「看参考说法」，句子会存到这里。</p>`;
+  $$("[data-say]").forEach(b=>b.onclick=()=>say(b.dataset.say))}catch(e){$("#book").innerHTML=`<p class="warnline">${esc(e.message)}</p>`}
+}
+
+// ---------- 我的 ----------
+async function meView(){
+ let me=ME,rm=null;try{const j=await api("/api/yp/me",{});me=ME=j.me;rm=j.rmLeft}catch(e){}
+ const link=location.origin+"/app?inv="+me.inv;
+ const line=l=>me[l].days?`<b>会员</b> · 还剩 ${me[l].days} 天（到 ${esc(me[l].exp)}）`:`免费体验`;
+ setView(`<div class="vh"><h1>我的</h1></div><dl class="kv" style="margin-top:12px"><dt>账号</dt><dd>${esc(me.email)}</dd><dt>留学面</dt><dd>${line("ap")}</dd><dt>求职面</dt><dd>${line("job")}</dd></dl>
+ <div class="sec-h"><h2>兑换会员</h2><a class="note" href="/pricing" target="_blank" rel="noopener">看价格</a></div>
+ <form class="form" id="rf"><label>兑换码<input class="inp" id="rCode" autocomplete="off" placeholder="如 APM-ABCD1234" style="text-transform:uppercase"></label><p class="formmsg" id="rMsg" aria-live="polite"></p><button class="btn btn-ink">兑换</button>
+ <p class="note">${esc(Y.buy)} 以前买的 IV- / IVS- / AP- 码也能兑换，剩余天数和练习记录会一起搬过来。</p></form>
+ <div class="sec-h"><h2>邀请好友</h2><span>已成功邀请 ${me.invCount} 人</span></div>
+ <p class="note" style="color:var(--ink2)">好友用你的链接注册，并第一次开通会员后，你们俩各加 ${Y.invDays} 天。你的邀请码：<b style="font:600 16px var(--en);color:var(--ink)">${esc(me.inv)}</b></p>
+ <div class="invite"><input class="inp" id="invL" readonly value="${esc(link)}"><button class="btn btn-line" id="invC">复制链接</button></div>
+ <div class="sec-h"><h2>登录的设备</h2><span>${me.devices.length} / ${Y.maxDev}${rm!=null?` · 这 7 天还能移除 ${rm} 次`:""}</span></div>
+ <div class="rows">${me.devices.map(d=>`<div class="rowi" style="cursor:default"><span class="t">${esc(d.name)}</span><span class="s">最近使用 ${esc(d.at)}</span><span class="r"><button class="btn btn-ghost btn-sm" data-rm="${esc(d.id)}">移除</button></span></div>`).join("")}</div>
+ <p class="note">换手机或换浏览器（比如从 Safari 换到微信）都算一台新设备。</p>
+ <div class="sec-h"><h2>修改密码</h2></div>
+ <form class="form" id="pwf"><label>原密码<input class="inp" type="password" id="pwO" autocomplete="current-password"></label><label>新密码<input class="inp" type="password" id="pwN" autocomplete="new-password" minlength="6"></label><p class="formmsg" id="pwMsg"></p><button class="btn btn-line">保存新密码</button></form>
+ <div class="sec-h"><h2>退出</h2></div><button class="btn btn-line" id="lo">退出登录</button>`,"me");
+ $("#rf").onsubmit=async e=>{e.preventDefault();const c=$("#rCode").value.trim();if(!c)return msgIn($("#rMsg"),"先粘贴兑换码");msgIn($("#rMsg"),"兑换中…",true);
+  try{const j=await api("/api/yp/redeem",{code:c});ME=j.me;D.ap=D.job=null;const a=j.added;msgIn($("#rMsg"),`兑换成功：${a.lines.map(l=>LN[l]).join(" + ")}加了 ${a.days} 天${a.bonus?`，邀请奖励再加 ${a.bonus} 天`:""}。`,true);setTimeout(meView,1600)}catch(er){msgIn($("#rMsg"),er.message)}};
+ $("#invC").onclick=()=>{const i=$("#invL");(navigator.clipboard?navigator.clipboard.writeText(i.value):Promise.reject()).then(()=>{$("#invC").textContent="已复制"}).catch(()=>{i.select();$("#invC").textContent="已选中，长按复制"})};
+ $$("[data-rm]").forEach(b=>b.onclick=async()=>{if(!confirm2(b,"再点一次移除"))return;try{const j=await api("/api/yp/device",{rm:b.dataset.rm});ME=j.me;meView()}catch(er){b.textContent=er.message}});
+ $("#pwf").onsubmit=async e=>{e.preventDefault();try{await api("/api/yp/password",{old:$("#pwO").value,pw:$("#pwN").value});msgIn($("#pwMsg"),"已保存。其他设备需要用新密码重新登录。",true);$("#pwO").value=$("#pwN").value=""}catch(er){msgIn($("#pwMsg"),er.message)}};
+ $("#lo").onclick=async()=>{try{await api("/api/yp/logout",{})}catch(e){}TOK="";LS.del("yp_tok");D.ap=D.job=null;go("#/login")};
+}
+
+route();
+window.YPT={go,D,get iv(){return iv}}; // 测试用
+}
+</script>
+</body>
+</html>
