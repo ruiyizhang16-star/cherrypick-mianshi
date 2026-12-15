@@ -551,7 +551,7 @@ function ypPricing(url, env) {
   const body = `<section class="wrap pagehead"><p class="crumb"><a href="/">樱答</a> / 会员</p><h1>会员价格</h1><p class="lead">注册就有免费体验。会员按月买，一次可以买几个月；到期前再买，天数会接着往后加。</p></section>
 <section class="wrap band"><div class="plans">
 <div class="plan"><h2>免费体验</h2><p class="price">0<small>元</small></p><ul><li>留学面 5 次打分，正好一套 Kira 全真模拟</li><li>求职面 3 次打分</li><li>上传简历出题 1 次，贴 JD 出题 1 次</li><li>全部题库和面经规律都能看</li></ul><a class="btn btn-line" href="/app#/signup">免费注册</a></div>
-${YP_PLANS.map((p) => `<div class="plan${p.hot ? " plan-hot" : ""}"><h2>${H(p.name)}</h2><p class="price">${H(p.price)}<small>元 / 月</small></p><ul><li>${H(p.note)}</li><li>每月 ${YP_PAID_CAP} 次 AI 打分和出题</li><li>${p.lines === 2 ? "两条线各存 3 个申请项目 / 目标岗位" : "最多同时存 3 个申请项目或目标岗位"}</li></ul><span class="plan-code">兑换码前缀 ${H(p.prefix)}</span></div>`).join("")}
+${YP_PLANS.map((p) => `<div class="plan${p.hot ? " plan-hot" : ""}"><h2>${H(p.name)}</h2><p class="price">${H(p.price)}<small>元 / 月</small></p><ul><li>${H(p.note)}</li><li>每月 ${YP_PAID_CAP} 次 AI 打分和出题</li><li>${p.lines === 2 ? "申请项目最多存 30 个，目标岗位 3 个" : p.id === "ap" ? "申请项目最多同时存 30 个" : "目标岗位最多同时存 3 个"}</li></ul><span class="plan-code">兑换码前缀 ${H(p.prefix)}</span></div>`).join("")}
 </div>
 <div class="rules"><h2 class="h2">怎么买、怎么用</h2><ol class="flow small"><li><b>下单</b><span>${H(buyTxt)}</span></li><li><b>兑换</b><span>登录后打开「我的」，粘贴兑换码，天数立刻加到账号上。</span></li><li><b>多设备</b><span>一个账号最多登录 ${YP_MAX_DEV} 台设备（比如手机、电脑、平板），同一时间最多 ${YP_ON_DEV} 台在练习，满了可以自己移除旧设备，每 7 天最多 ${YP_RM_PER_WEEK} 次。</span></li></ol>
 <h2 class="h2">邀请好友</h2><p class="sub">在「我的」里复制你的邀请链接。好友用它注册，并第一次兑换付费码后，你们俩各加 ${YP_INV_DAYS} 天（每人每月最多奖励 ${YP_INV_MONTH} 次）。</p>

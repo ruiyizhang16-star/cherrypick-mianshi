@@ -378,7 +378,7 @@ const YP_SCHOOLS = {
   Princeton: { reg: "us", sz: "普林斯顿", al: "普林斯顿大学 普林斯顿 princeton 普林" },
   Yale: { reg: "us", sz: "耶鲁", al: "耶鲁大学 耶鲁 yale som" },
   Columbia: { reg: "us", sz: "哥大", al: "哥伦比亚大学 哥大 columbia cu tc 教育学院" },
-  UPenn: { reg: "us", sz: "宾大", al: "宾夕法尼亚大学 宾大 upenn penn" },
+  UPenn: { reg: "us", sz: "宾大", al: "宾夕法尼亚大学 宾大 upenn penn wharton 沃顿" },
   Duke: { reg: "us", sz: "杜克", al: "杜克大学 杜克 duke fuqua 福库" },
   JHU: { reg: "us", sz: "约翰霍普金斯", al: "约翰霍普金斯大学 约翰霍普金斯 霍普金斯 jhu carey" },
   Northwestern: { reg: "us", sz: "西北", al: "西北大学 西北 northwestern kellogg 凯洛格" },
