@@ -108,3 +108,4 @@
 - 爱发电方案 ID（12-16 cc 给的，不是密钥）：上线时变量 AFDIAN_PLANS 填
   {"ap":{"id":"6aad876af8be11f18e74525400c8052f","price":"49"},"job":{"id":"68604934f8be11f1bd5f52540083324c","price":"49"},"all":{"id":"6d237126f8be11f1b97152540083324c","price":"<双轨会员价格>"}}
   付款链接用 ifdian.net（爱发电新域名），回查接口仍用 afdian.com/api/open。
+  AFDIAN_USER_ID（可作普通变量）= 072682a8f8b611f1aa30525400c8052f；AFDIAN_TOKEN 由 cc 自己填成 Secret。
