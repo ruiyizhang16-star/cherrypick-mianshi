@@ -113,6 +113,7 @@ textarea.inp{min-height:150px;line-height:1.6;resize:vertical}
 .authbox{max-width:440px;margin:24px auto 0}
 .authbox h1{font-size:28px;font-weight:800;margin-bottom:6px}
 .gor{display:flex;align-items:center;gap:12px;margin:20px 0 14px;color:var(--mute);font-size:13px}.gor::before,.gor::after{content:"";flex:1;height:1px;background:var(--rule)}
+.paytip{position:fixed;left:16px;right:16px;bottom:76px;z-index:50;background:var(--sheet);border:1px solid var(--rule);border-radius:12px;padding:12px 14px;box-shadow:0 6px 24px rgba(24,33,58,.12)}.paytip:empty{display:none}
 .gbtn{display:flex;align-items:center;justify-content:center;gap:10px}.gnote{margin-top:8px}
 .atabs{display:flex;gap:18px;margin:18px 0 16px;border-bottom:1px solid var(--rule)}
 .atabs button{border:0;background:none;padding:8px 0;font-size:16px;color:var(--mute);cursor:pointer}
@@ -365,7 +366,7 @@ function authView(mode){
 }
 
 // ---------- Google 登录 ----------
-const INAPP=/MicroMessenger|XHSDiscover|xhsdiscover|Weibo|QQ\/|DingTalk|Lark|AlipayClient/i.test(navigator.userAgent);
+const INAPP=/MicroMessenger|XHSDiscover|xhsdiscover|aweme|BytedanceWebview|Weibo|QQ\/|DingTalk|Lark|AlipayClient/i.test(navigator.userAgent);
 const G_ERR={off:"Google 登录还没开通，先用邮箱注册",cancel:"已取消 Google 登录",state:"Google 登录超时了，再点一次「用 Google 继续」",fail:"Google 登录没成功，稍后再试，或者先用邮箱",email:"这个 Google 账号的邮箱没有验证过，换一个账号或用邮箱注册"};
 const gBtn=()=>`<div class="gor"><span>或</span></div>${INAPP?`<p class="note gnote">要用 Google 账号，请先点右上角「在浏览器打开」，App 里的内置浏览器 Google 不让登录。</p>`:`<button type="button" class="btn btn-line btn-wide gbtn" id="gGo"><svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.92c1.7-1.57 2.68-3.88 2.68-6.62z"/><path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.92-2.26c-.8.54-1.84.86-3.04.86-2.34 0-4.32-1.58-5.03-3.7H.96v2.33A9 9 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.97 10.72A5.4 5.4 0 0 1 3.68 9c0-.6.1-1.18.29-1.72V4.95H.96A9 9 0 0 0 0 9c0 1.45.35 2.83.96 4.05l3.01-2.33z"/><path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.58A9 9 0 0 0 .96 4.95l3.01 2.33C4.68 5.16 6.66 3.58 9 3.58z"/></svg>用 Google 继续</button><p class="note gnote">在国内网络下 Google 可能打不开，打不开就用上面的邮箱注册。</p>`}`;
 async function gView(tk,rm){
@@ -788,7 +789,7 @@ function report(){
  const sc=r.score,lv=sc>=9?"lvTop":sc>=7?"lvGood":sc>=5?"lvOk":"lvLow",d=two?r.score-iv.r1.score:0;
  const rub=R.items.map(x=>({y:r.rubric&&r.rubric[x.k],l:x.l,d:x.d,note:(r.notes&&r.notes[x.k])||""})),got=rub.filter(x=>x.y).length;
  const sk=Array.isArray(r.skills)?r.skills:[];
- let h=`<div class="rep"><p class="kick"><a href="${esc(iv.back||"#/home")}">${esc(it.title[0])}</a> / ${two?"第 2 次作答":"批改"}</p>
+ let h=`<div class="rep"><p class="kick"><a href="${esc(iv.back||"#/home")}" data-back>${esc(it.title[0])}</a> / ${two?"第 2 次作答":"批改"}</p>
  <div class="paper"><div class="paper-head"><div><span lang="en" style="font:500 17px/1.45 var(--en);color:var(--ink);display:block">${esc(it.en)}</span><span class="lv ${lv}">${LVN[lv]}</span>${two?`<span class="delta">${iv.r1.score} → ${sc}${d>0?`（+${d}）`:""}</span>`:""}</div><span class="grade" aria-label="${sc} 分，满分 10">${sc}<small>/10</small></span></div>
  ${r.verdict?`<p class="pen verdict">${esc(r.verdict)}</p>`:r.good_zh?`<p class="pen verdict">${esc(r.good_zh)}</p>`:""}
  <div class="answer" lang="en">${markAnswer(r.answer||"",fix)}</div>
@@ -805,7 +806,7 @@ function report(){
  if(it.line==="ap")h+=`<div class="sec-h"><h2>练习提纲</h2></div><div id="olBox">${it.ol?olHtml(it.ol):`<button class="btn btn-line btn-sm" id="olGo">生成我的个性化提纲</button>`}</div>`;
  h+=`<p class="note" style="margin-top:18px">重说过的句子已放进「记录」里的错句本，面试前一晚每句大声说 3 遍。</p>
  <div class="rbar">${two?`<button class="btn btn-ink go" id="nxQ">下一题</button>`:`<button class="btn btn-cherry go" id="again">改好了，再答一遍（限时 ${it.secs} 秒）</button>`}
- <div class="rbar2">${iv.mock?`<button class="btn btn-line" id="mBack">回到模拟成绩</button>`:two?"":`<button class="btn btn-line" id="nxQ">下一题</button>`}<a class="btn btn-line" href="${esc(iv.back||"#/home")}">回题单</a></div></div></div>`;
+ <div class="rbar2">${iv.mock?`<button class="btn btn-line" id="mBack">回到模拟成绩</button>`:two?"":`<button class="btn btn-line" id="nxQ">下一题</button>`}<button class="btn btn-line" data-back>回题单</button></div></div></div>`;
  setView(h,"home");
  $$(".fx>li").forEach(el=>{const f=fix[+el.dataset.i],res=el.querySelector(".res");
   const send=async x=>{res.textContent=x?"看看改对没…":"";try{const j=await api("/api/iv/fix",{title:it.title[0],quote:f.quote,hint_zh:f.hint_zh,better:f.better,meaning_zh:f.meaning_zh,text:x},it.line);
@@ -822,6 +823,8 @@ function report(){
  if(g("fuGo"))g("fuGo").onclick=()=>ivOpen(fuItem(r.fu,it),false,null,iv.back);
  if(g("olGo"))g("olGo").onclick=async()=>{const b=g("olGo");b.disabled=true;b.textContent="正在写提纲…";
   try{const j=await api("/api/ap/outline",{en:it.en,job:it.sc==="prog"||it.sc==="fu"?it.job:null,reg:it.reg},"ap");it.ol=j.ol;g("olBox").innerHTML=olHtml(j.ol)}catch(e){b.disabled=false;b.textContent=e.message}};
+ // 「回题单」：报告页常常就开在题单那一页上（网址没变），用 go() 才会真的刷新回题单
+ $$("[data-back]").forEach(x=>x.onclick=e=>{e.preventDefault();stopRoom();iv.phase="off";go(iv.back||"#/home")});
  if(g("nxQ"))g("nxQ").onclick=()=>{const nx=nextItem(it);if(nx)ivOpen(nx,false,null,iv.back);else go(iv.back||"#/home")};
 }
 function nextItem(it){
@@ -896,7 +899,7 @@ async function meView(){
  ${(Y.afdPlans||[]).some(p=>!p.fix&&p.lines!==2)?`<div class="buyline" role="group" aria-label="加到哪条线"><span>加到</span><button class="seg-b" data-bl="ap" aria-pressed="${LINE!=="job"}">留学面</button><button class="seg-b" data-bl="job" aria-pressed="${LINE==="job"}">求职面</button></div>`:""}
  <div class="buyplans">${(Y.afdPlans||[]).map(p=>`<button class="buyp${p.hot?" hot":""}" data-buy="${esc(p.id)}"><b>${esc(p.name)}</b><span class="pr">${esc(p.price)}<small> 元 / 月</small></span><span class="d">${esc(p.fix?p.note:p.lines===2?"留学面 + 求职面都能用":"加到上面选的那一项")}</span></button>`).join("")}</div>
  <p class="formmsg" id="bMsg" aria-live="polite"></p>
- <p class="note">点了会跳到爱发电付款，支持微信和支付宝。在爱发电可以一次买几个月，每个月加 30 天。付完回到这里刷新，天数会自动加上。</p>
+ <p class="note">点了会跳到爱发电付款，支持微信和支付宝。在爱发电可以一次买几个月，每个月加 30 天。付完回到这个页面，会自动确认到账。</p>
  <details class="claim"><summary>付完了但天数没加上？</summary><form class="form" id="cf"><label>爱发电订单号<input class="inp" id="cOtn" autocomplete="off" placeholder="在爱发电「我的订单」里复制"></label><p class="formmsg" id="cMsg" aria-live="polite"></p><button class="btn btn-line">领取</button></form></details>
  <div class="sec-h"><h2>已有兑换码</h2></div>`:`<div class="sec-h"><h2>兑换会员</h2><a class="note" href="/pricing" target="_blank" rel="noopener">看价格</a></div>`}
  <form class="form" id="rf"><label>兑换码<input class="inp" id="rCode" autocomplete="off" placeholder="如 APM-ABCD1234" style="text-transform:uppercase"></label><p class="formmsg" id="rMsg" aria-live="polite"></p><button class="btn btn-ink">兑换</button>
@@ -914,16 +917,31 @@ async function meView(){
  $("#rf").onsubmit=async e=>{e.preventDefault();const c=$("#rCode").value.trim();if(!c)return msgIn($("#rMsg"),"先粘贴兑换码");msgIn($("#rMsg"),"兑换中…",true);
   try{const j=await api("/api/yp/redeem",{code:c});ME=j.me;D.ap=D.job=null;const a=j.added;msgIn($("#rMsg"),`兑换成功：${a.lines.map(l=>LN[l]).join(" + ")}加了 ${a.days} 天${a.bonus?`，邀请奖励再加 ${a.bonus} 天`:""}。`,true);setTimeout(meView,1600)}catch(er){msgIn($("#rMsg"),er.message)}};
  let bl=LINE==="job"?"job":"ap";$$("[data-bl]").forEach(x=>x.onclick=()=>{bl=x.dataset.bl;$$("[data-bl]").forEach(y=>y.setAttribute("aria-pressed",y===x))});
- $$("[data-buy]").forEach(x=>x.onclick=async()=>{msgIn($("#bMsg"),"正在打开付款页…",true);try{const j=await api("/api/yp/buy",{plan:x.dataset.buy,line:bl});LS.set("yp_paying",String(Date.now()));location.href=j.url}catch(er){msgIn($("#bMsg"),er.message)}});
+ $$("[data-buy]").forEach(x=>x.onclick=async()=>{msgIn($("#bMsg"),"正在打开付款页…",true);try{const j=await api("/api/yp/buy",{plan:x.dataset.buy,line:bl});LS.set("yp_paying",JSON.stringify({t:Date.now(),d:ME?ME.ap.days+ME.job.days:0}));location.href=j.url}catch(er){msgIn($("#bMsg"),er.message)}});
  if($("#cf"))$("#cf").onsubmit=async e=>{e.preventDefault();const o=$("#cOtn").value.trim();if(!o)return msgIn($("#cMsg"),"先粘贴订单号");msgIn($("#cMsg"),"查询中…",true);
   try{const j=await api("/api/yp/claim",{otn:o,line:bl});ME=j.me;D.ap=D.job=null;const a=j.added;msgIn($("#cMsg"),`已到账：${a.lines.map(l=>LN[l]).join(" + ")}加了 ${a.days} 天${a.bonus?`，邀请奖励再加 ${a.bonus} 天`:""}。`,true);setTimeout(meView,1600)}catch(er){msgIn($("#cMsg"),er.message)}};
  $("#invC").onclick=()=>{const i=$("#invL");(navigator.clipboard?navigator.clipboard.writeText(i.value):Promise.reject()).then(()=>{$("#invC").textContent="已复制"}).catch(()=>{i.select();$("#invC").textContent="已选中，长按复制"})};
  $$("[data-rm]").forEach(b=>b.onclick=async()=>{if(!confirm2(b,"再点一次移除"))return;try{const j=await api("/api/yp/device",{rm:b.dataset.rm});ME=j.me;meView()}catch(er){b.textContent=er.message}});
  $("#pwf").onsubmit=async e=>{e.preventDefault();try{await api("/api/yp/password",{old:$("#pwO")?$("#pwO").value:"",pw:$("#pwN").value});msgIn($("#pwMsg"),"已保存。其他设备需要用新密码重新登录。",true);if($("#pwO"))$("#pwO").value="";$("#pwN").value="";if(ME)ME.hasPw=true}catch(er){msgIn($("#pwMsg"),er.message)}};
  $("#lo").onclick=async()=>{try{await api("/api/yp/logout",{})}catch(e){}TOK="";LS.del("yp_tok");D.ap=D.job=null;go("#/login")};
+ payWatch();
 }
+// 从爱发电付完回来：自动查到账（30 分钟内点过付款的话），每 5 秒查一次、最多 2 分钟，到账就提示
+let PW=0;
+function payWatch(){
+ let P={};try{P=JSON.parse(LS.get("yp_paying")||"{}")||{}}catch(e){}
+ if(!P.t||Date.now()-P.t>30*60000){LS.del("yp_paying");return}if(PW||!TOK)return;
+ const tot=m=>m.ap.days+m.job.days,start=P.d||0;let n=0;
+ const el=()=>$("#bMsg")||$("#payTip");
+ if(!el()){const d=document.createElement("p");d.id="payTip";d.className="paytip";d.setAttribute("aria-live","polite");document.body.appendChild(d)}
+ msgIn(el(),"正在确认付款，到账后这里会提示…",true);
+ PW=setInterval(async()=>{n++;try{const j=await api("/api/yp/me",{});if(tot(j.me)>start){clearInterval(PW);PW=0;LS.del("yp_paying");ME=j.me;D.ap=D.job=null;
+   msgIn(el(),`已到账：留学面还剩 ${j.me.ap.days} 天，求职面还剩 ${j.me.job.days} 天。`,true);if(/^#\/me/.test(location.hash))setTimeout(meView,1500);return}}catch(e){}
+  if(n>=24){clearInterval(PW);PW=0;msgIn(el(),"还没查到这笔付款。刚付完的话稍等一分钟再刷新；一直没到账，在「我的」最下面填爱发电订单号领取。")}},5000);
+}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)payWatch()});
 
-route();
+route();setTimeout(payWatch,2500);
 window.YPT={go,D,get iv(){return iv}}; // 测试用
 }
 </script>

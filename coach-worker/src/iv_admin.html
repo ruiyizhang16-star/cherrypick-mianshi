@@ -19,19 +19,19 @@ table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px
 
 <section><h2>生成兑换码</h2>
 <p class="note"><b>樱答会员码</b>（学员注册账号后在「我的」里兑换，天数加到账号上；价格在 yp_server.js 的 YP_PLANS 里改）：</p>
-<div class="row"><label><input type="radio" name="k" value="ypap30"> 留学面月卡 APM-（30 天）</label><label><input type="radio" name="k" value="ypjob30"> 求职面月卡 IVM-（30 天）</label></div>
+<div class="row"><label><input type="radio" name="k" value="ypap30"> 留学面月卡 APM-（30 天）</label><label><input type="radio" name="k" value="ypjob30"> 求职面月卡 IVM-（30 天）</label><label><input type="radio" name="k" value="ypall30"> 双轨会员 YP2-（两条线 30 天）</label></div>
 <div class="row"><label><input type="radio" name="k" value="ypap90"> 留学面季卡 APQ-（90 天）</label><label><input type="radio" name="k" value="ypjob90"> 求职面季卡 IVQ-（90 天）</label><label><input type="radio" name="k" value="ypall90"> 全家桶 YP-（两条线 90 天）</label></div>
 <p class="note">冲刺卡继续用下面的 IV- / AP-（14 天），旧版页面和樱答账号都能用。</p>
 <div class="row"><label><input type="radio" name="k" value="interview" checked> 冲刺卡 IV-（29.9 元 · 14 天 · 400 次 · 3 个目标岗位）</label></div><div class="row"><label><input type="radio" name="k" value="ivseason"> 春招季卡 IVS-（69 元 · 90 天 · 1500 次 · 10 个目标岗位 · 限席位）</label></div><div class="row"><label><input type="radio" name="k" value="ivtrial"> 体验码 IVT-（免费 · 贴 JD 1 次 + 完整练 1 题）</label></div><div class="row" style="margin-top:10px;border-top:1px solid #eee;padding-top:10px"><label><input type="radio" name="k" value="apply"> 申请面试冲刺卡 AP-（29.9 元 · 14 天 · 400 次 · 3 个申请项目）</label></div><div class="row"><label><input type="radio" name="k" value="aptrial"> 申请面试体验码 APT-（免费 · 1 个申请项目 + 1 次 5 题全真模拟）</label></div>
 <div class="row">数量 <input id="n" type="number" value="10" style="width:80px"> 有效天数 <input id="d" type="number" value="14" style="width:80px"> 总次数 <input id="cap" type="number" value="400" style="width:90px"></div>
-<div class="row"><input id="note" placeholder="备注（如：小红书店铺 12月）" style="flex:1"><button id="mk">生成</button></div>
+<div class="row"><input id="note" placeholder="备注（如：小红书 / 抖音店铺 12月）" style="flex:1"><button id="mk">生成</button></div>
 <div class="row"><label><input type="checkbox" id="act" checked> 学员第一次使用时才开始计时（放进店铺当卡密时必须勾）</label></div>
 <p class="note" id="seasonInfo"></p><p class="note">一次「打分」「判一句改没改对」或「贴 JD 出题」算 1 次。一个码最多绑 3 台设备，同一时间最多 2 台在用，防转卖。</p>
 <pre id="out"></pre></section>
 
-<section><h2>导出卡密（给小红书店铺自动发货）</h2>
+<section><h2>导出卡密（给小红书 / 抖音店铺自动发货）</h2>
 <div class="row"><button id="exi">导出未使用的冲刺卡</button><button id="exs">导出未使用的季卡</button><button id="ext2">导出未使用的体验码</button><button id="exa">导出未使用的申请面试卡</button><button id="exat">导出未使用的申请面试体验码</button><button id="cp">复制</button></div>
-<div class="row"><button id="exm1">导出留学面月卡</button><button id="exm2">导出求职面月卡</button><button id="exq1">导出留学面季卡</button><button id="exq2">导出求职面季卡</button><button id="exyp">导出全家桶</button></div>
+<div class="row"><button id="exm1">导出留学面月卡</button><button id="exm2">导出求职面月卡</button><button id="exq1">导出留学面季卡</button><button id="exq2">导出求职面季卡</button><button id="exyp">导出全家桶</button><button id="exyp2">导出双轨会员</button></div>
 <textarea id="exo" readonly></textarea>
 <p class="note">樱答会员码的发货文案：「你的樱答兑换码：{卡密}　打开 https://mianshi.cherrypick.cc/app 用邮箱注册（已有账号直接登录）→「我的」→ 粘贴兑换码。天数从兑换那一刻开始算，一个账号最多 3 台设备。只陪练，不陪考。」</p>
 <p class="note">建议的发货文案：「你的兑换码：{卡密}　使用地址：https://mianshi.cherrypick.cc　请用手机 Safari 或 Chrome 打开，输入兑换码即可开始。有效期从第一次使用开始算（冲刺卡 14 天，季卡 90 天）。只陪练，不陪考。」</p><p class="note">申请面试卡的发货文案：「你的兑换码：{卡密}　使用地址：https://mianshi.cherrypick.cc　微信或手机浏览器打开，输入兑换码即可开始。14 天从第一次使用开始算。题目为高频题型改写，非学校原题；只陪练，不代写申请材料。」</p></section>
@@ -60,13 +60,13 @@ async function call(action,extra){
  const j=await r.json();if(j.error)throw new Error(j.error);return j;
 }
 const show=(el,p)=>p.then(j=>{$(el).textContent=typeof j==="string"?j:JSON.stringify(j,null,1)}).catch(e=>{$(el).textContent="出错："+e.message});
-const DEF={ypap30:[30,600],ypjob30:[30,600],ypap90:[90,600],ypjob90:[90,600],ypall90:[90,600],interview:[14,400],ivseason:[90,1500],ivtrial:[3,20],apply:[14,400],aptrial:[3,20]};
+const DEF={ypap30:[30,600],ypjob30:[30,600],ypap90:[90,600],ypjob90:[90,600],ypall90:[90,600],ypall30:[30,600],interview:[14,400],ivseason:[90,1500],ivtrial:[3,20],apply:[14,400],aptrial:[3,20]};
 document.querySelectorAll("input[name=k]").forEach(r=>r.onchange=()=>{const [d,c]=DEF[r.value];$("#d").value=d;$("#cap").value=c});
 const seat=j=>{$("#seatInfo").textContent=`春招季卡：共 ${j.seats} 席，已激活 ${j.taken}，已生成 ${j.made}（含未激活），首页显示剩余 ${j.left}。`;$("#seats").value=j.seats};
 $("#saveSeats").onclick=()=>call("setSeason",{seats:$("#seats").value}).then(j=>{seat(j);$("#out3").textContent="已保存"}).catch(e=>{$("#out3").textContent="出错："+e.message});
 $("#mk").onclick=()=>show("#out",call("create",{kind:document.querySelector("input[name=k]:checked").value,count:$("#n").value,days:$("#d").value,cap:$("#cap").value,note:$("#note").value,activate:$("#act").checked}).then(j=>j.codes.join("\n")+"\n\n有效期："+j.expires));
 const exf=k=>call("export",{kind:k}).then(j=>{$("#exo").value=j.codes.join("\n")||"（没有未使用的码，先在上面生成）"}).catch(e=>{$("#exo").value="出错："+e.message});
-$("#exi").onclick=()=>exf("interview");$("#exm1").onclick=()=>exf("ypap30");$("#exm2").onclick=()=>exf("ypjob30");$("#exq1").onclick=()=>exf("ypap90");$("#exq2").onclick=()=>exf("ypjob90");$("#exyp").onclick=()=>exf("ypall90");
+$("#exi").onclick=()=>exf("interview");$("#exm1").onclick=()=>exf("ypap30");$("#exm2").onclick=()=>exf("ypjob30");$("#exq1").onclick=()=>exf("ypap90");$("#exq2").onclick=()=>exf("ypjob90");$("#exyp").onclick=()=>exf("ypall90");$("#exyp2").onclick=()=>exf("ypall30");
 $("#uls").onclick=()=>call("users").then(j=>{$("#ulist").innerHTML=`<table><tr><th>ID</th><th>邮箱</th><th>注册</th><th>留学面到期</th><th>求职面到期</th><th>付费</th><th>设备</th><th>邀请人</th><th>邀请成功</th></tr>`+j.rows.map(r=>`<tr><td>${r.id}</td><td>${esc(r.email)}</td><td>${r.created}</td><td>${r.ap}</td><td>${r.job}</td><td>${r.paid?"是":""}</td><td>${r.devices}</td><td>${r.ref}</td><td>${r.invited}</td></tr>`).join("")+"</table>"}).catch(e=>{$("#ulist").textContent="出错："+e.message});
 $("#ureset").onclick=()=>show("#uout",call("userReset",{email:$("#uem").value}).then(j=>"临时密码："+j.temp+"\n发给学员，让他登录后在「我的」里改密码。"));
 $("#udev").onclick=()=>show("#uout",call("userDevices",{email:$("#uem").value}).then(()=>"已清空这个账号的所有设备，学员重新登录即可"));
@@ -75,7 +75,7 @@ $("#cp").onclick=()=>{navigator.clipboard.writeText($("#exo").value).then(()=>{$
 $("#ext").onclick=()=>show("#out2",call("extend",{code:$("#c").value,days:$("#ed").value}));
 $("#unb").onclick=()=>show("#out2",call("unbind",{code:$("#c").value}));
 $("#dis").onclick=()=>show("#out2",call("disable",{code:$("#c").value}));
-$("#ls").onclick=()=>call("list").then(j=>{$("#list").innerHTML=`<table><tr><th>兑换码</th><th>类型</th><th>到期</th><th>已用次数</th><th>设备</th><th>备注</th><th>状态</th></tr>`+j.rows.map(r=>`<tr><td>${esc(r.code)}</td><td>${({ypap30:"留学面月卡",ypjob30:"求职面月卡",ypap90:"留学面季卡",ypjob90:"求职面季卡",ypall90:"全家桶",ivtrial:"体验码",interview:"冲刺卡",ivseason:"季卡",apply:"申请面试卡",aptrial:"申请面试体验"})[r.kind]||r.kind}</td><td>${esc(r.exp)}</td><td>${esc(r.turns)}/${esc(r.cap)}</td><td>${esc(r.devices)}</td><td>${esc(r.note||"")}</td><td>${r.disabled?"停用":"正常"}</td></tr>`).join("")+"</table>"}).catch(e=>{$("#list").textContent="出错："+e.message});
+$("#ls").onclick=()=>call("list").then(j=>{$("#list").innerHTML=`<table><tr><th>兑换码</th><th>类型</th><th>到期</th><th>已用次数</th><th>设备</th><th>备注</th><th>状态</th></tr>`+j.rows.map(r=>`<tr><td>${esc(r.code)}</td><td>${({ypap30:"留学面月卡",ypjob30:"求职面月卡",ypap90:"留学面季卡",ypjob90:"求职面季卡",ypall90:"全家桶",ypall30:"双轨会员",ivtrial:"体验码",interview:"冲刺卡",ivseason:"季卡",apply:"申请面试卡",aptrial:"申请面试体验"})[r.kind]||r.kind}</td><td>${esc(r.exp)}</td><td>${esc(r.turns)}/${esc(r.cap)}</td><td>${esc(r.devices)}</td><td>${esc(r.note||"")}</td><td>${r.disabled?"停用":"正常"}</td></tr>`).join("")+"</table>"}).catch(e=>{$("#list").textContent="出错："+e.message});
 const loadSeat=()=>call("getSeason").then(seat).catch(()=>{});
 $("#pw").onchange=loadSeat;if($("#pw").value)loadSeat();
 $("#mk").addEventListener("click",()=>setTimeout(loadSeat,1500));

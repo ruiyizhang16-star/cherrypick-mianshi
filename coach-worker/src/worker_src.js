@@ -25,7 +25,7 @@ const REVIEW_GAPS = [1, 3, 7, 21];
 // __YP_BANK__
 // __YP_PROGS__
 // __YP_SERVER__
-const DEFAULT_COHORT = { name: "第 1 期内测", seats: 30, buy: "小红书主页店铺下单，自动发兑换码" };
+const DEFAULT_COHORT = { name: "第 1 期内测", seats: 30, buy: "小红书 / 抖音主页店铺下单，自动发兑换码" };
 
 const LEVELS = {
   A2: "Use simple, short sentences and common words. Be very patient.",
@@ -388,7 +388,7 @@ Give 3-5 corrections, prioritising errors that change meaning or sound rude/unna
 
 // ---------- 后台 /admin ----------
 const ALPH = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-const newCode = (kind) => ({ trial: "TRY-", interview: "IV-", ivtrial: "IVT-", ivseason: "IVS-", apply: "AP-", aptrial: "APT-", ypap30: "APM-", ypjob30: "IVM-", ypap90: "APQ-", ypjob90: "IVQ-", ypall90: "YP-" }[kind] || "LX-") + [...crypto.getRandomValues(new Uint8Array(8))].map((x) => ALPH[x % ALPH.length]).join("");
+const newCode = (kind) => ({ trial: "TRY-", interview: "IV-", ivtrial: "IVT-", ivseason: "IVS-", apply: "AP-", aptrial: "APT-", ypap30: "APM-", ypjob30: "IVM-", ypap90: "APQ-", ypjob90: "IVQ-", ypall90: "YP-", ypall30: "YP2-" }[kind] || "LX-") + [...crypto.getRandomValues(new Uint8Array(8))].map((x) => ALPH[x % ALPH.length]).join("");
 
 async function handleAdmin(req, env, iv) {
   const b = await req.json();

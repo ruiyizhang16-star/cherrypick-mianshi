@@ -1,12 +1,12 @@
 // ===== 面试冲刺站（mianshi.cherrypick.cc）=====
 // 码：interview(IV-) 冲刺卡 14 天；ivseason(IVS-) 春招季卡 90 天、限席位；ivtrial(IVT-) 体验 1 次
 // 只陪练，不陪考：不做面试中的实时辅助
-const IV_KINDS = ["interview", "ivseason", "ivtrial", "apply", "aptrial", "ypap30", "ypjob30", "ypap90", "ypjob90", "ypall90"]; // yp* = 樱答会员码，只能兑换到账号
+const IV_KINDS = ["interview", "ivseason", "ivtrial", "apply", "aptrial", "ypap30", "ypjob30", "ypap90", "ypjob90", "ypall90", "ypall30"]; // yp* = 樱答会员码，只能兑换到账号
 const IV_MODEL = "gemini-3.5-flash-lite"; // 实测中文比 flash-lite-latest 稳；不可用时自动退回
 const lines = (t) => { const o = {}; for (const l of String(t).split(/\r?\n/)) { const m = l.match(/^[\s*#-]*([A-Z]+\d?)\**\s*[:：]\s*(.*)$/); if (m && !(m[1] in o)) o[m[1]] = m[2].replace(/\*+$/, "").trim(); } return o; };
 const zh = (x, n) => s(x, n).replace(/\\u(?![0-9a-fA-F]{4})/g, "").replace(/[\uFFFD\u2022]+/g, "");
 const DEFAULT_SEASON = { name: "春招季卡", seats: 50 };
-const IV_BUY = { zh: "小红书主页店铺下单，自动发兑换码", en: "Order in the Xiaohongshu shop on our profile — the code is sent automatically." };
+const IV_BUY = { zh: "小红书 / 抖音主页店铺下单，自动发兑换码", en: "Order in our Xiaohongshu / Douyin shop — the code is sent automatically." };
 const JOB_LIMIT = { ivtrial: 1, interview: 3, ivseason: 10, aptrial: 1, apply: 3 };
 
 // 评分要点：k, 中文名, 英文名, 中文说明, 英文说明, 例句

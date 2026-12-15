@@ -240,7 +240,7 @@ summary{cursor:pointer;font-family:var(--serif);letter-spacing:.06em}
    <p id="lmsg" class="note"></p>
    <p class="note" id="buy"></p>
   </div>
-  <p class="note">请用手机自带的 Safari 或 Chrome 打开（在微信、小红书里请点右上角「在浏览器打开」），才能语音作答。<span class="ko">只用 AI 练口语，不代写任何作业。</span><span class="ivo">只陪练，不陪考：不提供面试中的实时辅助。请不要输入公司机密或证件号等隐私信息。</span></p>
+  <p class="note">请用手机自带的 Safari 或 Chrome 打开（在微信、小红书、抖音里请点右上角「在浏览器打开」），才能语音作答。<span class="ko">只用 AI 练口语，不代写任何作业。</span><span class="ivo">只陪练，不陪考：不提供面试中的实时辅助。请不要输入公司机密或证件号等隐私信息。</span></p>
   <p class="foot">Speak first. Then get better. — Cherry</p>
   <!--SEO-->
  </section>
@@ -658,7 +658,7 @@ async function loadBook(){
 function ivNote(t){$("#ivMsg").textContent=t;$("#ivMsg").classList.remove("hide")}
 function ivOpen(id,keepQ){
  const c=IVD.find(x=>x.id===id);if(!c)return;
- if(!c.open){ivNote(`「${c.title}」是面试冲刺包专享。${$("#buy").textContent||"小红书主页店铺下单"}，购买面试冲刺包（14 天）即可解锁全部面试场景。`);return}
+ if(!c.open){ivNote(`「${c.title}」是面试冲刺包专享。${$("#buy").textContent||"小红书 / 抖音主页店铺下单"}，购买面试冲刺包（14 天）即可解锁全部面试场景。`);return}
  if((KIND==="trial"||KIND==="ivtrial")&&ivRuns>=1&&!keepQ){ivNote("试用码可以完整体验 1 次限时面试，你已经体验过了。想继续练，可以购买面试冲刺包（14 天）。");return}
  const qi=keepQ&&iv?iv.qi:Math.floor(Math.random()*c.questions.length);
  iv={id,c,qi,round:keepQ?2:1,phase:"ready",r1:keepQ&&iv?iv.r1:null,text:""};

@@ -1,19 +1,19 @@
 // ===== 樱答（mianshi.cherrypick.cc）：账号 + 公开页面 =====
-// 一个账号两条线：留学面（ap）和求职面（job）。兑换码充值到账号，最多 3 台设备，邀请好友双方各 +7 天。
+// 一个账号两条线：留学面（ap）和求职面（job）。兑换码充值到账号，最多 3 台设备，邀请好友双方各 +14 天。
 // 练习接口沿用 handleIV：账号在练习数据里的身份是 "U<id>"（兑换码都带短横线，不会撞）。
-const YP_MAX_DEV = 3, YP_ON_DEV = 2, YP_ON_MS = 10 * 60 * 1000, YP_RM_PER_WEEK = 2, YP_INV_DAYS = 7, YP_INV_MONTH = 10;
+const YP_MAX_DEV = 3, YP_ON_DEV = 2, YP_ON_MS = 10 * 60 * 1000, YP_RM_PER_WEEK = 2, YP_INV_DAYS = 14, YP_INV_MONTH = 10;
 const YP_FREE_CAP = 40, YP_PAID_CAP = 600; // 每月 AI 次数：免费 / 会员
 // 码的类型 → 给哪条线加多少天（days 为空 = 用码自己的 days）
-const YP_GRANT = { interview: ["job"], ivseason: ["job"], apply: ["ap"], ypap30: ["ap"], ypjob30: ["job"], ypap90: ["ap"], ypjob90: ["job"], ypall90: ["ap", "job"] };
-const YP_KIND_DAYS = { interview: 14, ivseason: 90, apply: 14, ypap30: 30, ypjob30: 30, ypap90: 90, ypjob90: 90, ypall90: 90 };
-// 价格：只在这里改，页面和后台都读这里（待 cc 最终确认）
+const YP_GRANT = { interview: ["job"], ivseason: ["job"], apply: ["ap"], ypap30: ["ap"], ypjob30: ["job"], ypap90: ["ap"], ypjob90: ["job"], ypall90: ["ap", "job"], ypall30: ["ap", "job"] };
+const YP_KIND_DAYS = { interview: 14, ivseason: 90, apply: 14, ypap30: 30, ypjob30: 30, ypap90: 90, ypjob90: 90, ypall90: 90, ypall30: 30 };
+// 价格：只在这里改，页面、爱发电和后台都读这里（cc 12-16 定：只卖 3 个月度方案，和爱发电一致）。
+// 旧的冲刺卡 / 季卡 / 全家桶兑换码（IV- AP- APQ- IVQ- YP-）照样能兑换，只是不再上架。
 const YP_PLANS = [
-  { id: "sprint", name: "冲刺卡", price: "29.9", days: 14, lines: 1, note: "面试前两周集中练", kinds: { ap: "apply", job: "interview" }, prefix: "AP- / IV-" },
-  { id: "month", name: "月卡", price: "49", days: 30, lines: 1, note: "边申请边练，最常选", kinds: { ap: "ypap30", job: "ypjob30" }, prefix: "APM- / IVM-", hot: true },
-  { id: "season", name: "季卡", price: "99", days: 90, lines: 1, note: "覆盖一整个申请季或招聘季", kinds: { ap: "ypap90", job: "ypjob90" }, prefix: "APQ- / IVQ-" },
-  { id: "all", name: "全家桶", price: "149", days: 90, lines: 2, note: "留学面 + 求职面都能用", kinds: { all: "ypall90" }, prefix: "YP-" },
+  { id: "job", name: "樱答 · 求职版", price: "49", days: 30, lines: 1, fix: "job", note: "求职面每月加 30 天", kinds: { job: "ypjob30" }, prefix: "IVM-" },
+  { id: "ap", name: "樱答 · 留学版", price: "49", days: 30, lines: 1, fix: "ap", note: "留学面每月加 30 天", kinds: { ap: "ypap30" }, prefix: "APM-" },
+  { id: "all", name: "双轨会员", price: "69", days: 30, lines: 2, fix: "all", note: "留学面 + 求职面各加 30 天", kinds: { all: "ypall30" }, prefix: "YP2-", hot: true },
 ];
-const YP_BUY = "小红书搜索「Cherry Pick 樱答」进店下单，自动发兑换码；登录后在「我的」里兑换。";
+const YP_BUY = "小红书 / 抖音搜索「Cherry Pick 樱答」，进店下单自动发兑换码；登录后在「我的」里兑换。";
 
 let YP_READY = false; // 每个 Worker 实例只建一次表
 async function ypInit(env) {
@@ -75,7 +75,7 @@ const devFull = (u, now) => ({ error: `这个账号已经登录了 ${YP_MAX_DEV}
   devices: JSON.parse(u.devices || "[]").map((d) => ({ id: d.id.slice(0, 10), name: d.name, at: day(d.at) })), rmLeft: rmLeft(u, now) });
 const rmLeft = (u, now) => YP_RM_PER_WEEK - JSON.parse(u.rmlog || "[]").filter((t) => now - t < 7 * DAY).length;
 async function rmDevice(env, u, short, now) {
-  if (rmLeft(u, now) <= 0) throw new Error(`这 7 天已经移除过 ${YP_RM_PER_WEEK} 次设备了。确实需要换设备，请在小红书私信 Cherry Pick。`);
+  if (rmLeft(u, now) <= 0) throw new Error(`这 7 天已经移除过 ${YP_RM_PER_WEEK} 次设备了。确实需要换设备，请在小红书 / 抖音私信 Cherry Pick。`);
   const list = JSON.parse(u.devices || "[]"), d = list.find((x) => x.id.slice(0, 10) === short);
   if (!d) throw new Error("没有找到这台设备，刷新后再试");
   const log = JSON.parse(u.rmlog || "[]").filter((t) => now - t < 7 * DAY); log.push(now);
@@ -90,7 +90,7 @@ async function addDays(env, uid, lines, days, now) {
   await env.DB.prepare("UPDATE yp_users SET ap_exp=?, iv_exp=? WHERE id=?").bind(ap, iv, uid).run();
 }
 
-// 第一次付费（兑换码或爱发电）：标记付费；有邀请人的话双方各 +7 天（邀请人每月最多 10 次）
+// 第一次付费（兑换码或爱发电）：标记付费；有邀请人的话双方各 +14 天（邀请人每月最多 10 次）
 async function ypFirstPaid(env, u, lines, now) {
   if (u.paid) return 0;
   await env.DB.prepare("UPDATE yp_users SET paid=1 WHERE id=?").bind(u.id).run();
@@ -110,11 +110,8 @@ async function ypFirstPaid(env, u, lines, now) {
 // （也兼容旧写法 {"month":"方案ID"}，价格就用 YP_PLANS 里的。）只配了的套餐才会出现在「我的 → 开通会员」。
 // 爱发电「订阅方案」按月卖，买家可以一次买几个月：每个月加 30 天（订单里的 month）。「售卖方案」按套餐自己的天数 × 件数。
 // 爱发电的 Webhook 没有签名，所以收到通知后一律用订单号回查爱发电 API，金额和状态对了才加天数；同一订单只加一次。
-// 爱发电上的 3 个订阅方案（cc 12-16 定）：每个只加对应的那条线，不用学员再选。价格以爱发电为准，这里只用来显示和对账。
-const AFD_DEF = { job: { name: "樱答 · 求职版", fix: "job", price: "49", days: 30, lines: 1, note: "求职面加 30 天 / 月" },
-  ap: { name: "樱答 · 留学版", fix: "ap", price: "49", days: 30, lines: 1, note: "留学面加 30 天 / 月" },
-  all: { name: "双轨会员", fix: "all", price: "69", days: 30, lines: 2, note: "留学面 + 求职面各加 30 天 / 月", hot: true } };
-const afdDef = (k) => (AFD_DEF[k] ? { id: k, ...AFD_DEF[k] } : YP_PLANS.find((p) => p.id === k) || null);
+// 爱发电上的 3 个订阅方案就是 YP_PLANS 那 3 个（键 job / ap / all），每个只加对应的那条线，不用学员再选。
+const afdDef = (k) => YP_PLANS.find((p) => p.id === k) || null;
 const afdCfg = (env) => { let c = {}; try { c = JSON.parse(env.AFDIAN_PLANS || "{}") || {}; } catch (e) {} const o = {};
   for (const [k, v] of Object.entries(c)) { const id = typeof v === "string" ? v : v && v.id; if (id && afdDef(k)) o[k] = { id: String(id), price: v && v.price ? String(v.price) : "" }; } return o; };
 const afdPlans = (env) => Object.fromEntries(Object.entries(afdCfg(env)).map(([k, v]) => [k, v.id]));
@@ -271,7 +268,7 @@ async function ypAccount(req, env, path, p, now) {
   if (path === "/api/yp/forgot") { // 发验证码：同一邮箱 60 秒 1 次、每天 5 次；不告诉别人这个邮箱有没有注册
     const email = normEmail(p.email);
     if (!okEmail(email)) return err("邮箱格式不对");
-    if (!mailReady(env)) return err("找回密码的邮件服务还没开通，请先在小红书私信 Cherry Pick 重置");
+    if (!mailReady(env)) return err("找回密码的邮件服务还没开通，请先在小红书 / 抖音私信 Cherry Pick 重置");
     const u = await env.DB.prepare("SELECT id, rc_log FROM yp_users WHERE email=?").bind(email).first();
     const ok = json({ ok: true, wait: 60 });
     if (!u) return ok;
@@ -367,7 +364,7 @@ async function ypAccount(req, env, path, p, now) {
   }
   // 爱发电：生成付款链接（链接里带「YP-邀请码-线」，付款后自动认出是谁）
   if (path === "/api/yp/buy") {
-    if (!afdOn(env)) return err("网页付款还没开通，请先在小红书下单兑换码");
+    if (!afdOn(env)) return err("网页付款还没开通，请先在小红书 / 抖音下单兑换码");
     const ids = afdPlans(env), plan = ids[p.plan] ? afdDef(p.plan) : null;
     if (!plan || !ids[plan.id]) return err("没有这个套餐");
     const line = plan.fix || (plan.lines === 2 ? "all" : p.line === "ap" ? "ap" : "job"), tag = `YP-${u.inv}-${line}`;
@@ -549,16 +546,16 @@ ${Object.entries(byTy).map(([ty, arr]) => `<h3 class="tyh">${H(YP_TYN[ty] || ty)
 }
 
 function ypPricing(url, env) {
-  const buyTxt = afdOn(env) ? "注册登录后，在「我的」里选套餐直接付款（爱发电，支持微信和支付宝），付完天数自动到账。也可以在小红书搜「Cherry Pick 樱答」下单兑换码。" : YP_BUY;
-  const body = `<section class="wrap pagehead"><p class="crumb"><a href="/">樱答</a> / 会员</p><h1>会员价格</h1><p class="lead">注册就有免费体验。付费是一次性买天数，不会自动续费；到期前再买，天数会接着往后加。</p></section>
+  const buyTxt = afdOn(env) ? "注册登录后，在「我的」里选套餐直接付款（爱发电，支持微信和支付宝），付完天数自动到账。也可以在小红书 / 抖音搜「Cherry Pick 樱答」下单兑换码。" : YP_BUY;
+  const body = `<section class="wrap pagehead"><p class="crumb"><a href="/">樱答</a> / 会员</p><h1>会员价格</h1><p class="lead">注册就有免费体验。会员按月买，一次可以买几个月；到期前再买，天数会接着往后加。</p></section>
 <section class="wrap band"><div class="plans">
 <div class="plan"><h2>免费体验</h2><p class="price">0<small>元</small></p><ul><li>留学面 5 次打分，正好一套 Kira 全真模拟</li><li>求职面 3 次打分</li><li>上传简历出题 1 次，贴 JD 出题 1 次</li><li>全部题库和面经规律都能看</li></ul><a class="btn btn-line" href="/app#/signup">免费注册</a></div>
-${YP_PLANS.map((p) => `<div class="plan${p.hot ? " plan-hot" : ""}"><h2>${H(p.name)}</h2><p class="price">${H(p.price)}<small>元 / ${p.days} 天</small></p><ul><li>${p.lines === 2 ? "留学面和求职面都能用" : "留学面或求职面任选一条"}</li><li>${H(p.note)}</li><li>每月 ${YP_PAID_CAP} 次 AI 打分和出题</li><li>${p.lines === 2 ? "两条线各存 3 个申请项目 / 目标岗位" : "最多同时存 3 个申请项目或目标岗位"}</li></ul><span class="plan-code">兑换码前缀 ${H(p.prefix)}</span></div>`).join("")}
+${YP_PLANS.map((p) => `<div class="plan${p.hot ? " plan-hot" : ""}"><h2>${H(p.name)}</h2><p class="price">${H(p.price)}<small>元 / 月</small></p><ul><li>${H(p.note)}</li><li>每月 ${YP_PAID_CAP} 次 AI 打分和出题</li><li>${p.lines === 2 ? "两条线各存 3 个申请项目 / 目标岗位" : "最多同时存 3 个申请项目或目标岗位"}</li></ul><span class="plan-code">兑换码前缀 ${H(p.prefix)}</span></div>`).join("")}
 </div>
 <div class="rules"><h2 class="h2">怎么买、怎么用</h2><ol class="flow small"><li><b>下单</b><span>${H(buyTxt)}</span></li><li><b>兑换</b><span>登录后打开「我的」，粘贴兑换码，天数立刻加到账号上。</span></li><li><b>多设备</b><span>一个账号最多登录 ${YP_MAX_DEV} 台设备（比如手机、电脑、平板），同一时间最多 ${YP_ON_DEV} 台在练习，满了可以自己移除旧设备，每 7 天最多 ${YP_RM_PER_WEEK} 次。</span></li></ol>
 <h2 class="h2">邀请好友</h2><p class="sub">在「我的」里复制你的邀请链接。好友用它注册，并第一次兑换付费码后，你们俩各加 ${YP_INV_DAYS} 天（每人每月最多奖励 ${YP_INV_MONTH} 次）。</p>
 <p class="sub">以前买的 IV- / IVS- / AP- 兑换码也能兑换到账号里，剩余天数和练习记录会一起搬过来。</p></div></section>`;
-  return ypPage(url, { title: "会员价格 | 樱答 AI 面试陪练", desc: `樱答会员：冲刺卡 ${YP_PLANS[0].price} 元 / 14 天，月卡 ${YP_PLANS[1].price} 元，季卡 ${YP_PLANS[2].price} 元，全家桶 ${YP_PLANS[3].price} 元。注册免费体验，一个账号 ${YP_MAX_DEV} 台设备，邀请好友各得 ${YP_INV_DAYS} 天。`, path: "/pricing", body, active: "price", ld: [ORG_LD(url), { "@context": "https://schema.org", "@type": "Product", name: "樱答 AI 面试陪练会员", brand: "Cherry Pick", offers: YP_PLANS.map((p) => ({ "@type": "Offer", name: p.name, price: p.price, priceCurrency: "CNY" })) }] });
+  return ypPage(url, { title: "会员价格 | 樱答 AI 面试陪练", desc: `樱答会员：${YP_PLANS.map((p) => p.name + " " + p.price + " 元 / 月").join("，")}。注册免费体验，一个账号 ${YP_MAX_DEV} 台设备，邀请好友各得 ${YP_INV_DAYS} 天。`, path: "/pricing", body, active: "price", ld: [ORG_LD(url), { "@context": "https://schema.org", "@type": "Product", name: "樱答 AI 面试陪练会员", brand: "Cherry Pick", offers: YP_PLANS.map((p) => ({ "@type": "Offer", name: p.name, price: p.price, priceCurrency: "CNY" })) }] });
 }
 const YP_FAQ = [
   ["樱答是什么？", "樱答是 Cherry Pick 出品的 AI 英文面试陪练，有两条线：留学面（港新英美加硕士申请面试）和求职面（海外实习和全职英文面试）。一个账号两条线都能用。"],
@@ -585,7 +582,7 @@ function ypLlms(url) {
 ## 主要页面
 - [留学面题库](${o}/liuxue): 商科、工科、传媒社科、教育、法学、设计的硕士申请面试高频题和面经规律
 - [求职面题库](${o}/qiuzhi): 投行、四大、咨询、数据、软件、产品、市场的英文面试高频题
-- [会员价格](${o}/pricing): 免费体验；冲刺卡 ${YP_PLANS[0].price} 元 / 14 天；月卡 ${YP_PLANS[1].price} 元；季卡 ${YP_PLANS[2].price} 元；全家桶 ${YP_PLANS[3].price} 元 / 90 天
+- [会员价格](${o}/pricing): 免费体验；${YP_PLANS.map((p) => p.name + " " + p.price + " 元 / 月（" + p.note + "）").join("；")}
 - [常见问题](${o}/faq)
 
 ## 按专业的题库页
