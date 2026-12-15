@@ -530,8 +530,9 @@ const REG_ZH = { hk: "香港", sg: "新加坡", uk: "英国", us: "美国", ca: 
 function progBlock(F) {
   const ps = YP_PROGS.filter((p) => p.fid === F.id);
   if (!ps.length) return "";
-  return `<section class="wrap band"><h2 class="h2">这个方向的热门项目</h2><p class="sub">选一个项目，樱答会读它的官网介绍和你的简历，出 7 道这个项目最可能问你的题。信息整理自各校官网（${YP_PROGS_CHECKED} 核对），以学校最新公布为准。</p>
-<ul class="progs">${ps.map((p) => `<li><div><b>${H(p.sz)} · ${H(p.zh)}</b><span lang="en">${H(p.school)} ${H(p.name)}</span><small>${H(REG_ZH[p.reg] || "")} · ${H(p.dur)}${p.iv ? " · " + H(p.iv) : ""}</small></div><span class="pact"><a href="${H(p.url)}" rel="nofollow noopener" target="_blank">官网</a><a class="btn btn-ink btn-sm" href="/app#/new/ap/${p.id}">用它出题</a></span></li>`).join("")}</ul></section>`;
+  const regs = ["us", "uk", "hk", "sg", "ca"].filter((r) => ps.some((p) => p.reg === r));
+  return `<section class="wrap band"><h2 class="h2">这个方向的热门项目</h2><p class="sub">按地区列出。选一个项目，樱答会读它的官网介绍、申请要求和你的简历，出 7 道这个项目最可能问你的题。信息整理自各校官网，每条标了核对月份，以学校最新公布为准。</p>
+${regs.map((r) => `<h3 class="tyh">${H(REG_ZH[r])}</h3><ul class="progs">${ps.filter((p) => p.reg === r).map((p) => `<li><div><b>${H(p.sz)} · ${H(p.zh)}</b><span lang="en">${H(p.school)} ${H(p.name)}</span><small>${H(p.dur)}${p.iv ? " · " + H(p.iv) : ""} · 核对于 ${H(p.ck || YP_PROGS_CHECKED)}</small></div><span class="pact"><a href="${H(p.url)}" rel="nofollow noopener" target="_blank">官网</a><a class="btn btn-ink btn-sm" href="/app#/new/ap/${p.id}">用它出题</a></span></li>`).join("")}</ul>`).join("")}</section>`;
 }
 function ypFieldPage(url, F) {
   const isAp = F.line === "ap", lp = isAp ? "/liuxue" : "/qiuzhi";
@@ -553,7 +554,7 @@ function ypPricing(url, env) {
   const body = `<section class="wrap pagehead"><p class="crumb"><a href="/">樱答</a> / 会员</p><h1>会员价格</h1><p class="lead">注册就有免费体验。会员按月买，一次可以买几个月；到期前再买，天数会接着往后加。</p></section>
 <section class="wrap band"><div class="plans">
 <div class="plan"><h2>免费体验</h2><p class="price">0<small>元</small></p><ul><li>留学面 5 次打分，正好一套 Kira 全真模拟</li><li>求职面 3 次打分</li><li>上传简历出题 1 次，贴 JD 出题 1 次</li><li>全部题库和面经规律都能看</li></ul><a class="btn btn-line" href="/app#/signup">免费注册</a></div>
-${YP_PLANS.map((p) => `<div class="plan${p.hot ? " plan-hot" : ""}"><h2>${H(p.name)}</h2><p class="price">${H(p.price)}<small>元 / 月</small></p><ul><li>${H(p.note)}</li><li>每月 ${YP_PAID_CAP} 次 AI 打分和出题</li><li>${p.lines === 2 ? "两条线各存 3 个申请项目 / 目标岗位" : "最多同时存 3 个申请项目或目标岗位"}</li></ul><span class="plan-code">兑换码前缀 ${H(p.prefix)}</span></div>`).join("")}
+${YP_PLANS.map((p) => `<div class="plan${p.hot ? " plan-hot" : ""}"><h2>${H(p.name)}</h2><p class="price">${H(p.price)}<small>元 / 月</small></p><ul><li>${H(p.note)}</li><li>每月 ${YP_PAID_CAP} 次 AI 打分和出题</li><li>${p.lines === 2 ? "申请项目最多存 30 个，目标岗位 3 个" : p.id === "ap" ? "申请项目最多同时存 30 个" : "目标岗位最多同时存 3 个"}</li></ul><span class="plan-code">兑换码前缀 ${H(p.prefix)}</span></div>`).join("")}
 </div>
 <div class="rules"><h2 class="h2">怎么买、怎么用</h2><ol class="flow small"><li><b>下单</b><span>${H(buyTxt)}</span></li><li><b>兑换</b><span>登录后打开「我的」，粘贴兑换码，天数立刻加到账号上。</span></li><li><b>多设备</b><span>一个账号最多登录 ${YP_MAX_DEV} 台设备（比如手机、电脑、平板），同一时间最多 ${YP_ON_DEV} 台在练习，满了可以自己移除旧设备，每 7 天最多 ${YP_RM_PER_WEEK} 次。</span></li></ol>
 <h2 class="h2">邀请好友</h2><p class="sub">在「我的」里复制你的邀请链接。好友用它注册，并第一次兑换付费码后，你们俩各加 ${YP_INV_DAYS} 天（每人每月最多奖励 ${YP_INV_MONTH} 次）。</p>
@@ -627,7 +628,7 @@ function ypSitemap(url) {
 }
 // 练习 App 用到的静态数据（题库、题型、地区、评分要点），注入到 /app 页面里，省一次请求
 function ypAppData(env) {
-  return { bank: YP_BANK, progs: YP_PROGS, progsChecked: YP_PROGS_CHECKED, coChk: YP_CO_CHK, cats: YP_CATS, ty: YP_TY, tyn: YP_TYN, plans: YP_PLANS, buy: YP_BUY, maxDev: YP_MAX_DEV, invDays: YP_INV_DAYS,
+  return { bank: YP_BANK, progN: YP_PROGS.length, coChk: YP_CO_CHK, cats: YP_CATS, ty: YP_TY, tyn: YP_TYN, plans: YP_PLANS, buy: YP_BUY, maxDev: YP_MAX_DEV, invDays: YP_INV_DAYS,
     regs: Object.entries(AP_REG).map(([id, r]) => ({ id, t: r.t, place: r.place, kp: r.kp, ks: r.ks, f: r.f })), rubs: Object.fromEntries(Object.keys(ALLRUB).map((k) => [k, rubOut(k)])),
     scn: Object.entries(SCN).map(([id, c]) => ({ id, t: c.t, secs: c.secs, prep: c.prep, rub: c.rub, questions: c.questions })), afd: afdOn(env), afdPlans: afdOn(env) ? afdList(env) : [], google: googleOn(env) };
 }
@@ -642,6 +643,7 @@ async function ypRoute(req, env, url) {
     if (P === "/faq") return ypFaq(url);
     if (P === "/privacy" || P === "/terms") return ypLegal(url, P.slice(1));
     { const m = P.match(/^\/bank\/([a-z0-9-]{3,24})$/); if (m) { const F = ypField(m[1]); if (F) return ypFieldPage(url, F); } }
+    if (P === "/progs.json") return new Response(JSON.stringify({ checked: YP_PROGS_CHECKED, progs: YP_PROGS }), { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "public, max-age=3600" } });
     if (P === "/app") return new Response(YP_APP_HTML.replace("/*__YP_DATA__*/", "window.YP=" + JSON.stringify(ypAppData(env)).replace(/</g, "\\u003c") + ";"), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache", "x-robots-tag": "noindex" } });
     if (P === "/classic") return new Response(IV_HTML, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache", "x-robots-tag": "noindex" } });
     if (P === "/auth/google" || P === "/auth/google/cb") return await googleRoute(req, env, url);

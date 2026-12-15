@@ -42,6 +42,6 @@ const B='http://mianshi.cherrypick.cc';
  console.log('deeplink picked:',await p.inputValue('#pProg'),await p.inputValue('#pSchool'));
  // 公开题库页
  await p.goto(B+'/bank/ap-fin');await p.waitForTimeout(500);
- await p.locator('.progs').scrollIntoViewIfNeeded();await p.screenshot({path:OUT+'/f4-bank-progs.png'});
+ await p.locator('.progs').first().scrollIntoViewIfNeeded();await p.screenshot({path:OUT+'/f4-bank-progs.png'});
  console.log('ERRS',errs);await b.close();
 })();
