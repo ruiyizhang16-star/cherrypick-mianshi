@@ -110,11 +110,16 @@ async function ypFirstPaid(env, u, lines, now) {
 // （也兼容旧写法 {"month":"方案ID"}，价格就用 YP_PLANS 里的。）只配了的套餐才会出现在「我的 → 开通会员」。
 // 爱发电「订阅方案」按月卖，买家可以一次买几个月：每个月加 30 天（订单里的 month）。「售卖方案」按套餐自己的天数 × 件数。
 // 爱发电的 Webhook 没有签名，所以收到通知后一律用订单号回查爱发电 API，金额和状态对了才加天数；同一订单只加一次。
+// 爱发电上的 3 个订阅方案（cc 12-16 定）：每个只加对应的那条线，不用学员再选。价格以爱发电为准，这里只用来显示和对账。
+const AFD_DEF = { job: { name: "樱答 · 求职版", fix: "job", price: "49", days: 30, lines: 1, note: "求职面加 30 天 / 月" },
+  ap: { name: "樱答 · 留学版", fix: "ap", price: "49", days: 30, lines: 1, note: "留学面加 30 天 / 月" },
+  all: { name: "樱答 Pro", fix: "all", price: "69", days: 30, lines: 2, note: "留学面 + 求职面各加 30 天 / 月", hot: true } };
+const afdDef = (k) => (AFD_DEF[k] ? { id: k, ...AFD_DEF[k] } : YP_PLANS.find((p) => p.id === k) || null);
 const afdCfg = (env) => { let c = {}; try { c = JSON.parse(env.AFDIAN_PLANS || "{}") || {}; } catch (e) {} const o = {};
-  for (const [k, v] of Object.entries(c)) { const id = typeof v === "string" ? v : v && v.id; if (id && YP_PLANS.some((p) => p.id === k)) o[k] = { id: String(id), price: v && v.price ? String(v.price) : "" }; } return o; };
+  for (const [k, v] of Object.entries(c)) { const id = typeof v === "string" ? v : v && v.id; if (id && afdDef(k)) o[k] = { id: String(id), price: v && v.price ? String(v.price) : "" }; } return o; };
 const afdPlans = (env) => Object.fromEntries(Object.entries(afdCfg(env)).map(([k, v]) => [k, v.id]));
 // 页面上能直接付款的套餐（只列配了方案 ID 的），价格按月
-const afdList = (env) => Object.entries(afdCfg(env)).map(([k, v]) => { const p = YP_PLANS.find((x) => x.id === k); return { id: k, name: p.name, price: v.price || p.price, lines: p.lines, note: p.note, hot: !!p.hot }; });
+const afdList = (env) => Object.entries(afdCfg(env)).map(([k, v]) => { const p = afdDef(k); return { id: k, name: p.name, price: v.price || p.price, lines: p.lines, fix: p.fix || "", note: p.note, hot: !!p.hot }; });
 const afdOn = (env) => !!(env.AFDIAN_USER_ID && env.AFDIAN_TOKEN && Object.keys(afdPlans(env)).length);
 async function md5hex(t) { return hex(await crypto.subtle.digest("MD5", new TextEncoder().encode(t))); }
 async function afdQuery(env, otn) {
@@ -128,9 +133,11 @@ async function afdQuery(env, otn) {
 // 订单 → 哪个套餐：先看方案 ID，再按（原价 ÷ 月数）对价格表
 function afdPlan(env, o) {
   const ids = afdPlans(env), byId = Object.keys(ids).find((k) => ids[k] && ids[k] === o.plan_id);
-  if (byId) return YP_PLANS.find((p) => p.id === byId) || null;
+  if (byId) return afdDef(byId);
+  // 没有方案 ID 时按单价对：只对价格唯一的套餐（求职版和留学版同价，对不出来就留给学员自己领取时选线）
   const amt = Number(o.show_amount || o.total_amount || 0) / afdMonths(o), cfg = afdCfg(env);
-  return YP_PLANS.find((p) => Math.abs(Number((cfg[p.id] && cfg[p.id].price) || p.price) - amt) < 0.01) || null;
+  const hit = Object.keys(cfg).map(afdDef).filter((p) => Math.abs(Number(cfg[p.id].price || p.price) - amt) < 0.01);
+  return hit.length === 1 ? hit[0] : hit.length ? { ...hit[0], fix: "", lines: 1, name: "月卡" } : null;
 }
 const afdMonths = (o) => Math.min(36, Math.max(1, parseInt(o.month, 10) || 1));
 // 这笔订单加几天：订阅方案 = 30 天 × 月数；售卖方案 = 套餐天数 × 件数
@@ -150,7 +157,7 @@ async function afdCredit(env, o, uid, lineHint, now) {
   const done = await env.DB.prepare("SELECT uid FROM yp_afd WHERE otn=?").bind(otn).first();
   if (done && done.uid) return done.uid === uid ? { error: "这笔订单已经加过天数了", dup: true } : { error: "这笔订单已经加到别的账号上了，如有疑问请私信 Cherry Pick" };
   if (!uid) { await env.DB.prepare("INSERT OR IGNORE INTO yp_afd (otn, uid, plan, lines, amount, at) VALUES (?, NULL, ?, '', ?, ?)").bind(otn, plan.id, String(o.total_amount || ""), now).run(); return { pending: true }; }
-  let line = plan.lines === 2 ? "all" : lineHint;
+  let line = plan.fix || (plan.lines === 2 ? "all" : lineHint);
   if (line !== "ap" && line !== "job" && line !== "all") return { error: "请选择要加到留学面还是求职面", needLine: true, plan: plan.id };
   const lines = line === "all" ? ["ap", "job"] : [line];
   const ins = await env.DB.prepare("INSERT INTO yp_afd (otn, uid, plan, lines, amount, at) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(otn) DO UPDATE SET uid=excluded.uid, lines=excluded.lines, at=excluded.at WHERE yp_afd.uid IS NULL").bind(otn, uid, plan.id, lines.join(","), String(o.total_amount || ""), now).run();
@@ -361,9 +368,9 @@ async function ypAccount(req, env, path, p, now) {
   // 爱发电：生成付款链接（链接里带「YP-邀请码-线」，付款后自动认出是谁）
   if (path === "/api/yp/buy") {
     if (!afdOn(env)) return err("网页付款还没开通，请先在小红书下单兑换码");
-    const plan = YP_PLANS.find((x) => x.id === p.plan), ids = afdPlans(env);
+    const ids = afdPlans(env), plan = ids[p.plan] ? afdDef(p.plan) : null;
     if (!plan || !ids[plan.id]) return err("没有这个套餐");
-    const line = plan.lines === 2 ? "all" : p.line === "ap" ? "ap" : "job", tag = `YP-${u.inv}-${line}`;
+    const line = plan.fix || (plan.lines === 2 ? "all" : p.line === "ap" ? "ap" : "job"), tag = `YP-${u.inv}-${line}`;
     const url = `https://afdian.com/order/create?plan_id=${encodeURIComponent(ids[plan.id])}&product_type=0&remark=${encodeURIComponent(tag)}&custom_order_id=${encodeURIComponent(tag)}`;
     return json({ url, tag });
   }

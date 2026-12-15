@@ -14,7 +14,7 @@ AFDIAN_USER_ID=afduser
 AFDIAN_TOKEN=tok123
 GOOGLE_CLIENT_ID=gcid
 GOOGLE_CLIENT_SECRET=gsec
-AFDIAN_PLANS='{"sprint":"p1","month":{"id":"p2","price":"49"},"season":"p3","all":{"id":"p4","price":"69"}}'
+AFDIAN_PLANS='{"job":{"id":"p1","price":"49"},"ap":{"id":"p2","price":"49"},"all":{"id":"p4","price":"69"}}'
 VARS
 pkill -f mock_gemini.js || true; pkill -f "wrangler.*dev" || true; sleep 1
 nohup node $(dirname $0)/mock_gemini.js > /tmp/mock.out 2>&1 &
