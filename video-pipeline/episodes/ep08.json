@@ -1,0 +1,190 @@
+{
+ "id": "ep08",
+ "title": "锐评留学生最常说的6句中式英语",
+ "cover": [
+  "锐评6句中式英语",
+  "第6句我说了三年"
+ ],
+ "series": "锐评",
+ "bgm": "hype",
+ "ai_generated": true,
+ "shots": [
+  {
+   "type": "face",
+   "role": "我",
+   "line": "家人们，锐评留学生最常说的六句中式英语，第六句我说了整整三年。",
+   "fx": {
+    "zoom": "punch",
+    "flash": true
+   },
+   "pops": [
+    {
+     "text": "说了三年",
+     "at": 1.8,
+     "color": "red",
+     "sfx": "dun"
+    }
+   ]
+  },
+  {
+   "type": "card",
+   "text": "1. I very like it",
+   "color": "yellow",
+   "dur": 1.0,
+   "sfx": [
+    "whoosh"
+   ]
+  },
+  {
+   "type": "face",
+   "role": "我",
+   "line": "I very like it. 两分！very 不能直接修饰动词，要说 I really like it.",
+   "pops": [
+    {
+     "text": "2/10",
+     "at": 0.4,
+     "color": "red",
+     "sfx": "buzzer"
+    }
+   ]
+  },
+  {
+   "type": "card",
+   "text": "2. Open the light",
+   "color": "yellow",
+   "dur": 1.0,
+   "sfx": [
+    "whoosh"
+   ]
+  },
+  {
+   "type": "face",
+   "role": "我",
+   "line": "Open the light. 一分。灯又不是罐头，开灯是 turn on the light.",
+   "pops": [
+    {
+     "text": "1/10",
+     "at": 0.4,
+     "color": "red",
+     "sfx": "buzzer"
+    }
+   ],
+   "sfx": [
+    {
+     "name": "badumtss",
+     "at": 2.2
+    }
+   ]
+  },
+  {
+   "type": "card",
+   "text": "3. I want to ask you a question",
+   "color": "yellow",
+   "dur": 1.0,
+   "sfx": [
+    "whoosh"
+   ]
+  },
+  {
+   "type": "face",
+   "role": "我",
+   "line": "I want to ask you a question. 六分，没错，但太正式了。office hours 直接说 Can I ask you something quick?",
+   "pops": [
+    {
+     "text": "6/10",
+     "at": 0.3,
+     "sfx": "ding"
+    }
+   ]
+  },
+  {
+   "type": "card",
+   "text": "4. How to say…",
+   "color": "yellow",
+   "dur": 1.0,
+   "sfx": [
+    "whoosh"
+   ]
+  },
+  {
+   "type": "face",
+   "role": "我",
+   "line": "How to say… 四分。卡壳的时候说 How do you put it, 听起来像在思考，不像在掉线。",
+   "pops": [
+    {
+     "text": "4/10",
+     "at": 0.4,
+     "sfx": "pop"
+    }
+   ]
+  },
+  {
+   "type": "card",
+   "text": "5. Sorry sorry sorry",
+   "color": "yellow",
+   "dur": 1.0,
+   "sfx": [
+    "whoosh"
+   ]
+  },
+  {
+   "type": "face",
+   "role": "我",
+   "line": "Sorry sorry sorry. 三分。别道歉三连了宝，一句 Sorry, could you say that again? 就够了。",
+   "pops": [
+    {
+     "text": "3/10",
+     "at": 0.3,
+     "sfx": "pop"
+    }
+   ]
+  },
+  {
+   "type": "card",
+   "text": "6. My English is poor",
+   "color": "black",
+   "dur": 1.0,
+   "sfx": [
+    "whoosh"
+   ]
+  },
+  {
+   "type": "face",
+   "role": "我",
+   "line": "My English is poor. 零分！不是语法错，是你还没开口，就先给自己判了刑。换成 I'm still working on my English.",
+   "fx": {
+    "zoom": "push"
+   },
+   "pops": [
+    {
+     "text": "0/10",
+     "at": 0.3,
+     "color": "red",
+     "sfx": "dun"
+    },
+    {
+     "text": "先给自己判了刑",
+     "at": 2.5,
+     "dur": 2.5
+    }
+   ]
+  },
+  {
+   "type": "face",
+   "role": "我",
+   "line": "我的观点是，中式英语真的不丢人，不敢开口才最亏。把你最常说的那句发评论区，下期让我的 AI 外教来锐评，它比我毒多了。",
+   "fx": {
+    "tint": "warm"
+   },
+   "pops": [
+    {
+     "text": "下期 AI 外教锐评",
+     "at": 4.0,
+     "color": "red",
+     "sfx": "sparkle"
+    }
+   ]
+  }
+ ],
+ "voice_pitch": 0.91
+}

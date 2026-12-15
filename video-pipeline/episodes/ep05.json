@@ -1,0 +1,26 @@
+{
+  "id": "ep05",
+  "title": "凌晨两点，AI拒绝帮我写essay",
+  "cover": ["凌晨两点", "AI拒绝帮我写"],
+  "series": "留子 AI 学习日记",
+  "bgm": "lofi",
+  "ai_generated": true,
+  "shots": [
+    {"type": "card", "text": "凌晨 2:00", "color": "black", "dur": 1.0, "sfx": ["tick"]},
+    {"type": "face", "role": "我", "fx": {"shake": true}, "line": "还有六个小时 due，我一个字没写。", "pops": [{"text": "due 前 6 小时", "color": "red", "at": 0.3, "sfx": "dun"}]},
+    {"type": "face", "role": "我", "fx": {"zoom": "push"}, "line": "AI，求你，帮我写一篇吧。"},
+    {"type": "face", "role": "AI 外教", "voice": "robot", "fx": {"tint": "ai", "zoom": "punch"}, "line": "我不写。但我可以问你三个问题。", "sfx": [{"name": "buzzer", "at": 0.1}]},
+    {"type": "face", "role": "我", "fx": {"freeze": 0.5}, "line": "问吧。", "sfx": [{"name": "fail", "at": 0.5}]},
+    {"type": "chat", "title": "AI 外教", "per_msg": 1.2, "messages": [
+      {"from": "ai", "text": "1. 这篇要回答的核心问题是什么？"},
+      {"from": "me", "text": "呃…我先想想"},
+      {"from": "ai", "text": "2. 你最想用哪个例子？"},
+      {"from": "me", "text": "上周 lecture 那个！"},
+      {"from": "ai", "text": "3. 你的观点是支持还是反对？"}]},
+    {"type": "card", "text": "凌晨 4:30", "color": "black", "dur": 1.0, "sfx": ["whoosh"]},
+    {"type": "face", "role": "我", "fx": {"zoom": "push", "tint": "warm"}, "line": "我居然写完了，而且每一个字都是我自己的。", "pops": [{"text": "全是我自己写的", "at": 1.5, "sfx": "sparkle"}]},
+    {"type": "face", "role": "AI 外教", "voice": "robot", "fx": {"tint": "ai"}, "line": "Proud of you."},
+    {"type": "face", "role": "我", "fx": {"zoom": "punch"}, "line": "谁让你煽情的。", "pops": [{"text": "破防了", "color": "red", "at": 0.4}], "sfx": [{"name": "badumtss", "at": 0.9}]},
+    {"type": "face", "role": "我", "line": "这个只提问、不代写的提示词放正文了，deadline 前用得上。"}
+  ]
+}

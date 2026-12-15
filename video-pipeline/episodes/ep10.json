@@ -1,0 +1,181 @@
+{
+ "id": "ep10",
+ "title": "我让AI假扮教授彩排office hours，第二天…",
+ "cover": [
+  "让AI假扮教授彩排",
+  "第二天我愣住了"
+ ],
+ "series": "留子 AI 学习日记",
+ "bgm": "lofi",
+ "ai_generated": true,
+ "shots": [
+  {
+   "type": "card",
+   "text": "周三 晚上 11:00",
+   "color": "black",
+   "dur": 1.0,
+   "sfx": [
+    "tick"
+   ]
+  },
+  {
+   "type": "face",
+   "role": "我",
+   "line": "明天要去 office hours 问 essay 反馈，我有点慌，先让 AI 扮教授彩排一下。",
+   "fx": {
+    "zoom": "push"
+   }
+  },
+  {
+   "type": "face",
+   "role": "教授（AI 扮）",
+   "line": "So, what exactly is your argument?",
+   "voice": "robot",
+   "fx": {
+    "tint": "ai"
+   }
+  },
+  {
+   "type": "face",
+   "role": "我",
+   "line": "Uh… my argument is… about… the topic.",
+   "fx": {
+    "shake": true
+   },
+   "pops": [
+    {
+     "text": "about the topic",
+     "at": 1.5,
+     "color": "red",
+     "sfx": "fail"
+    }
+   ]
+  },
+  {
+   "type": "face",
+   "role": "AI 外教",
+   "line": "提示，一句话说你同意还是反对，再给一个理由。再说一遍。",
+   "voice": "robot",
+   "fx": {
+    "tint": "ai",
+    "zoom": "punch"
+   },
+   "sfx": [
+    {
+     "name": "buzzer",
+     "at": 0.1
+    }
+   ]
+  },
+  {
+   "type": "face",
+   "role": "我",
+   "line": "I argue that recorded lectures help, because students can replay the hard parts.",
+   "pops": [
+    {
+     "text": "说出来了",
+     "at": 2.0,
+     "sfx": "ding"
+    }
+   ]
+  },
+  {
+   "type": "face",
+   "role": "AI 外教",
+   "line": "Better. Now say it without uh.",
+   "voice": "robot",
+   "fx": {
+    "tint": "ai"
+   }
+  },
+  {
+   "type": "face",
+   "role": "我",
+   "line": "不是，它还数我说了几个 uh！",
+   "fx": {
+    "zoom": "punch"
+   },
+   "pops": [
+    {
+     "text": "uh × 7",
+     "at": 0.5,
+     "color": "red",
+     "sfx": "boing"
+    }
+   ]
+  },
+  {
+   "type": "card",
+   "text": "第二天\noffice hours",
+   "color": "pink",
+   "dur": 1.0,
+   "sfx": [
+    "whoosh"
+   ]
+  },
+  {
+   "type": "face",
+   "role": "教授",
+   "line": "So, what exactly is your argument?",
+   "voice": "deep",
+   "pops": [
+    {
+     "text": "一模一样的问题",
+     "at": 0.8,
+     "color": "red",
+     "sfx": "dun"
+    }
+   ]
+  },
+  {
+   "type": "face",
+   "role": "我",
+   "line": "I argue that recorded lectures help, because students can replay the hard parts.",
+   "fx": {
+    "zoom": "push",
+    "tint": "warm"
+   },
+   "sfx": [
+    {
+     "name": "sparkle",
+     "at": 0.2
+    }
+   ]
+  },
+  {
+   "type": "face",
+   "role": "教授",
+   "line": "Clear. I like that.",
+   "voice": "deep"
+  },
+  {
+   "type": "face",
+   "role": "我",
+   "line": "那一刻，我在心里给 AI 磕了一个。",
+   "fx": {
+    "zoom": "punch"
+   },
+   "sfx": [
+    {
+     "name": "badumtss",
+     "at": 1.0
+    }
+   ],
+   "pops": [
+    {
+     "text": "谢谢 AI 外教",
+     "at": 0.8
+    }
+   ]
+  },
+  {
+   "type": "face",
+   "role": "我",
+   "line": "office hours 彩排是我口语陪练里的固定场景。你最怕被教授问哪一句？评论区告诉我。",
+   "fx": {
+    "tint": "warm"
+   }
+  }
+ ],
+ "voice_pitch": 0.91
+}

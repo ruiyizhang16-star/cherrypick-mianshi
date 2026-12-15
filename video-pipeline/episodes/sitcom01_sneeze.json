@@ -1,0 +1,364 @@
+{
+ "id": "sitcom01",
+ "style": "v2",
+ "title": "留子 be like：在美国上课打了个喷嚏",
+ "title_bar": [
+  "在美国上课打了个喷嚏",
+  "我社死了"
+ ],
+ "cover": [
+  "上课打了个喷嚏",
+  "全班都在 Bless you"
+ ],
+ "bgm": "pop",
+ "bgm_volume": 0.18,
+ "ai_generated": true,
+ "voice_pitch": 1.0,
+ "sources": {
+  "me": [
+   "在美国上课，最怕的不是 quiz，是打喷嚏。",
+   "阿嚏！",
+   "呃…… Same to you?",
+   "阿嚏！2",
+   "我现在打喷嚏都憋着。",
+   "你们在美国还遇到过哪句不知道怎么接的？评论区教我。"
+  ],
+  "prof": [
+   "Bless you.",
+   "Anyway. Back to the slides."
+  ],
+  "mate": [
+   "Bless you!"
+  ],
+  "class1": [
+   "Bless you! Bless you! Bless you!"
+  ],
+  "class2": [
+   "Bless you! x2"
+  ],
+  "ai": [
+   "Don't hold it.",
+   "别人说 Bless you，你就回 Thank you。",
+   "自己打喷嚏打断了别人，说 Excuse me。"
+  ]
+ },
+ "cuts": {
+  "me": [
+   [
+    0.27,
+    3.62
+   ],
+   [
+    4.33,
+    5.07
+   ],
+   [
+    6.07,
+    7.04
+   ],
+   [
+    7.95,
+    8.38
+   ],
+   [
+    8.88,
+    10.24
+   ],
+   [
+    10.49,
+    14.12
+   ]
+  ],
+  "prof": [
+   [
+    0.0,
+    0.55
+   ],
+   [
+    1.97,
+    3.55
+   ]
+  ],
+  "mate": [
+   [
+    0.0,
+    0.56
+   ]
+  ],
+  "class1": [
+   [
+    0.0,
+    0.56
+   ]
+  ],
+  "class2": [
+   [
+    0.0,
+    0.56
+   ]
+  ],
+  "ai": [
+   [
+    0.0,
+    0.92
+   ],
+   [
+    2.44,
+    5.34
+   ],
+   [
+    6.79,
+    10.2
+   ]
+  ]
+ },
+ "shots": [
+  {
+   "type": "face",
+   "src": "me",
+   "role": "我",
+   "line": "在美国上课，最怕的不是 quiz，是打喷嚏。",
+   "pops": [
+    {
+     "text": "打喷嚏",
+     "at": 2.4,
+     "color": "red",
+     "sfx": "dun",
+     "dur": 1.0
+    }
+   ],
+   "sfx": [
+    {
+     "name": "tick",
+     "at": 1.6,
+     "vol": 0.8
+    }
+   ]
+  },
+  {
+   "type": "face",
+   "src": "me",
+   "role": "我",
+   "line": "阿嚏！",
+   "sub": "阿——嚏！",
+   "fx": {
+    "zoom": "punch",
+    "shake": true,
+    "freeze": 0.35
+   },
+   "sfx": [
+    {
+     "name": "sneeze",
+     "at": -0.66,
+     "vol": 1.6
+    }
+   ],
+   "mute": true
+  },
+  {
+   "type": "face",
+   "src": "prof",
+   "role": "教授",
+   "line": "Bless you.",
+   "cn": "保佑你。",
+   "fx": {
+    "zoom": "push"
+   },
+   "notes": [
+    {
+     "text": "▶ 教授",
+     "at": 0,
+     "dur": 0.8,
+     "y": 620
+    }
+   ]
+  },
+  {
+   "type": "face",
+   "src": "mate",
+   "role": "同学",
+   "line": "Bless you!",
+   "cn": "保佑你！",
+   "fx": {
+    "zoom": "punch"
+   }
+  },
+  {
+   "type": "face",
+   "src": "class1",
+   "role": "全班",
+   "line": "Bless you! Bless you! Bless you!",
+   "cn": "（全班一起）",
+   "fx": {
+    "grid": true,
+    "echo": true,
+    "freeze": 0.8
+   },
+   "pops": [
+    {
+     "text": "全班都在保佑我",
+     "at": 0.1,
+     "color": "red",
+     "sfx": "boing",
+     "dur": 1.0
+    }
+   ]
+  },
+  {
+   "type": "face",
+   "src": "me",
+   "role": "我",
+   "line": "呃…… Same to you?",
+   "cn": "呃……你也是？",
+   "fx": {
+    "tint": "bw",
+    "freeze": 0.7
+   },
+   "pops": [
+    {
+     "text": "我在说什么",
+     "at": 0.6,
+     "color": "red",
+     "sfx": "fail",
+     "dur": 1.2
+    }
+   ]
+  },
+  {
+   "type": "face",
+   "src": "prof",
+   "role": "教授",
+   "line": "Anyway. Back to the slides.",
+   "cn": "总之，我们继续讲课。",
+   "fx": {
+    "freeze": 0.5
+   },
+   "sfx": [
+    {
+     "name": "scratch",
+     "at": 0.0
+    }
+   ]
+  },
+  {
+   "type": "face",
+   "src": "me",
+   "role": "我",
+   "line": "阿嚏！2",
+   "sub": "阿——嚏！",
+   "fx": {
+    "zoom": "punch",
+    "shake": true,
+    "freeze": 0.35
+   },
+   "pops": [
+    {
+     "text": "第二轮",
+     "at": 0.1,
+     "color": "red",
+     "sfx": "dun",
+     "dur": 0.9
+    }
+   ],
+   "mute": true,
+   "sfx": [
+    {
+     "name": "sneeze",
+     "at": -0.66,
+     "vol": 1.6
+    }
+   ]
+  },
+  {
+   "type": "face",
+   "src": "class2",
+   "role": "全班",
+   "line": "Bless you! x2",
+   "sub": "Bless you!!!",
+   "fx": {
+    "grid": true,
+    "echo": true,
+    "zoom": "punch",
+    "freeze": 0.3
+   },
+   "sfx": [
+    {
+     "name": "badumtss",
+     "at": 0.3
+    }
+   ]
+  },
+  {
+   "type": "face",
+   "src": "me",
+   "role": "我",
+   "line": "我现在打喷嚏都憋着。",
+   "fx": {
+    "tint": "warm"
+   },
+   "sfx": [
+    {
+     "name": "dun",
+     "at": 0.0
+    }
+   ]
+  },
+  {
+   "type": "face",
+   "src": "ai",
+   "role": "AI 外教",
+   "line": "Don't hold it.",
+   "cn": "别憋着。",
+   "sfx": [
+    "buzzer"
+   ]
+  },
+  {
+   "type": "face",
+   "src": "ai",
+   "role": "AI 外教",
+   "line": "别人说 Bless you，你就回 Thank you。",
+   "sub": "别人说 Bless you",
+   "cn": "→ 回：Thank you.",
+   "sfx": [
+    {
+     "name": "ding",
+     "at": 1.6
+    }
+   ]
+  },
+  {
+   "type": "face",
+   "src": "ai",
+   "role": "AI 外教",
+   "line": "自己打喷嚏打断了别人，说 Excuse me。",
+   "sub": "自己打喷嚏打断别人",
+   "cn": "→ 说：Excuse me.",
+   "sfx": [
+    {
+     "name": "ding",
+     "at": 2.2
+    }
+   ],
+   "notes": [
+    {
+     "text": "收藏 · 别人打喷嚏 → Bless you",
+     "at": 1.2,
+     "dur": 2.4,
+     "y": 760
+    }
+   ]
+  },
+  {
+   "type": "face",
+   "src": "me",
+   "role": "我",
+   "line": "你们在美国还遇到过哪句不知道怎么接的？评论区教我。",
+   "cta": "↓ 点视频下方链接 · 让 AI 外教陪你练这些场景",
+   "cta_at": 0.4,
+   "fx": {
+    "freeze": 1.5
+   }
+  }
+ ]
+}

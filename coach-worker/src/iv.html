@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>留子面试冲刺 · Cherry Pick</title>
+<meta name="theme-color" content="#121419">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<meta name="apple-mobile-web-app-title" content="面试冲刺">
+<script>addEventListener("load",()=>setTimeout(()=>{const l=document.createElement("link");l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Noto+Serif+SC:wght@600&display=swap";document.head.append(l)},300))</script>
+<style>
+/*__BASE_CSS__*/
+/* ===== 面试站专用 ===== */
+header h1 .bs{display:none}
+.lang{display:flex;gap:2px;background:rgba(255,255,255,.06);border-radius:999px;padding:3px;margin-inline-start:auto}
+.lang button{background:transparent;color:#cfc6b6;min-height:32px;padding:0 12px;font-size:13px;letter-spacing:.06em}
+.lang button[aria-pressed=true]{background:var(--gold2);color:var(--night);font-weight:600}
+header .w{gap:8px}
+.price{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin:8px 0 18px}
+.pc{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:6px}
+.pc.hot{background:radial-gradient(120% 90% at 90% 0%,#2a2620 0%,var(--night) 65%);border-color:rgba(201,164,106,.5);color:#efe6d6}
+.pc .nm{font:600 16px var(--serif);letter-spacing:.06em}
+.pc .pr{font:500 40px/1.1 var(--latin);color:var(--gold)}.pc .pr small{font:14px var(--sans);color:var(--mute);margin-inline-start:6px}
+.pc.hot .pr{color:var(--gold2)}.pc.hot .pr small,.pc.hot .ds{color:#bdb4a5}
+.pc .ds{font-size:13.5px;color:var(--mute);line-height:1.7}
+.pc .lf{align-self:flex-start;font-size:12.5px;border:1px solid rgba(201,164,106,.55);color:var(--gold2);border-radius:999px;padding:2px 12px;margin-top:4px}
+.pc .lf b{font:600 17px var(--latin)}
+.sech{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:28px 0 10px}
+.sech h3{margin:0}
+.sech .note{white-space:nowrap}
+.job{background:radial-gradient(120% 90% at 90% 0%,#2a2620 0%,var(--night) 65%);color:#efe6d6;border-radius:var(--r);padding:18px 20px;margin-bottom:10px;border:1px solid rgba(201,164,106,.35);display:grid;gap:10px}
+.job .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.job .co{font:italic 500 15px var(--latin);color:var(--gold2);letter-spacing:.08em}
+.job .ro{font:600 20px/1.35 var(--serif);color:#f6efe2;letter-spacing:.03em}
+.cd{flex:0 0 auto;text-align:center;border:1px solid rgba(201,164,106,.5);border-radius:14px;padding:6px 12px;min-width:74px}
+.cd b{display:block;font:500 30px/1 var(--latin);color:var(--gold2)}.cd span{font-size:11px;color:#bdb4a5;letter-spacing:.1em}
+.cd.set{font-size:12px;color:#bdb4a5;background:transparent;min-height:auto;padding:8px 12px;border-radius:14px}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tg{font-size:12.5px;border-radius:999px;padding:3px 11px;border:1px solid rgba(201,164,106,.5);color:#e9dcc4;background:rgba(201,164,106,.08)}
+.job .go{background:var(--gold2);color:var(--night);font-weight:600;justify-self:start}
+.job .act{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.job .act .sec{color:#cfc6b6;border-color:rgba(255,255,255,.16);min-height:38px;font-size:13px}
+.empty{border:1px dashed var(--gold2);border-radius:var(--r);padding:22px;text-align:center;background:#fbf6ee}
+.empty b{display:block;font:600 19px var(--serif);margin-bottom:6px}
+.empty p{margin:0 0 14px;color:var(--mute);font-size:14px}
+.tr{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.trc{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;text-align:start;display:flex;flex-direction:column;gap:4px;min-height:96px;box-shadow:var(--shadow);color:var(--ink)}
+.trc:hover,.trc[aria-pressed=true]{border-color:var(--gold2)}.trc[aria-pressed=true]{background:#faf4ea}
+.trc b{font:600 16px/1.4 var(--serif)}.trc i{font:italic 14px var(--latin);color:var(--gold)}.trc span{font-size:12.5px;color:var(--mute)}
+.sl{display:grid;gap:8px}
+.si{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 16px;text-align:start;color:var(--ink);min-height:58px}
+.si:hover{border-color:var(--gold2)}
+.si b{font:600 15.5px var(--serif);display:block}.si i{font:italic 13.5px var(--latin);color:var(--mute)}
+.si .t{font-size:12px;color:var(--gold);white-space:nowrap;border:1px solid var(--gold2);border-radius:999px;padding:2px 10px}
+.ql{display:grid;gap:8px}
+.qi{display:grid;grid-template-columns:28px 1fr auto;gap:4px 12px;align-items:start;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;text-align:start;color:var(--ink);min-height:auto;letter-spacing:.01em}
+.qi:hover{border-color:var(--gold2)}
+.qi .n{font:italic 500 20px/1.2 var(--latin);color:var(--gold)}
+.qi .en{font:500 16.5px/1.45 var(--latin);color:var(--ink)}
+.qi .zh{grid-column:2;font-size:13px;color:var(--mute);line-height:1.6}
+.qi .meta{grid-column:2;display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
+.qi .meta span{font-size:11.5px;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:0 8px}
+.qi .meta span.fx2{color:var(--ok);border-color:#b9d3c4}
+.qi .bs{grid-row:1/span 3;grid-column:3;text-align:center;min-width:44px}
+.qi .bs b{display:block;font:500 26px/1 var(--latin);color:var(--ink)}.qi .bs span{font-size:10.5px;color:var(--mute);letter-spacing:.08em}
+.qi .bs.none b{color:#cfc6b6}
+.steps{display:flex;gap:6px;margin:4px 0 16px}.steps i{flex:1;height:3px;border-radius:2px;background:var(--line)}.steps i.on{background:var(--gold2)}
+.stp h2{font-size:24px;margin:2px 0 6px}.stp>p.note{margin:0 0 14px}
+#jd{width:100%;min-height:200px;line-height:1.6;font-size:14.5px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.two input{width:100%}
+.aha{background:var(--night);color:#efe6d6;border-radius:var(--r);padding:20px;border:1px solid rgba(201,164,106,.4)}
+.aha .lab{font:italic 500 14px var(--latin);color:var(--gold2);letter-spacing:.12em}
+.aha h2{color:#f6efe2;font-size:22px;margin:4px 0 12px}
+.aha .sk{display:grid;gap:8px;margin:10px 0}
+.aha .sk div{border:1px solid rgba(201,164,106,.45);border-radius:12px;padding:10px 14px;background:rgba(201,164,106,.06)}
+.aha .sk b{font:600 16px var(--serif);color:var(--gold2)}.aha .sk span{display:block;font-size:13px;color:#bdb4a5;margin-top:2px}
+.aha mark{background:rgba(201,164,106,.28);color:#fff;border-radius:3px;padding:0 2px}
+.jdq{font-size:13px;color:#bdb4a5;max-height:9em;overflow:auto;border-top:1px dashed rgba(201,164,106,.3);padding-top:10px;margin-top:6px;white-space:pre-wrap}
+input[type=date]{min-height:48px;width:100%;max-width:280px}
+.loading{display:flex;gap:10px;align-items:center;color:var(--mute);font-size:14px;margin:12px 0}
+.loading i{width:8px;height:8px;border-radius:50%;background:var(--gold2);animation:bl 1s infinite}.loading i:nth-child(2){animation-delay:.15s}.loading i:nth-child(3){animation-delay:.3s}
+.skr{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.skr div{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--panel);cursor:pointer;position:relative;font-size:12.5px;color:var(--mute);line-height:1.5;padding-right:24px}
+.skr div b{display:block;font:600 14px var(--serif);color:#b8afa2}
+.skr div.y{border-color:var(--gold2);background:#faf4ea}.skr div.y b{color:var(--ink)}.skr div.y b::before{content:"● ";color:var(--gold)}
+.skr div.n b::before{content:"○ ";color:#c9bfb0}
+.skr div::after{content:"▾";position:absolute;right:9px;top:10px;color:var(--gold);font-size:12px}
+.skr .rn{display:none;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);color:var(--ink2);font-size:13.5px;line-height:1.65}.skr div.open .rn{display:block}.skr div.open{grid-column:1/-1}.skr div.open::after{transform:rotate(180deg)}
+.mt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 4px}
+.mt div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.mt b{display:block;font:500 30px/1.1 var(--latin);color:var(--ink)}.mt span{font-size:12px;color:var(--mute);letter-spacing:.06em}
+.mt em{display:block;font-style:normal;font-size:11.5px;color:var(--gold);margin-top:2px}
+.src{font-size:12px;color:var(--mute);margin:-2px 0 10px;font-style:normal}
+.src::before{content:"— ";color:var(--gold2)}
+.lblock{margin-top:6px}
+.badge{font:12px var(--sans);color:var(--gold);border:1px solid var(--gold2);border-radius:999px;padding:1px 10px;margin-inline-start:6px;vertical-align:middle;letter-spacing:.04em}
+.back{min-height:36px;padding:0 14px;font-size:13.5px}
+.jh{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:6px}
+.jh h2{font-size:24px}.jh .co{font:italic 500 15px var(--latin);color:var(--gold);letter-spacing:.08em}
+html[lang=en] .rub div.n b::after{content:" · to add"}
+html[lang=en] header h1{letter-spacing:.06em}
+@media (max-width:520px){header h1 small{display:none}header h1{font-size:15px;letter-spacing:.08em}.lang{margin-inline-start:0}.lang button{padding:0 9px;min-height:30px;font-size:12px}.tabs button{padding:0 11px;min-height:32px;font-size:13px}header .w{flex-wrap:nowrap}.lang button,.tabs button{white-space:nowrap}header h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1 1 auto}html[lang=en] header h1 .bl{display:none}html[lang=en] header h1 .bs{display:inline}.skr{grid-template-columns:1fr}.mt b{font-size:24px}.two{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.recon{display:flex;align-items:center;gap:10px;color:var(--ink);font-weight:600}
+.rdot{width:10px;height:10px;border-radius:50%;background:#c0392b;display:inline-block;animation:rp 1.2s ease-in-out infinite}
+@keyframes rp{50%{opacity:.25}}
+.rlv{flex:1;height:6px;border-radius:3px;background:var(--line);overflow:hidden}.rlv b{display:block;height:100%;width:0;background:var(--gold,#c9a46a);transition:width .15s}
+/* ===== 申请面试 ===== */
+.site{display:flex;gap:4px;background:rgba(255,255,255,.07);border:1px solid rgba(201,164,106,.35);border-radius:999px;padding:4px;margin:0 0 22px;width:max-content;max-width:100%}
+.site button{background:transparent;color:#cfc6b6;min-height:38px;padding:0 16px;font-size:14px;letter-spacing:.06em;border-radius:999px}
+.site button[aria-pressed=true]{background:var(--gold2);color:var(--night);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}
+.chips button{background:var(--panel);border:1px solid var(--line);color:var(--ink2);min-height:38px;padding:0 14px;font-size:14px;border-radius:999px}
+.chips button[aria-pressed=true]{background:var(--night);color:#f3ede2;border-color:var(--night)}
+.apset{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;box-shadow:var(--shadow);display:grid;gap:8px}
+.apset .lb{font-size:12.5px;color:var(--mute);letter-spacing:.08em}
+.apset details{font-size:13.5px;color:var(--ink2);line-height:1.75}.apset summary{cursor:pointer;color:var(--gold);font-size:13.5px}
+.mode2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mode2 button{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px;text-align:start;color:var(--ink);display:flex;flex-direction:column;gap:2px;min-height:64px}
+.mode2 button b{font:600 15px var(--serif)}.mode2 button span{font-size:12px;color:var(--mute);line-height:1.5}
+.mode2 button[aria-pressed=true]{border-color:var(--gold2);background:#faf4ea}
+.mock{width:100%;margin:14px 0 0;background:radial-gradient(120% 90% at 90% 0%,#2a2620 0%,var(--night) 65%);color:#efe6d6;border:1px solid rgba(201,164,106,.45);border-radius:var(--r);padding:18px 20px;text-align:start;display:grid;gap:4px}
+.mock i{font:italic 500 14px var(--latin);color:var(--gold2);letter-spacing:.1em}.mock b{font:600 20px var(--serif);color:#f6efe2}.mock span{font-size:13px;color:#bdb4a5}
+.olb{margin:-2px 0 6px;font-size:13.5px}
+.olb summary{cursor:pointer;color:var(--gold);font-size:13px;padding:2px 4px;list-style:none}.olb summary::before{content:"▸ "}.olb[open] summary::before{content:"▾ "}
+.olbox{background:#fbf6ee;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:6px;line-height:1.7;color:var(--ink2)}
+.olbox ol{margin:0;padding-inline-start:20px}.olbox li{margin:2px 0;font-family:var(--latin);font-size:15px}.olbox .tip{font-size:12.5px;color:var(--mute);margin-top:6px}
+.fu{background:var(--night);color:#efe6d6;border-radius:var(--r);padding:16px 18px;border:1px solid rgba(201,164,106,.4);margin:16px 0}
+.fu .lab{font:italic 500 13px var(--latin);color:var(--gold2);letter-spacing:.1em}.fu h3{color:#f6efe2;margin:6px 0 4px;font:500 18px/1.5 var(--latin)}.fu p{margin:0 0 10px;color:#bdb4a5;font-size:13.5px}
+.fu button{background:var(--gold2);color:var(--night);font-weight:600}
+#v-iv.kira{position:fixed;inset:0;z-index:20;background:#0b0c0f;color:#efe6d6;overflow:auto;padding:calc(18px + env(safe-area-inset-top)) 20px 30px}
+#v-iv.kira>*{max-width:720px;margin-inline:auto}
+#v-iv.kira h2{color:#f6efe2}#v-iv.kira .note{color:#9d9585}#v-iv.kira .ivtag{color:var(--gold2)}
+#v-iv.kira .ring .rb{stroke:#26272c}#v-iv.kira .rt b{color:#f6efe2}#v-iv.kira .ivlive{background:#15171c;color:#e9e2d4;border-color:#2a2c33}
+#v-iv.kira .sec{color:#cfc6b6;border-color:rgba(255,255,255,.18);background:transparent}
+#v-iv.kira .recon{color:#efe6d6}
+.once{display:inline-block;font-size:12px;letter-spacing:.12em;color:#e8b4a8;border:1px solid rgba(232,180,168,.45);border-radius:999px;padding:2px 12px;margin-top:6px}
+.msum{display:grid;gap:8px;margin:12px 0}
+.msum div{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+.msum .q{font:500 15px/1.45 var(--latin)}.msum b{font:500 28px var(--latin)}.msum button{grid-column:1/-1;justify-self:start;min-height:34px;font-size:13px}
+.upl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0}
+.upl label{display:inline-flex;align-items:center;gap:6px;border:1px dashed var(--gold2);border-radius:999px;padding:8px 16px;color:var(--gold);cursor:pointer;font-size:14px}
+.upl input{display:none}
+#apDesc,#apCv{width:100%;min-height:140px;line-height:1.6;font-size:14.5px;margin:6px 0}
+.fl{font-size:13px;color:var(--ink2);margin:12px 0 2px;font-weight:600}
+</style>
+</head>
+<body>
+<header><div class="w"><h1><span data-t="brand" class="bl"></span><span class="bs">Sprint</span><small>by Cherry Pick</small></h1>
+ <nav class="tabs hide" id="nav"><button id="tHome" aria-pressed="true" data-t="navHome"></button><button id="tMe" aria-pressed="false" data-t="navMe"></button></nav>
+ <div class="lang" role="group" aria-label="Language"><button data-lang="zh">中文</button><button data-lang="en">EN</button></div>
+</div></header>
+<main>
+ <section id="v-login">
+  <div class="hero">
+   <div class="site" role="group" aria-label="product"><button data-site="ap" data-t="siteAp"></button><button data-site="job" data-t="siteJob"></button></div>
+   <div class="eyebrow" data-t="eyebrow"></div>
+   <h2 data-th="heroH"></h2>
+   <p data-t="heroP"></p>
+   <div class="seat" data-t="heroSeat"></div>
+  </div>
+  <div class="feat">
+   <div><b>01</b><strong data-t="f1h"></strong><span data-t="f1"></span></div>
+   <div><b>02</b><strong data-t="f2h"></strong><span data-t="f2"></span></div>
+   <div><b>03</b><strong data-t="f3h"></strong><span data-t="f3"></span></div>
+  </div>
+  <h3 data-t="priceH"></h3>
+  <div class="price" id="price"></div>
+  <div class="panel">
+   <h3 style="margin-top:0" data-t="codeH"></h3>
+   <div class="row"><input id="code" autocomplete="off" style="flex:1 1 220px;text-transform:uppercase"><button class="pri" id="go" data-t="enter"></button></div>
+   <p id="lmsg" class="note" aria-live="polite"></p>
+   <p class="note" id="buy"></p>
+  </div>
+  <p class="note" data-t="browserNote"></p>
+  <p class="foot">Practice here. Shine there. — Cherry</p>
+ </section>
+
+ <section id="v-home" class="hide">
+  <div class="note" id="quota" style="text-align:end"></div>
+  <div id="apTop"></div>
+  <div class="sech"><h3 data-t="myJobs"></h3><span class="note" id="jobCount"></span></div>
+  <div id="jobs"></div>
+  <div class="sech"><h3 data-t="byTrack"></h3></div>
+  <div class="tr" id="tracks"></div>
+  <div id="jobOnly"><div class="sech"><h3 data-t="classic"></h3></div>
+  <div class="sl" id="scns"></div></div>
+  <p class="note" style="margin-top:16px" data-t="privacy"></p>
+  <div class="a2hs hide" id="a2hs"><span id="a2hsT"></span><button id="a2hsX" data-t="noMore"></button></div>
+ </section>
+
+ <section id="v-new" class="hide">
+  <div class="row" style="justify-content:space-between"><span class="ivtag">New target job</span><button class="sec back" id="nBack" data-t="cancel"></button></div>
+  <div class="steps"><i id="st1"></i><i id="st2"></i><i id="st3"></i></div>
+  <div class="stp" id="n1"><h2 data-t="n1h"></h2><p class="note" data-t="n1p"></p><div class="tr" id="nTracks"></div></div>
+  <div class="stp hide" id="n2"><h2 data-t="n2h"></h2><p class="note" data-t="n2p"></p>
+   <div class="two"><input id="nCo" maxlength="60"><input id="nRole" maxlength="80"></div>
+   <textarea id="jd" maxlength="6000"></textarea>
+   <p class="note" data-t="jdPriv"></p>
+   <div class="loading hide" id="nLoad"><i></i><i></i><i></i><span data-t="reading"></span></div>
+   <p class="note" id="nMsg" style="color:var(--warn)" aria-live="polite"></p>
+   <div class="ivbtns"><button class="talk" id="nGen" data-t="gen5"></button><button class="sec" id="nSkip" data-t="skipJd"></button></div>
+  </div>
+  <div class="stp hide" id="n3">
+   <div class="aha" id="aha"></div>
+   <h3 data-t="n3h"></h3>
+   <p class="note" data-t="n3p"></p>
+   <input type="date" id="nDate">
+   <div class="ivbtns" style="margin-top:14px"><button class="talk" id="nDone" data-t="startPractice"></button></div>
+  </div>
+ </section>
+
+ <section id="v-apn" class="hide">
+  <div class="row" style="justify-content:space-between"><span class="ivtag">New program</span><button class="sec back" id="aBack" data-t="cancel"></button></div>
+  <div class="steps"><i id="as1"></i><i id="as2"></i><i id="as3"></i></div>
+  <div class="stp" id="an1"><h2 data-t="an1h"></h2><p class="note" data-t="an1p"></p>
+   <div class="fl" data-t="regL"></div><div class="chips" id="aReg"></div>
+   <div class="fl" data-t="fieldL"></div><div class="tr" id="aField"></div>
+   <div class="ivbtns" style="margin-top:14px"><button class="talk" id="aNext" data-t="next"></button></div></div>
+  <div class="stp hide" id="an2"><h2 data-t="an2h"></h2><p class="note" data-t="an2p"></p>
+   <div class="two"><input id="aSchool" maxlength="80"><input id="aProg" maxlength="120"></div>
+   <div class="fl" data-t="descL"></div><textarea id="apDesc" maxlength="6000"></textarea>
+   <div class="fl" data-t="cvL"></div>
+   <div class="upl"><label><input type="file" id="aFile" accept="application/pdf,image/jpeg,image/png,image/webp"><span data-t="upl"></span></label><span class="note" id="aFileN"></span></div>
+   <textarea id="apCv" maxlength="8000"></textarea>
+   <p class="note" data-t="cvPriv"></p>
+   <div class="loading hide" id="aLoad"><i></i><i></i><i></i><span data-t="apReading"></span></div>
+   <p class="note" id="aMsg" style="color:var(--warn)" aria-live="polite"></p>
+   <div class="ivbtns"><button class="talk" id="aGen" data-t="apGen"></button><button class="sec" id="aSkip" data-t="apSkip"></button></div>
+  </div>
+  <div class="stp hide" id="an3">
+   <div class="aha" id="aAha"></div>
+   <h3 data-t="n3h"></h3><p class="note" data-t="n3p"></p>
+   <input type="date" id="aDate">
+   <div class="ivbtns" style="margin-top:14px"><button class="talk" id="aDone" data-t="startPractice"></button></div>
+  </div>
+ </section>
+
+ <section id="v-job" class="hide"></section>
+
+ <section id="v-iv" class="hide" style="text-align:center">
+  <div class="row" style="justify-content:space-between"><span class="ivtag" id="ivTag"></span><button class="sec back" id="ivBack" data-t="exit"></button></div>
+  <div class="ivq"><div class="note" id="ivPhase"></div><h2 id="ivQ"></h2><p class="note" id="ivQzh"></p></div>
+  <div class="ring" id="ivRing"><svg viewBox="0 0 120 120"><circle class="rb" cx="60" cy="60" r="54"/><circle class="rf" id="ivArc" cx="60" cy="60" r="54"/></svg><div class="rt"><b id="ivSec"></b><span id="ivSecL"></span></div></div>
+  <div class="ivlive" id="ivLive"></div>
+  <textarea id="ivInp" class="hide" rows="5"></textarea>
+  <div class="ivbtns"><button class="talk" id="ivGo"></button><button class="sec hide" id="ivSkip" data-t="skipPrep"></button><button class="pri hide" id="ivDone" data-t="submit"></button></div>
+  <p class="note" id="ivSt" aria-live="polite"></p>
+  <p class="note hide nomic"></p>
+  <div id="ivOnce"></div>
+ </section>
+ <section id="v-ivr" class="hide"></section>
+ <section id="v-me" class="hide">
+  <h3 style="margin-top:6px" data-t="myScores"></h3><div class="ivhist" id="ivHist"></div>
+  <h3 data-t="book"></h3><p class="note" data-t="bookP"></p><div id="ivBook"></div>
+ </section>
+ <div class="modal hide" id="shareM"><div class="mbox"><img id="shareImg" alt="score card"><p class="note" data-t="shareP"></p><button class="pri" id="shareX" data-t="close"></button></div></div>
+</main>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+let lang=LS.get("lang")==="en"?"en":"zh";
+const T={zh:{
+ brand:"留子面试冲刺",navHome:"练习",navMe:"我的",
+ siteAp:"留学申请面试",siteJob:"求职面试",eyebrow:"Interview Sprint · Cherry Pick",ap_eyebrow:"Admission Interview · Cherry Pick",
+ ap_brand:"留子申请面试",ap_heroH:"港新美英加硕士面试，<br>先在这里<em>被问一遍</em>。",ap_heroP:"填上你申请的项目、上传简历，AI 面试官按这个项目和你的经历出 7 道题，每题配一份用你自己经历写的练习提纲。Kira 机面限时一次过，真人面答完还会追问。练完打分、改 3 句、再答一遍。",ap_heroSeat:"只陪练，不陪考 · 不代写申请材料 · 不保录取",
+ ap_f1h:"填项目 + 简历，出你的题",ap_f1:"港、新、美、英、加硕士都能用。粘贴项目介绍、上传简历（PDF、图片或文字），约 20 秒拿到 7 道针对性的题，和这个项目最看重的 3 点。",
+ ap_f2h:"Kira 机面 / 真人面两种模式",ap_f2:"Kira：准备 30 秒、作答 60 秒、只有一次机会，可以 5 题连考全真模拟。真人面：答完 AI 面试官会顺着你的回答追问。",
+ ap_f3h:"自建题库 + 个性化提纲",ap_f3:"通用必考题 + 商科、传媒社科、教育、理工 4 类高频题型，按公开面经的题型规律改写，不是学校原题。每题都能生成用你自己经历写的提纲（不是背诵稿）。",
+ ap_trialD:"1 个申请项目 · 1 次 5 题 Kira 全真模拟",ap_sprint:"申请面试冲刺卡",ap_sprintD:"14 天 · 3 个申请项目 · 全部题库、两种模式、个性化提纲",ap_codePh:"AP- / APT- 开头的兑换码",
+ ap_browserNote:"微信里、手机浏览器里都能用（第一次会弹出麦克风权限，点允许）。题目为高频题型改写，非学校原题；只陪练，不代写申请材料，不提供面试中的实时辅助。",
+ ap_myJobs:"我的申请项目",ap_byTrack:"按项目类型练",ap_addJob:"+ 添加申请项目",ap_emptyH:"填一个申请项目，出 7 道定制题",ap_emptyP:"选地区和类型，粘贴项目介绍、上传简历。AI 标出这个项目最看重的 3 点，并用你的经历写提纲。",ap_practiceJob:"练这个项目",
+ ap_privacy:"简历和项目介绍只用来出题：简历原文不保存，只保存 AI 提炼的几条背景要点（用来写提纲）。上传前请删掉电话、身份证号等隐私信息。AI 由 Google Gemini 免费版提供，内容可能被用于改进模型。",
+ regL:"申请地区",fieldL:"项目类型",modeL:"面试形式",kiraN:"Kira 机面",kiraD:(p,s)=>`准备 ${p} 秒 · 作答 ${s} 秒 · 一次机会`,liveN:"真人面",liveD:"Zoom 教授 / 招生官 · 答完会追问",fmtL:r=>`${r}硕士面试一般怎么考`,fmtNote:"根据公开面经整理的常见形式，以学校邮件说明为准。",
+ mockI:"Kira Mock",mockB:"5 题连考 · 全真模拟",mockS:(p,s)=>`准备 ${p} 秒、作答 ${s} 秒，中途不能重来，考完一起看分数。题目从你的申请项目和题库里抽。`,
+ an1h:"你申请的是哪里、哪类项目？",an1p:"地区决定 Why 题和计时，类型决定专业题。",next:"下一步",an2h:"填写申请的具体项目",an2p:"项目介绍可以从官网复制（培养目标、课程设置、特色）。简历可以上传 PDF / 图片，或直接粘贴文字。",
+ school:"学校（如 HKU）",prog:"项目名称（如 MSc in Marketing）",descL:"项目介绍（选填，越具体题越准）",descPh:"把官网的项目介绍、课程设置粘贴到这里…",cvL:"你的简历（选填）",upl:"📎 上传 PDF / 图片",cvPh:"或者把简历文字粘贴到这里…",
+ cvPriv:"简历只用来出题和写提纲，原文不保存。上传前请删掉电话、邮箱、身份证号。",apReading:"AI 面试官正在读项目和简历…约 15–30 秒",apGen:"生成 7 道定制题和提纲",apSkip:"跳过，先练这类项目的高频题",
+ ap_ahaLab:"What this program values",ap_ahaH:"这个项目最看重的 3 点",progQs:"按你的项目和简历出的题",fieldQs:t=>`${t} · 高频题型`,genQs:"通用必考题",
+ olS:"参考提纲",olGen:"✨ 生成我的个性化提纲",olLoading:"正在写提纲…",olNote:"提纲只给思路，不是背诵稿：用自己的话说出来。",
+ tI:"自我介绍",tW:"动机题",tO:"观点 / 专业题",tC:"脑洞题",tA:"反问",
+ kiraLine:(p,s)=>`Kira 机面 · 准备 ${p} 秒 · 作答 ${s} 秒`,liveLine:s=>`真人面 · 听完题直接回答 · 最多 ${s} 秒`,once:"只有一次机会 · 不能重录",listenQ:"听题",
+ mockOf:(i,n)=>`第 ${i} / ${n} 题`,mockSumH:"5 题全真模拟 · 成绩",mockAvg:a=>`平均 ${a} 分`,mockWait:"打分中…",mockSee:"看这题的反馈",mockRetry:"打分失败，点这里重试",mockBack:"回到模拟成绩",mockAgain:"再来一套",
+ fuLab:"Follow-up",fuH:"面试官很可能接着问",fuP:"真人面里，追问往往比第一题更难，趁热练一下。",fuBtn:"回答追问",
+ ap_trialUsed:"体验码包含 1 次 5 题全真模拟，已经用完了。想继续练，可以购买申请面试冲刺卡（29.9 元 / 14 天）。",ap_jobLimit:m=>`最多同时保存 ${m} 个申请项目，先删掉一个旧的。`,ap_trialJob:"体验码可以添加 1 个申请项目，你已经用过了。",ap_skillsH:"项目看重的点，讲到了吗？",
+ heroH:"下周要面的岗位，<br>先在这里<em>被问一遍</em>。",heroP:"贴上 JD，AI 面试官出 5 道针对性的题，标出这个岗位最看重的 3 个能力。限时作答、打分、改 3 句、再答一遍。专为在美国找实习和全职的中国留学生设计。",heroSeat:"只陪练，不陪考 · 不保 offer",
+ f1h:"贴 JD，出你的题",f1:"市场运营、金融会计、数据、软件开发 4 个方向。贴上岗位描述，30 秒拿到 5 道定制题和 3 个核心能力。",
+ f2h:"限时作答，像真面试",f2:"题目读出来，倒计时作答。打分后看要点清单、JD 能力有没有讲到、语速和 um / like 次数。",
+ f3h:"改 3 句，再答一遍",f3:"挑出最拖分的 3 句，只给提示不给答案，你重说它判对错。第二次作答看分数涨多少，还能练「30 秒讲清 sponsorship」。",
+ priceH:"选一张卡",trial:"体验码",trialP:"免费",trialD:"1 个目标岗位，贴 JD 出题 1 次，完整练 1 题",sprint:"面试冲刺卡",sprintD:"14 天 · 同时存 3 个目标岗位 · 全部方向和场景",season:"春招季卡",seasonD:"90 天 · 目标岗位最多 10 个 · 之后上线的新功能自动开通",left:(n,s)=>`仅剩 <b>${n}</b> / ${s} 席`,full:"本期已满",day:"天",yuan:"元",
+ codeH:"输入兑换码",enter:"进入",codePh:"IV- / IVS- / IVT- 开头的兑换码",checking:"验证中…",
+ browserNote:"微信里、手机浏览器里都能用（第一次会弹出麦克风权限，点允许）。只陪练，不陪考：不提供面试中的实时辅助。",
+ myJobs:"我的目标岗位",byTrack:"按岗位方向练",classic:"通用场景",addJob:"+ 添加目标岗位",jobsN:(n,m)=>`${n} / ${m}`,
+ emptyH:"贴一个 JD，30 秒出 5 道定制题",emptyP:"先选方向，再粘贴岗位描述。AI 会标出这个岗位最看重的 3 个能力。",emptyB:"开始",
+ practiceJob:"练这个岗位",del:"删除",delQ:"删除这个目标岗位？练习记录会保留。",setDate:"设面试日期",dLeft:"天后面试",dToday:"今天面试",dPast:"已面完",
+ privacy:"请不要粘贴公司机密、内部文件或证件号等隐私信息。AI 由 Google Gemini 免费版提供，内容可能被用于改进模型。",noMore:"不再提示",
+ a2hsIos:"把它放到手机桌面：Safari 底部「分享」→「添加到主屏幕」，以后一点就开。",a2hsAnd:"把它放到手机桌面：浏览器右上角菜单 →「添加到主屏幕」或「安装应用」。",
+ cancel:"取消",n1h:"你在找哪个方向的工作？",n1p:"先选一个方向，每个方向都有 8 道高频题。",n2h:"粘贴岗位描述（JD）",n2p:"从 LinkedIn、Handshake 或公司官网复制整段 JD，包括职责和要求。",co:"公司（选填）",role:"岗位名称（选填）",jdPh:"把 JD 粘贴到这里…",
+ jdPriv:"只用来出题，不会保存 JD 原文。",reading:"AI 面试官正在读 JD…约 5–10 秒",gen5:"生成 5 道定制题",skipJd:"跳过，先练这个方向的高频题",
+ ahaLab:"What this role cares about",ahaH:"这个岗位最看重的 3 个能力",n3h:"什么时候面试？",n3p:"选好日期，首页会显示倒计时（可以跳过，之后再设）。",startPractice:"开始练习",
+ jdQs:"JD 定制题",trackQs:t=>`${t} 高频题`,sponsQs:"Sponsorship 怎么讲",best:"最高",fixed2:"已改过",tB:"行为题 · STAR",tG:"一般题",
+ exit:"退出",skipPrep:"跳过准备，直接作答",submit:"说完了，提交",prepLine:(p,s)=>`准备 ${p} 秒 · 作答 ${s} 秒 · 时间到自动提交`,round2:"第 2 次作答 · 用上刚才改好的句子",
+ goPrep:"开始准备（会读出题目）",goPrep2:"开始第 2 次（先准备）",tapMic:"🎤 点这里开始说",prep:"准备",answer:"作答",listening:"在听…说完可以直接点「提交」",
+ inpPh:"点这里，用键盘上的🎤说英语，或者打字",textModeSt:"这台手机用键盘的 🎤 语音键作答：作答开始后点输入框说英语。",
+ noSR:"这个浏览器不支持网页语音识别（国内安卓手机很常见）。<br><b>请点输入框，按输入法键盘上的 🎤 语音键说英语</b>（记得切到英文）。",retryMic:"再试一次网页语音",recMode:"网页语音识别在这台手机上用不了，<b>已自动改成「录音模式」</b>：作答时直接对着手机说，提交后 AI 把录音转成文字（几秒钟）。",toKbd:"改用键盘🎤/打字",toRec:"改回录音模式",recModeSt:"录音模式：开始作答后直接说英语，说完点「提交」。第一次会弹出麦克风权限，请点允许。",recording:"正在录音…",recHint:"直接说就行，说完点「提交」",transcribing:"正在把录音转成文字…",noVoice:"没听到你的声音，已重新开始录音，请再说一遍后提交",recStop:"■ 说完了",srSlow:"说了几秒还没出字？可能是网络连不上语音识别。",toRecNow:"改用录音模式",srFail:"这台手机的浏览器连不上语音识别服务。",switched:"已切换成键盘语音：点输入框，用键盘上的 🎤 继续说。",micDenied:"麦克风权限被拒绝了，可以在浏览器设置里打开，或者点输入框打字",
+ scoring:"AI 面试官正在打分…约 5–10 秒",resubmit:"再提交一次",
+ first:"第 1 次得分",compare:"两次对比",up:d=>`+${d} 分`,noUp:"这次没有涨分，看看下面还差哪一块",
+ skillsH:"JD 看重的能力，讲到了吗？",metricsH:"表达数据",wpm:"语速 · 词/分钟",fill:"填充词",pause:"长停顿 > 3 秒",wpmRef:"参考 120–160",fillRef:f=>f||"um / like / you know",pauseRef:"越少越好",
+ metricsNote:"只给参考，不计入总分。语音识别有时会自动去掉 um / uh，所以真实次数可能更多；打字作答时语速不准。",
+ rubH:"要点清单 · 点开看具体建议",fixH:"先改这 3 句，再答一遍",fixH2:"还可以更好的句子",nextL:"下一次的重点：",
+ again:s=>`改好了，再答一遍（限时 ${s} 秒）`,share:"生成分享卡",newQ:"换一题",backList:"回题单",home:"回首页",savedBook:"改过的句子已放进「我的」里的错句本，面试前再过一遍。",
+ hint:"提示：",redo:"🎤 重说这句",redoIn:"点这里用🎤重说这句",send:"提交",peek:"看参考说法",checkFix:"看看改对没…",fixedOk:"✓ 改对了",tryAgain:"再想想 · ",ref:"参考说法：",stop:"说完了，点这里",
+ myScores:"我的成绩",noHist:"还没有记录。挑一道题，先答一次。",book:"错句本",bookP:"改过的句子都在这里。面试前一天，把每句大声说 3 遍。",noBook:"还没有错句。",listen:"🔊 听一遍",
+ round1:"第 1 次",round2b:"第 2 次",trialUsed:"体验码可以完整练 1 题，你已经练过了。想继续练，可以购买冲刺卡（29.9 元 / 14 天）或春招季卡（69 元 / 90 天）。",
+ jobLimit:(m)=>`最多同时保存 ${m} 个目标岗位，先删掉一个旧的。`,trialJob:"体验码可以贴 1 次 JD，你已经用过了。",
+ shareP:"长按图片保存（电脑上右键另存为），发小红书时带上 #留子面试",close:"关闭",
+ cardTop:"AI 面试官给我打了",cardOf:"满分 10 分",cardFix:"改了 3 句，再答一遍",cardMotto:"只陪练，不陪考",
+ kinds:{interview:"冲刺卡",ivseason:"春招季卡",ivtrial:"体验码",apply:"申请面试冲刺卡",aptrial:"申请面试体验码"},quota:(k,l,e)=>`${k} · 剩余 ${l} 次 · 有效期至 ${e}`,
+ spons:"不是移民建议，只练英文怎么说。"
+},en:{
+ brand:"Interview Sprint",navHome:"Practice",navMe:"Me",
+ siteAp:"Grad school",siteJob:"Job interviews",eyebrow:"Interview Sprint · Cherry Pick",ap_eyebrow:"Admission Interview · Cherry Pick",
+ ap_brand:"Admission Prep",ap_heroH:"Master's interviews in HK, SG, US, UK, Canada:<br><em>practice them here first</em>.",ap_heroP:"Add the program you applied to and upload your resume. An AI interviewer writes 7 questions for that program and your background, each with a practice outline built from your own experience. Kira mode is timed and one-take; live mode asks follow-ups. Get scored, fix 3 sentences, answer again.",ap_heroSeat:"Practice only · we never write your application · no admission guarantee",
+ ap_f1h:"Program + resume = your questions",ap_f1:"Works for master's programs in Hong Kong, Singapore, the US, the UK and Canada. Paste the program description and upload your resume (PDF, image or text) to get 7 tailored questions and the 3 things the program values most.",
+ ap_f2h:"Kira mode and live mode",ap_f2:"Kira: 30s to prepare, 60s to answer, one take, with a full 5-question mock. Live: the AI interviewer follows up on what you said.",
+ ap_f3h:"Our own question bank + personal outlines",ap_f3:"Common questions plus business, media and social sciences, education and STEM, rewritten from patterns in public interview reports, never copied school questions. Each question can get an outline built from your own experience (not a script).",
+ ap_trialD:"1 program · 1 full 5-question Kira mock",ap_sprint:"Admission Interview pass",ap_sprintD:"14 days · 3 programs · full question bank, both modes, personal outlines",ap_codePh:"Code starting with AP- / APT-",
+ ap_browserNote:"Works in WeChat and in your phone's browser (allow the microphone the first time). Questions are rewritten common types, not real school questions. Practice only: we never write your application or help during a real interview.",
+ ap_myJobs:"My programs",ap_byTrack:"Practice by program type",ap_addJob:"+ Add a program",ap_emptyH:"Add a program, get 7 tailored questions",ap_emptyP:"Pick the region and type, paste the program description and upload your resume. The AI flags what the program values and writes outlines from your experience.",ap_practiceJob:"Practice this program",
+ ap_privacy:"Your resume and program text are used only to write questions. We don't store the resume itself, only a few AI-extracted background points for outlines. Remove phone and ID numbers before uploading. The AI runs on Google Gemini's free tier, which may use content to improve its models.",
+ regL:"Region",fieldL:"Program type",modeL:"Interview format",kiraN:"Kira (recorded)",kiraD:(p,s)=>`${p}s prep · ${s}s answer · one take`,liveN:"Live interview",liveD:"Zoom with faculty or admissions · follow-ups",fmtL:r=>`How master's interviews in ${r} usually work`,fmtNote:"Compiled from public interview reports. Always follow the school's own instructions.",
+ mockI:"Kira Mock",mockB:"5 questions in a row · full mock",mockS:(p,s)=>`${p}s to prepare, ${s}s to answer, no retakes. See all scores at the end. Questions come from your programs and the question bank.`,
+ an1h:"Where and what are you applying for?",an1p:"The region sets the “Why” questions and timing; the type sets the field questions.",next:"Next",an2h:"Add the program",an2p:"Copy the description from the program website (goals, curriculum, highlights). Upload your resume as a PDF or image, or paste the text.",
+ school:"School (e.g. HKU)",prog:"Program (e.g. MSc in Marketing)",descL:"Program description (optional, more detail = better questions)",descPh:"Paste the program description and curriculum here…",cvL:"Your resume (optional)",upl:"📎 Upload PDF / image",cvPh:"Or paste your resume text here…",
+ cvPriv:"Used only for questions and outlines. We don't store the resume itself. Remove phone, email and ID numbers first.",apReading:"The AI interviewer is reading the program and your resume… about 15–30 seconds",apGen:"Write 7 questions and outlines",apSkip:"Skip, practice common questions for this type",
+ ap_ahaLab:"What this program values",ap_ahaH:"The 3 things this program values most",progQs:"Questions for your program and resume",fieldQs:t=>`${t} · common question types`,genQs:"Common questions",
+ olS:"Practice outline",olGen:"✨ Write my personal outline",olLoading:"Writing your outline…",olNote:"An outline gives direction, not a script. Say it in your own words.",
+ tI:"Intro",tW:"Motivation",tO:"Opinion / field",tC:"Curveball",tA:"Your questions",
+ kiraLine:(p,s)=>`Kira · ${p}s prep · ${s}s answer`,liveLine:s=>`Live interview · answer right after the question · up to ${s}s`,once:"One take only · no re-recording",listenQ:"LISTEN",
+ mockOf:(i,n)=>`Question ${i} of ${n}`,mockSumH:"5-question mock · results",mockAvg:a=>`Average ${a}`,mockWait:"Scoring…",mockSee:"See feedback",mockRetry:"Scoring failed, tap to retry",mockBack:"Back to mock results",mockAgain:"Another mock",
+ fuLab:"Follow-up",fuH:"The interviewer will probably ask next",fuP:"In live interviews the follow-up is often harder than the first question. Practice it now.",fuBtn:"Answer the follow-up",
+ ap_trialUsed:"The trial includes one full 5-question mock, and it's used up. Get the Admission Interview pass (14 days) to keep going.",ap_jobLimit:m=>`You can keep up to ${m} programs. Remove one first.`,ap_trialJob:"The trial includes 1 program, and you've used it.",ap_skillsH:"Did you show what the program values?",
+ heroH:"Get asked the questions<br>for <em>your</em> next interview, first.",heroP:"Paste a job description. An AI interviewer writes 5 questions for that role and flags the 3 abilities it cares about most. Answer against the clock, get scored, fix 3 sentences, answer again. Built for Chinese students landing US internships and full-time jobs.",heroSeat:"Practice only · never live help · no job guarantee",
+ f1h:"Paste a JD, get your questions",f1:"Marketing/Ops, Finance/Accounting, Data and Software tracks. Paste the job description and get 5 tailored questions and 3 key abilities in about 30 seconds.",
+ f2h:"Timed answers, like the real thing",f2:"The question is read aloud and the clock starts. After scoring, see the checklist, whether you hit the JD abilities, your pace and how many um / like.",
+ f3h:"Fix 3 sentences, answer again",f3:"We pick the 3 sentences costing you the most and give hints, not answers. Say them again and we check. Retake and watch the score move. Includes “sponsorship in 30 seconds”.",
+ priceH:"Pick a pass",trial:"Trial",trialP:"Free",trialD:"1 target job, 1 JD analysis, 1 full practice",sprint:"Sprint pass",sprintD:"14 days · up to 3 target jobs · all tracks and scenarios",season:"Season pass",seasonD:"90 days · up to 10 target jobs · new features included",left:(n,s)=>`<b>${n}</b> of ${s} seats left`,full:"Sold out",day:"days",yuan:"CNY",
+ codeH:"Enter your code",enter:"Enter",codePh:"Code starting with IV- / IVS- / IVT-",checking:"Checking…",
+ browserNote:"Works in WeChat and in your phone's browser (allow the microphone the first time). Practice only: we never help during a real interview.",
+ myJobs:"My target jobs",byTrack:"Practice by track",classic:"Core scenarios",addJob:"+ Add a target job",jobsN:(n,m)=>`${n} / ${m}`,
+ emptyH:"Paste a JD, get 5 tailored questions",emptyP:"Pick a track, then paste the job description. The AI flags the 3 abilities this role cares about most.",emptyB:"Start",
+ practiceJob:"Practice this job",del:"Remove",delQ:"Remove this target job? Your practice history stays.",setDate:"Set interview date",dLeft:"days to go",dToday:"Interview today",dPast:"Done",
+ privacy:"Don't paste confidential company material or personal ID numbers. The AI runs on Google Gemini's free tier, which may use content to improve its models.",noMore:"Got it",
+ a2hsIos:"Add to your home screen: Safari Share → “Add to Home Screen”.",a2hsAnd:"Add to your home screen: browser menu → “Add to Home screen” or “Install app”.",
+ cancel:"Cancel",n1h:"Which kind of job are you going for?",n1p:"Each track comes with 8 common questions.",n2h:"Paste the job description",n2p:"Copy the full JD from LinkedIn, Handshake or the company site, including responsibilities and requirements.",co:"Company (optional)",role:"Job title (optional)",jdPh:"Paste the JD here…",
+ jdPriv:"Used only to write questions. We don't store the JD text.",reading:"The AI interviewer is reading the JD… about 5–10 seconds",gen5:"Write my 5 questions",skipJd:"Skip, practice this track's questions",
+ ahaLab:"What this role cares about",ahaH:"The 3 abilities this role values most",n3h:"When is the interview?",n3p:"Pick a date to see a countdown on the home page (optional).",startPractice:"Start practicing",
+ jdQs:"Questions from your JD",trackQs:t=>`${t}: common questions`,sponsQs:"Talking about sponsorship",best:"Best",fixed2:"Retaken",tB:"Behavioral · STAR",tG:"General",
+ exit:"Exit",skipPrep:"Skip prep, answer now",submit:"Done, submit",prepLine:(p,s)=>`${p}s to prepare · ${s}s to answer · auto-submits at zero`,round2:"Second try · use the sentences you just fixed",
+ goPrep:"Start prep (question is read aloud)",goPrep2:"Start second try",tapMic:"🎤 Tap to start speaking",prep:"PREP",answer:"ANSWER",listening:"Listening… tap Submit when you're done",
+ inpPh:"Tap here and use your keyboard 🎤 to speak, or type",textModeSt:"Use your keyboard's 🎤 key: when the answer timer starts, tap the box and speak.",
+ noSR:"This browser can't do web speech recognition (common on Android phones in China).<br><b>Tap the text box and use the 🎤 key on your keyboard</b> (switch it to English).",retryMic:"Try web speech again",recMode:"Web speech recognition doesn't work on this phone, <b>so we switched to Recording mode</b>: just speak when the answer timer starts. After you submit, AI turns the recording into text (a few seconds).",toKbd:"Use keyboard 🎤 / typing",toRec:"Back to recording mode",recModeSt:"Recording mode: speak when the answer timer starts, then tap Submit. Allow microphone access the first time.",recording:"Recording…",recHint:"Just talk, then tap Submit",transcribing:"Turning your recording into text…",noVoice:"We didn't hear anything, so recording restarted. Say it again, then submit.",recStop:"■ Done",srSlow:"No words showing up? The speech service may be blocked on this network.",toRecNow:"Switch to recording mode",srFail:"This browser can't reach the speech service.",switched:"Switched to keyboard voice: tap the box and keep talking with 🎤.",micDenied:"Microphone permission was denied. Allow it in browser settings, or type in the box.",
+ scoring:"The AI interviewer is scoring… about 5–10 seconds",resubmit:"Submit again",
+ first:"First try",compare:"Before → after",up:d=>`+${d}`,noUp:"No gain this time. See what's still missing below.",
+ skillsH:"Did you show what the JD asks for?",metricsH:"Delivery",wpm:"Pace · words/min",fill:"Filler words",pause:"Pauses > 3s",wpmRef:"Aim for 120–160",fillRef:f=>f||"um / like / you know",pauseRef:"Fewer is better",
+ metricsNote:"For reference only, not part of your score. Speech recognition sometimes drops um / uh, so the real count may be higher. Pace isn't accurate if you typed.",
+ rubH:"Checklist · tap for specific advice",fixH:"Fix these 3 sentences, then answer again",fixH2:"Sentences that could still be better",nextL:"Focus next time: ",
+ again:s=>`Fixed them, answer again (${s}s)`,share:"Make a share card",newQ:"Another question",backList:"Question list",home:"Home",savedBook:"Fixed sentences are saved to your phrase book under “Me”. Review them before the interview.",
+ hint:"Hint: ",redo:"🎤 Say it again",redoIn:"Tap and use 🎤 to say it again",send:"Check",peek:"Show a better version",checkFix:"Checking…",fixedOk:"✓ Fixed",tryAgain:"Not quite · ",ref:"Better: ",stop:"Done, tap here",
+ myScores:"My scores",noHist:"No attempts yet. Pick a question and give it a go.",book:"Phrase book",bookP:"Every sentence you fixed. The day before your interview, say each one out loud 3 times.",noBook:"Nothing here yet.",listen:"🔊 Listen",
+ round1:"1st try",round2b:"2nd try",trialUsed:"The trial includes 1 full practice, and you've used it. Get a Sprint pass (14 days) or Season pass (90 days) to keep going.",
+ jobLimit:(m)=>`You can keep up to ${m} target jobs. Remove one first.`,trialJob:"The trial includes 1 JD analysis, and you've used it.",
+ shareP:"Long-press to save the image (right-click on a computer).",close:"Close",
+ cardTop:"The AI interviewer scored me",cardOf:"out of 10",cardFix:"Fixed 3 sentences, answered again",cardMotto:"Practice here. Shine there.",
+ kinds:{interview:"Sprint pass",ivseason:"Season pass",ivtrial:"Trial",apply:"Admission Interview pass",aptrial:"Admission trial"},quota:(k,l,e)=>`${k} · ${l} attempts left · valid until ${e}`,
+ spons:"Language practice only, not immigration advice."
+}};
+let SITE=(()=>{const q=new URLSearchParams(location.search).get("site");if(q==="ap"||q==="job"){LS.set("site",q);return q}return LS.get("site")==="ap"?"ap":"job"})();
+const t=(k,...a)=>{const v=(SITE==="ap"?(T[lang]["ap_"+k]??T.zh["ap_"+k]):undefined)??T[lang][k]??T.zh[k];return typeof v==="function"?v(...a):v};
+const tt=a=>Array.isArray(a)?(lang==="en"?a[1]:a[0]):a; // [中文, English]
+function applyLang(){
+ document.documentElement.lang=lang==="en"?"en":"zh-CN";document.title=t("brand")+" · Cherry Pick";
+ document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t(e.dataset.t));document.querySelectorAll("[data-th]").forEach(e=>e.innerHTML=t(e.dataset.th));
+ document.querySelectorAll("[data-lang]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.lang===lang));
+ document.querySelectorAll("[data-site]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.site===SITE));
+ $("#aSchool").placeholder=t("school");$("#aProg").placeholder=t("prog");$("#apDesc").placeholder=t("descPh");$("#apCv").placeholder=t("cvPh");
+ $("#code").placeholder=t("codePh");$("#nCo").placeholder=t("co");$("#nRole").placeholder=t("role");$("#jd").placeholder=t("jdPh");$("#ivInp").placeholder=t("inpPh");
+ drawPrice();
+}
+document.querySelectorAll("[data-site]").forEach(b=>b.onclick=()=>{SITE=b.dataset.site;LS.set("site",SITE);applyLang()});
+document.querySelectorAll("[data-lang]").forEach(b=>b.onclick=()=>{lang=b.dataset.lang;LS.set("lang",lang);applyLang();if(textOn)textMode();rerender()});
+let current="login";
+function rerender(){if(!D)return;if(current==="home")home();else if(current==="job")openJob(J);else if(current==="me")me();else if(current==="new")drawNewTracks();else if(current==="apn")drawApNew();else if(current==="ivr"&&iv&&iv.phase==="msum")mockSummary();else if(current==="ivr")ivReport();else if(current==="iv")ivScreen(true)}
+
+let device=LS.get("dev");if(!device){device=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now());LS.set("dev",device)}
+let code=LS.get("code")||"",D=null,INFO=null,J=null,iv=null,ivTimer=0,ivRec=null,newJob={track:"",job:null};
+
+function show(id){if(id!=="iv"&&id!=="ivr"&&typeof recKill==="function")try{recKill()}catch(e){}current=id;for(const v of["login","home","new","apn","job","iv","ivr","me"])$("#v-"+v).classList.toggle("hide",v!==id);$("#nav").classList.toggle("hide",id==="login");$("#tHome").setAttribute("aria-pressed",id!=="me");$("#tMe").setAttribute("aria-pressed",id==="me");window.scrollTo(0,0)}
+async function api(path,body){
+ const r=await fetch(path,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({code,device,lang,...body})});
+ const j=await r.json().catch(()=>({error:lang==="en"?"Network hiccup, try again":"网络不太好，再试一次"}));
+ if(!r.ok||j.error)throw new Error(j.error||("HTTP "+r.status));
+ if(j.left!=null&&D){D.left=j.left;drawQuota()}
+ return j;
+}
+
+// 价格卡
+function drawPrice(){
+ const p=INFO&&INFO.plans,se=p&&p.season;
+ if(SITE==="ap"){$("#price").innerHTML=`<div class="pc"><span class="nm">${t("trial")}</span><span class="pr" style="font-size:30px">${t("trialP")}</span><span class="ds">${t("trialD")}</span></div>
+ <div class="pc hot"><span class="nm">${t("sprint")}</span><span class="pr">29.9<small>${t("yuan")} / 14 ${t("day")}</small></span><span class="ds">${t("sprintD")}</span></div>`;if(INFO)$("#buy").textContent=INFO.buy?tt([INFO.buy.zh,INFO.buy.en]):"";return}
+ $("#price").innerHTML=`<div class="pc"><span class="nm">${t("trial")}</span><span class="pr" style="font-size:30px">${t("trialP")}</span><span class="ds">${t("trialD")}</span></div>
+ <div class="pc"><span class="nm">${t("sprint")}</span><span class="pr">29.9<small>${t("yuan")} / 14 ${t("day")}</small></span><span class="ds">${t("sprintD")}</span></div>
+ <div class="pc hot"><span class="nm">${t("season")}</span><span class="pr">69<small>${t("yuan")} / 90 ${t("day")}</small></span><span class="ds">${t("seasonD")}</span><span class="lf">${se?(se.left>0?t("left",esc(se.left),esc(se.seats)):t("full")):"…"}</span></div>`;
+ if(INFO)$("#buy").textContent=INFO.buy?tt([INFO.buy.zh,INFO.buy.en]):"";
+}
+fetch("/api/info").then(r=>r.json()).then(i=>{INFO=i;drawPrice()}).catch(()=>{});
+
+// 朗读
+const SS=window.speechSynthesis;let voice=null;
+function pickVoice(){if(!SS)return;const vs=SS.getVoices().filter(v=>/^en[-_](US|GB)/i.test(v.lang));voice=vs.find(v=>/Samantha|Google US English|Aria|Jenny|Daniel|Karen|Natural/i.test(v.name))||vs[0]||null}
+if(SS){pickVoice();SS.onvoiceschanged=pickVoice}
+let unlocked=false;function unlock(){if(unlocked||!SS)return;unlocked=true;try{const u=new SpeechSynthesisUtterance(" ");u.volume=0;SS.speak(u)}catch(e){}}
+document.addEventListener("touchend",unlock,{passive:true});document.addEventListener("click",unlock);
+function say(text){if(!SS||!text)return;if(SS.speaking||SS.pending)SS.cancel();try{SS.resume()}catch(e){}const u=new SpeechSynthesisUtterance(text);u.lang="en-US";if(voice)u.voice=voice;SS.speak(u)}
+
+// 语音识别：国内安卓常不支持 → 用输入法的 🎤
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let textOn=false,mrec=null;
+const isText=()=>!SR||!!LS.get("nosr");
+// 录音模式：网页语音识别不可用时，浏览器录音 → 服务器用 Gemini 转写（国内手机能用）
+const AC=window.AudioContext||window.webkitAudioContext;
+const useRec=()=>isText()&&REC&&!LS.get("kbd");
+function textMode(why){textOn=true;document.querySelectorAll(".nomic").forEach(n=>{n.classList.remove("hide");
+ n.innerHTML=useRec()?t("recMode")+` <button class="spk" data-kbd>${t("toKbd")}</button> <button class="spk" data-mictest>${lang==="en"?"🎙 Test my mic":"🎙 测试麦克风"}</button>`:(why?esc(why)+"<br>":"")+t("noSR")+(REC?` <button class="spk" data-torec>${t("toRec")}</button>`:"")+(SR?` <button class="spk" data-retry-mic>${t("retryMic")}</button>`:"")})}
+document.addEventListener("click",e=>{const k=e.target.closest("[data-kbd],[data-torec]");if(!k)return;if(k.hasAttribute("data-kbd"))LS.set("kbd","1");else LS.del("kbd");textMode();if(current==="iv"&&iv&&iv.phase!=="answer")ivScreen()});
+document.addEventListener("click",e=>{if(!e.target.closest("[data-sr2rec]"))return;LS.set("nosr","1");LS.del("kbd");textMode();if(iv&&iv.phase==="answer"){recStop();recBegin()}});
+// 没有 MediaRecorder（部分旧安卓 / 微信内核）时：WebAudio 采集 PCM，自己编成 16k WAV
+// 声音门：整段录音都没检测到人声就不送去转写（AI 对静音会瞎编）。分析器全是 0（个别 WebView 读不到电平）时视为未知，照常转写
+// ===== 录音核心（两站共用）：兼容 QQ 浏览器 / X5 内核、微信、华为等国内浏览器 =====
+// 1) 旧内核没有 navigator.mediaDevices：退回旧版 getUserMedia
+// 2) AudioContext 需要在「点按」时解锁：首次点按就建好并 resume，之后计时器触发的录音也能用
+// 3) 一律同时用 WebAudio 录 16k WAV；MediaRecorder 只在 Chrome/Edge/Firefox 这类可靠的浏览器上用，录出的数据太小就改用 WAV
+// 4) 失败时给出具体原因 + 一行诊断信息，学员截图就能看出问题
+const gUMok=!!((navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)||navigator.getUserMedia||navigator.webkitGetUserMedia||navigator.mozGetUserMedia);
+const REC=gUMok&&!!(window.MediaRecorder||AC);
+const UA=navigator.userAgent||"";
+const CNB=/MQQBrowser|QQBrowser|TBS\/|XWEB|MicroMessenger|HuaweiBrowser|HuaWeiBrowser|HONORBrowser|UCBrowser|Quark|baiduboxapp|baidubrowser|VivoBrowser|HeyTapBrowser|OppoBrowser|MiuiBrowser|XiaoMi|SogouMobileBrowser|360|LieBao|Weibo|DingTalk|Lark|AlipayClient/i.test(UA);
+const brName=()=>{const m=[["MicroMessenger","微信"],["MQQBrowser","QQ浏览器"],["QQBrowser","QQ浏览器"],["QQ/","QQ"],["HuaweiBrowser","华为浏览器"],["HONORBrowser","荣耀浏览器"],["UCBrowser","UC"],["Quark","夸克"],["baidu","百度"],["VivoBrowser","vivo浏览器"],["HeyTapBrowser","OPPO浏览器"],["MiuiBrowser","小米浏览器"],["EdgA","Edge"],["Edg/","Edge"],["CriOS","Chrome"],["Chrome","Chrome"],["Safari","Safari"],["Firefox","Firefox"]].find(([k])=>UA.includes(k));return (m?m[1]:"其他")+(/TBS\/|XWEB/.test(UA)?"(X5)":"")+(/Android/.test(UA)?" · Android":/iPhone|iPad/.test(UA)?" · iOS":"")};
+let ACX=null;
+function acx(){if(!AC)return null;try{if(!ACX||ACX.state==="closed")ACX=new AC();if(ACX.state==="suspended")ACX.resume().catch(()=>{})}catch(e){ACX=null}return ACX}
+["touchend","click","keydown"].forEach(ev=>document.addEventListener(ev,()=>{if(REC)acx()},{capture:true,passive:true}));
+const RD={err:"",stage:"",path:"",bytes:0,max:0,ac:"",mime:""};
+function gUM(c){
+ if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)return navigator.mediaDevices.getUserMedia(c);
+ const f=navigator.getUserMedia||navigator.webkitGetUserMedia||navigator.mozGetUserMedia;
+ if(!f)return Promise.reject(Object.assign(new Error("no getUserMedia"),{name:"NoAPI"}));
+ return new Promise((res,rej)=>f.call(navigator,c,res,rej));
+}
+async function getMic(){
+ RD.stage="permission";
+ try{return await gUM({audio:{echoCancellation:true,noiseSuppression:true}})}
+ catch(e){if(/NotAllowed|PermissionDenied|Security|NoAPI/.test(e.name||""))throw e;return await gUM({audio:true})}
+}
+function lvGate(onLevel){const g={hi:0,max:0,f:v=>{if(v>g.max)g.max=v;if(v>.03)g.hi++;RD.max=Math.max(RD.max,v);onLevel&&onLevel(v)}};g.voiced=()=>g.max<.0005?null:g.hi>=2;return g}
+// WebAudio → 16k 单声道 WAV（几乎所有能拿到麦克风的浏览器都能用）
+function wavCap(s,g){
+ const ctx=acx();if(!ctx)return null;
+ let src,sp;const bufs=[];let on=true,n=0;
+ try{src=ctx.createMediaStreamSource(s);sp=(ctx.createScriptProcessor||ctx.createJavaScriptNode).call(ctx,4096,1,1)}catch(e){return null}
+ sp.onaudioprocess=e=>{if(!on)return;const d=e.inputBuffer.getChannelData(0);bufs.push(new Float32Array(d));n+=d.length;let q=0;for(let i=0;i<d.length;i+=8)q+=d[i]*d[i];g.f(Math.sqrt(q/(d.length/8)))};
+ src.connect(sp);sp.connect(ctx.destination);
+ return{frames:()=>n,stop:()=>{on=false;try{sp.disconnect();src.disconnect()}catch(e){}
+  const sr=ctx.sampleRate,ratio=sr/16000,all=new Float32Array(n);let o=0;for(const b of bufs){all.set(b,o);o+=b.length}
+  const m=Math.floor(n/ratio),dv=new DataView(new ArrayBuffer(44+m*2));const ws=(p,t)=>{for(let i=0;i<t.length;i++)dv.setUint8(p+i,t.charCodeAt(i))};
+  ws(0,"RIFF");dv.setUint32(4,36+m*2,true);ws(8,"WAVE");ws(12,"fmt ");dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,1,true);dv.setUint32(24,16000,true);dv.setUint32(28,32000,true);dv.setUint16(32,2,true);dv.setUint16(34,16,true);ws(36,"data");dv.setUint32(40,m*2,true);
+  for(let i=0;i<m;i++){const v=Math.max(-1,Math.min(1,all[Math.floor(i*ratio)]));dv.setInt16(44+i*2,v<0?v*32768:v*32767,true)}
+  return new Blob([dv],{type:"audio/wav"})}};
+}
+async function recOpen(onLevel){
+ Object.assign(RD,{err:"",stage:"",path:"",bytes:0,max:0,mime:""});
+ if(!REC){const e=new Error("no rec");e.name="NoAPI";RD.err="NoAPI";throw e}
+ acx();
+ let s;try{s=await getMic()}catch(e){RD.err=(e&&e.name)||"Error";throw e}
+ RD.stage="recording";
+ const g=lvGate(onLevel),w=wavCap(s,g);
+ // MediaRecorder 只在可靠浏览器上用（体积小）；国内内核和 Safari 直接用 WAV
+ let m=null,mt="";const ch=[];
+ if(window.MediaRecorder&&!CNB){
+  mt=["audio/webm;codecs=opus","audio/webm","audio/ogg;codecs=opus","audio/ogg"].find(x=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(x))||"";
+  if(mt){try{m=new MediaRecorder(s,{mimeType:mt,audioBitsPerSecond:32000});m.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};m.start(1000)}catch(e){m=null}}
+ }
+ if(!w&&!m){s.getTracks().forEach(x=>x.stop());const e=new Error("no recorder");e.name="NoRecorder";RD.err="NoRecorder";throw e}
+ RD.path=(m?"mr+":"")+(w?"wav":"");RD.ac=ACX?ACX.state:"none";
+ // 1.5 秒后检查：WAV 一帧都没有 = 音频引擎没启动（常见于没有点按就开始录）
+ setTimeout(()=>{if(w&&!w.frames()&&ACX&&ACX.state!=="running")ACX.resume().catch(()=>{})},1500);
+ const finish=()=>new Promise(res=>{let done=false;
+  const end=()=>{if(done)return;done=true;RD.ac=ACX?ACX.state:"none";
+   const mb=ch.length?new Blob(ch,{type:(m&&m.mimeType)||mt||"audio/webm"}):null;const wb=w?w.stop():null;
+   s.getTracks().forEach(x=>x.stop());
+   let b=mb&&mb.size>=2000?mb:(wb&&wb.size>1000?wb:(mb||wb||new Blob([],{type:"audio/wav"})));
+   RD.bytes=b.size;RD.mime=b.type;b.voiced=w&&w.frames()?g.voiced():null;
+   if(b.size<200)RD.err=RD.err||"NoData";res(b)};
+  if(m&&m.state!=="inactive"){m.onstop=end;try{m.stop()}catch(e){end()}setTimeout(end,3000)}else end()});
+ return{mimeType:m?mt:"audio/wav",finish};
+}
+const recEN=()=>typeof lang!=="undefined"&&lang==="en";
+function recWhy(e){
+ const n=(e&&e.name)||RD.err||"",en=recEN(),host=location.host;
+ if(/NotAllowed|PermissionDenied|Security/.test(n))return en?`The browser hasn't let <b>${host}</b> use the microphone. Turning it on in phone Settings isn't enough: in the browser's menu → Settings → Website permissions (or the 🔒 next to the address), allow Microphone for this site, then reload. In WeChat, tap ··· → Open in browser.`:`浏览器没有允许 <b>${host}</b> 用麦克风（手机系统里打开还不够）。请在浏览器菜单 → 设置 → 网站设置/网站权限（或地址栏左边的🔒）里把本网站的「麦克风」改成允许，然后刷新页面；如果之前点过「拒绝」，要先清除本网站的权限。微信里可点右上角 ··· →「在浏览器打开」。`;
+ if(/NotFound|DevicesNotFound/.test(n))return en?"No microphone was found.":"没找到麦克风。";
+ if(/NotReadable|TrackStart|Abort/.test(n))return en?"The microphone is busy (a call, recorder or voice keyboard). Close it and try again.":"麦克风正被别的 App 占用（通话、录音、语音输入法等），关掉后再试。";
+ if(/NoAPI|NoRecorder/.test(n))return en?"This browser can't record on web pages (common with older QQ/X5 browsers). Use the 🎤 key on your keyboard, or open this page in Chrome, Edge or your phone's own browser.":"这个浏览器不支持网页录音（旧版 QQ 浏览器 / X5 内核常见）。可以用输入法键盘上的 🎤，或者复制网址用 Chrome、Edge 或手机自带浏览器打开。";
+ if(/NoData/.test(n))return en?"The browser gave us no sound data. Tap the screen once and try again, or use another browser.":"浏览器没有给到任何声音数据。先点一下屏幕再试一次；还不行就换个浏览器，或用键盘 🎤。";
+ return en?"Couldn't start recording.":"录音没能开始。";
+}
+function recDiag(){return `${brName()} · mic:${gUMok?(navigator.mediaDevices?"✓":"old"):"✗"} · MR:${window.MediaRecorder?(CNB?"skip":"✓"):"✗"} · AC:${RD.ac||(AC?"✓":"✗")} · ${RD.path||"-"} · ${RD.err||"ok"} · ${Math.round(RD.bytes/1024)}KB · lv${RD.max.toFixed(3)}`}
+// 麦克风自检：录 4 秒，显示音量和转写结果
+async function micTest(box,sttFn){
+ const en=recEN();box.innerHTML=`<span class="recon"><i class="rdot"></i>${en?"Say a short English sentence…":"请说一句英文…"}<span class="rlv"><b id="mtLv"></b></span></span>`;
+ let r;try{r=await recOpen(v=>{const b=document.getElementById("mtLv");if(b)b.style.width=Math.min(100,v*600)+"%"})}
+ catch(e){box.innerHTML=`<span style="color:var(--warn,#b4432b)">${recWhy(e)}</span><br><span class="note" style="font-size:11px">${esc(recDiag())}</span>`;return}
+ await new Promise(x=>setTimeout(x,4000));const b=await r.finish();
+ if(b.size<200){box.innerHTML=`<span style="color:var(--warn,#b4432b)">${recWhy({name:"NoData"})}</span><br><span class="note" style="font-size:11px">${esc(recDiag())}</span>`;return}
+ box.innerHTML=en?"Recorded. Transcribing…":"录到了，正在转文字…";
+ let tx="";try{tx=await sttFn(b)}catch(e){tx="⚠ "+e.message}
+ box.innerHTML=(tx?(en?"✓ Microphone works. Heard: ":"✓ 麦克风正常，听到：")+`<b>${esc(tx)}</b>`:(en?"Recorded, but no speech was heard. Speak louder, closer to the phone.":"录到了，但没听到说话声。靠近手机大声一点再试。"))+` <button class="spk" data-mictest>${en?"Test again":"再测一次"}</button><br><span class="note" style="font-size:11px">${esc(recDiag())}</span>`;
+}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-mictest]");if(!b)return;let box=b.closest(".mtbox")||b.parentNode.querySelector(".mtbox");if(!box){box=document.createElement("div");box.className="mtbox note";box.style.cssText="margin-top:6px;font-size:13px";b.after(box)}micTest(box,stt)});
+// 录音失败：在按钮下方显示原因 + 自检按钮 + 诊断
+function recFail(el,e){let box=el.parentNode.querySelector(".mtbox");if(!box){box=document.createElement("div");box.className="mtbox note";box.style.cssText="margin-top:6px;font-size:13px;white-space:normal;text-align:left";el.after(box)}
+ box.innerHTML=`<span style="color:var(--warn,#b4432b)">${recWhy(e)}</span> <button class="spk" data-mictest>${recEN()?"🎙 Test my mic":"🎙 测试麦克风"}</button><br><span class="note" style="font-size:11px">${esc(recDiag())}</span>`}
+
+async function stt(blob){
+ if(blob.voiced===false||blob.size<200)return "";
+ const b64=await new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(String(fr.result).split(",")[1]||"");fr.onerror=rej;fr.readAsDataURL(blob)});
+ return ((await api("/api/iv/stt",{audio:b64,mime:blob.type})).text||"").trim();
+}
+function recKill(){if(iv&&iv.mr){const m=iv.mr;iv.mr=null;m.finish()}if(mrecR){const m=mrecR;mrecR=null;m.finish()}}
+let mrecR=null;
+if(isText())textMode(SR?t("srFail"):"");
+document.addEventListener("click",e=>{if(e.target.closest("[data-retry-mic]")){LS.del("nosr");textOn=false;document.querySelectorAll(".nomic").forEach(n=>n.classList.add("hide"));if(current==="iv")ivScreen(true)}});
+
+// 登录
+async function login(c){
+ code=String(c||"").normalize("NFKC").replace(/[\s​-‍﻿]/g,"").replace(/[‐-―−ー－]/g,"-").toUpperCase();$("#lmsg").textContent=t("checking");
+ try{D=await api("/api/login",{});LS.set("code",code);$("#lmsg").textContent="";SITE=D.ap?"ap":"job";LS.set("site",SITE);applyLang();home()}
+ catch(e){$("#lmsg").textContent=e.message;LS.del("code");show("login")}
+}
+$("#go").onclick=()=>login($("#code").value);$("#code").onkeydown=e=>{if(e.key==="Enter")login($("#code").value)};
+function drawQuota(){$("#quota").textContent=t("quota",t("kinds")[D.kind]||D.kind,D.left,D.expires)}
+
+// 成绩：每道题的最高分、是否重答过
+function bestOf(key){let b=null,two=false;for(const h of D.hist)if(h.key===key){if(b==null||h.score>b)b=h.score;if(h.round===2)two=true}return{b,two}}
+const TRK=id=>D.tracks.find(x=>x.id===id);
+function daysTo(d){if(!d)return null;const a=new Date(d+"T00:00:00"),n=new Date();n.setHours(0,0,0,0);return Math.round((a-n)/864e5)}
+function cdHtml(j){const n=daysTo(j.date);if(n==null)return`<button class="cd set" data-date="${j.id}">${t("setDate")}</button>`;
+ if(n>0)return`<div class="cd"><b>${n}</b><span>${t("dLeft")}</span></div>`;return`<div class="cd"><span>${n===0?t("dToday"):t("dPast")}</span></div>`}
+
+function home(){
+ if(D.ap)return homeAP();$("#jobOnly").classList.remove("hide");$("#apTop").innerHTML="";
+ drawQuota();
+ const lim=D.jobLimit,trialDone=D.kind==="ivtrial"&&D.jobsMade>=1;
+ $("#jobCount").textContent=t("jobsN",D.jobs.length,lim);
+ $("#jobs").innerHTML=D.jobs.map(j=>`<div class="job"><div class="top"><div><div class="co">${esc(j.company||(TRK(j.track)?tt(TRK(j.track).t):""))}</div><div class="ro">${esc(j.role)}</div></div>${cdHtml(j)}</div>
+  <div class="tags">${j.skills.map(s=>`<span class="tg">${esc(lang==="en"?s.en:(s.zh||s.en))}</span>`).join("")}</div>
+  <div class="act"><button class="go" data-job="${j.id}">${t("practiceJob")}</button>${D.kind!=="ivtrial"?`<button class="sec" data-del="${j.id}">${t("del")}</button>`:""}</div></div>`).join("")
+  +(D.jobs.length?(D.jobs.length<lim&&!trialDone?`<button class="sec" id="addJob" style="width:100%">${t("addJob")}</button>`:""):(trialDone?"":`<div class="empty"><b>${t("emptyH")}</b><p>${t("emptyP")}</p><button class="pri" id="addJob">${t("emptyB")}</button></div>`));
+ $("#tracks").innerHTML=D.tracks.map(x=>`<button class="trc" data-track="${x.id}"><i>${esc(x.t[1])}</i><b>${esc(tt(x.t))}</b><span>${x.qs.length} ${lang==="en"?"questions":"道高频题"}</span></button>`).join("");
+ $("#scns").innerHTML=D.scn.map(x=>`<button class="si" data-scn="${x.id}"><span><b>${esc(tt(x.t))}</b><i>${esc(x.questions[0][0])}</i></span><span class="t">${x.secs}s</span></button>`).join("");
+ show("home");
+ const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+ if(!standalone&&!LS.get("a2hs")){$("#a2hsT").textContent=/iPhone|iPad|iPod/.test(navigator.userAgent)?t("a2hsIos"):t("a2hsAnd");$("#a2hs").classList.remove("hide")}
+}
+$("#jobs").onclick=async e=>{
+ const g=e.target.closest("[data-job]"),d=e.target.closest("[data-del]"),dt=e.target.closest("[data-date]"),a=e.target.closest("#addJob");
+ if(g)openJob({job:D.jobs.find(j=>j.id==g.dataset.job)});
+ if(a)newStart();
+ if(d&&confirmDel(d))try{await api("/api/iv/job",{op:"del",id:+d.dataset.del});D.jobs=D.jobs.filter(j=>j.id!=d.dataset.del);home()}catch(er){}
+ if(dt)pickDate(+dt.dataset.date);
+};
+// 不用浏览器弹窗：点第二次才删除
+function confirmDel(b){if(b.dataset.sure)return true;b.dataset.sure="1";b.textContent=lang==="en"?"Tap again to remove":"再点一次确认删除";setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent=t("del")}},3000);return false}
+function pickDate(id){const i=document.createElement("input");i.type="date";i.style.cssText="position:fixed;opacity:0;top:50%;left:50%";document.body.append(i);i.onchange=async()=>{try{const r=await api("/api/iv/job",{op:"date",id,date:i.value});const j=D.jobs.find(x=>x.id===id);if(j)j.date=r.job.date;home()}catch(e){}i.remove()};i.onblur=()=>setTimeout(()=>i.remove(),500);if(i.showPicker)try{i.showPicker()}catch(e){i.focus()}else i.focus()}
+$("#tracks").onclick=e=>{const b=e.target.closest("[data-track]");if(b)openJob({track:b.dataset.track});const f=e.target.closest("[data-field]");if(f){LS.set("apfield",f.dataset.field);openField(f.dataset.field)}};
+$("#scns").onclick=e=>{const b=e.target.closest("[data-scn]");if(!b)return;const c=D.scn.find(x=>x.id===b.dataset.scn);ivOpen(scnItem(c,Math.floor(Math.random()*c.questions.length)),false)};
+
+// ===== 新建目标岗位：方向 → JD → 日期 =====
+function steps(n){[1,2,3].forEach(i=>{$("#st"+i).classList.toggle("on",i<=n);$("#n"+i).classList.toggle("hide",i!==n)})}
+function newStart(){
+ if(D.ap)return apNewStart();
+ if(D.kind==="ivtrial"&&D.jobsMade>=1){alertNote(t("trialJob"));return}
+ if(D.jobs.length>=D.jobLimit){alertNote(t("jobLimit",D.jobLimit));return}
+ newJob={track:"",job:null};$("#jd").value="";$("#nCo").value="";$("#nRole").value="";$("#nMsg").textContent="";$("#nDate").value="";
+ drawNewTracks();steps(1);show("new");
+}
+function alertNote(m){const p=document.createElement("p");p.className="note";p.style.cssText="color:var(--warn);margin:8px 0";p.textContent=m;$("#jobs").append(p);setTimeout(()=>p.remove(),6000)}
+function drawNewTracks(){$("#nTracks").innerHTML=D.tracks.map(x=>`<button class="trc" data-nt="${x.id}" aria-pressed="${newJob.track===x.id}"><i>${esc(x.t[1])}</i><b>${esc(tt(x.t))}</b></button>`).join("")}
+$("#nTracks").onclick=e=>{const b=e.target.closest("[data-nt]");if(!b)return;newJob.track=b.dataset.nt;drawNewTracks();setTimeout(()=>{steps(2);$("#jd").focus()},180)};
+$("#nBack").onclick=home;
+$("#nSkip").onclick=()=>openJob({track:newJob.track||"data"});
+$("#nGen").onclick=async()=>{
+ const jd=$("#jd").value.trim();
+ if(jd.length<80&&!$("#nRole").value.trim()){$("#nMsg").textContent=lang==="en"?"Paste the full job description (at least a few lines), or enter a job title.":"请把 JD 整段粘贴进来（至少几行），或者至少填岗位名称。";return}
+ $("#nGen").disabled=true;$("#nLoad").classList.remove("hide");$("#nMsg").textContent="";
+ try{const r=await api("/api/iv/job",{op:"add",track:newJob.track,jd,company:$("#nCo").value.trim(),role:$("#nRole").value.trim()});
+  newJob.job=r.job;D.jobs.unshift(r.job);D.jobsMade++;drawAha(jd);steps(3);
+ }catch(e){$("#nMsg").textContent=e.message}
+ $("#nGen").disabled=false;$("#nLoad").classList.add("hide");
+};
+function drawAha(jd){
+ const j=newJob.job;let shown=esc(jd.slice(0,1500));
+ for(const s of j.skills)if(s.ev){const e=esc(s.ev);if(e.length>3&&shown.includes(e))shown=shown.split(e).join(`<mark>${e}</mark>`)}
+ $("#aha").innerHTML=`<div class="lab">${t("ahaLab")}</div><h2>${esc(j.company?j.company+" · ":"")}${esc(j.role)}</h2><div style="font-size:14px;color:#bdb4a5">${t("ahaH")}</div>
+ <div class="sk">${j.skills.map((s,i)=>`<div><b>0${i+1} · ${esc(s.en)}</b>${lang==="zh"&&s.zh?`<span>${esc(s.zh)}</span>`:""}${s.ev?`<span>“${esc(s.ev)}”</span>`:""}</div>`).join("")}</div>
+ ${jd?`<div class="jdq">${shown}</div>`:""}`;
+}
+$("#nDone").onclick=async()=>{const j=newJob.job,d=$("#nDate").value;if(d){try{const r=await api("/api/iv/job",{op:"date",id:j.id,date:d});j.date=r.job.date}catch(e){}}openJob({job:j})};
+
+// ===== 题单 =====
+function scnItem(c,qi){return{sc:c.id,qi,en:c.questions[qi][0],zh:c.questions[qi][1],secs:c.secs,prep:c.prep,rub:c.rub,title:c.t,key:c.id+":"+qi,skills:[]}}
+function trackItem(tid,qi){const tr=TRK(tid),q=tr.qs[qi];return{sc:"track",track:tid,qi,en:q[0],zh:q[1],secs:q[2]==="b"?120:90,prep:30,rub:q[2]==="b"?"star":"gen",title:tr.t,key:"track:"+tid+":"+qi,skills:[]}}
+function jobItem(j,qi){const q=j.qs[qi],n=(j.company?j.company+" · ":"")+j.role;return{sc:"job",job:j.id,qi,en:q.en,zh:q.zh,secs:q.t==="b"?120:90,prep:30,rub:q.t==="b"?"star":"gen",title:[n,n],key:"job:"+j.id+":"+qi,skills:j.skills}}
+let LIST=[];
+function qRow(it,i){const{b,two}=bestOf(it.key);LIST.push(it);return`<button class="qi" data-q="${LIST.length-1}"><span class="n">${String(i+1).padStart(2,"0")}</span><span class="en">${esc(it.en)}</span>
+ <span class="bs${b==null?" none":""}"><b>${b==null?"–":b}</b><span>${t("best")}</span></span>${lang==="zh"?`<span class="zh">${esc(it.zh)}</span>`:""}
+ <span class="meta"><span>${it.ty?tyLab(it.ty):it.rub==="star"?t("tB"):it.rub==="spons"?"Sponsorship":t("tG")}</span><span>${it.secs}s</span>${two?`<span class="fx2">${t("fixed2")}</span>`:""}</span></button>`}
+function openJob(ctx){
+ if(D.ap){if(ctx.job)return openProg(D.jobs.find(x=>x.id===ctx.job.id)||ctx.job);return openField(ctx.field||"gen")}
+ J=ctx;LIST=[];const j=ctx.job,tid=j?j.track:ctx.track,tr=tid&&TRK(tid),sp=D.scn.find(x=>x.id==="spons");
+ let h=`<div class="row" style="justify-content:space-between;margin-bottom:8px"><span class="ivtag">${j?"Your target job":"Track practice"}</span><button class="sec back" id="jBack">${t("home")}</button></div>`;
+ if(j)h+=`<div class="jh"><div><div class="co">${esc(j.company||"")}</div><h2>${esc(j.role)}</h2></div>${cdHtml(j)}</div><div class="tags" style="margin:8px 0 4px">${j.skills.map(s=>`<span class="tg" style="color:var(--ink2);background:#faf4ea">${esc(lang==="en"?s.en:(s.zh||s.en))}</span>`).join("")}</div>
+  <h3>${t("jdQs")}</h3><div class="ql">${j.qs.map((q,i)=>qRow(jobItem(j,i),i)).join("")}</div>`;
+ else h+=`<div class="jh"><div><div class="co">${esc(tr?tr.t[1]:"")}</div><h2>${esc(tr?tt(tr.t):"")}</h2></div></div>`;
+ if(tr)h+=`<h3>${t("trackQs",tt(tr.t))}</h3><div class="ql">${tr.qs.map((q,i)=>qRow(trackItem(tid,i),i)).join("")}</div>`;
+ if(sp)h+=`<h3>${t("sponsQs")}</h3><p class="note" style="margin:-4px 0 8px">${t("spons")}</p><div class="ql">${sp.questions.map((q,i)=>qRow(scnItem(sp,i),i)).join("")}</div>`;
+ $("#v-job").innerHTML=h;show("job");
+ $("#jBack").onclick=home;
+ $("#v-job").querySelectorAll("[data-date]").forEach(b=>b.onclick=()=>pickDate(+b.dataset.date));
+ $("#v-job").querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>ivOpen(LIST[+b.dataset.q],false));
+}
+
+// ===== 限时作答 =====
+function ivOpen(it,again,mock){
+ if(!mock&&!again&&D.kind==="aptrial"&&D.runs>=D.trialRuns){const m=document.createElement("p");m.className="note";m.style.cssText="color:var(--warn)";m.textContent=t("trialUsed");(current==="job"?$("#v-job"):$("#jobs")).prepend(m);m.scrollIntoView({block:"center"});return}
+ if(D.kind==="ivtrial"&&D.runs>=1&&!again){const m=document.createElement("p");m.className="note";m.style.cssText="color:var(--warn)";m.textContent=t("trialUsed");(current==="job"?$("#v-job"):$("#scns")).prepend(m);m.scrollIntoView({block:"center"});return}
+ const back=mock?"mock":current==="job"?"job":"home";
+ iv={it,round:again?2:1,phase:"ready",r1:again&&iv?iv.r1:null,text:"",back,from:iv&&again?iv.from:back,mock:mock||null};
+ ivScreen();show("iv");
+}
+function ivScreen(keep){
+ const{it,round}=iv;
+ $("#ivTag").textContent=(it.mode?"Admission Interview · ":"Interview Sprint · ")+(it.title[1]||"");
+ $("#v-iv").classList.toggle("kira",it.mode==="kira");
+ $("#ivPhase").textContent=(iv.mock?t("mockOf",iv.mock.i+1,iv.mock.list.length)+" · ":"")+(round===2?t("round2"):it.mode==="kira"?t("kiraLine",it.prep,it.secs):it.mode==="live"?t("liveLine",it.secs):t("prepLine",it.prep,it.secs));
+ $("#ivOnce").innerHTML=it.mode==="kira"&&round===1?`<span class="once">${t("once")}</span>`:"";
+ $("#ivQ").textContent=it.en;$("#ivQzh").textContent=lang==="zh"?it.zh:"";
+ if(keep&&iv.phase!=="ready")return;
+ $("#ivLive").textContent="";$("#ivInp").value="";$("#ivInp").classList.add("hide");$("#ivLive").classList.toggle("hide",isText()&&!useRec());
+ $("#ivGo").textContent=round===2?t("goPrep2"):t("goPrep");$("#ivGo").classList.remove("hide");
+ $("#ivSkip").classList.add("hide");$("#ivDone").classList.add("hide");$("#ivDone").textContent=t("submit");$("#ivSt").textContent=useRec()?t("recModeSt"):isText()?t("textModeSt"):"";
+ ring(it.prep,it.prep,it.mode==="live"?t("listenQ"):t("prep"));$("#ivRing").className="ring";
+}
+function ring(left,total,label){$("#ivSec").textContent=left;$("#ivSecL").textContent=label;$("#ivArc").style.strokeDashoffset=339.3*(1-left/total)}
+function tick(total,label,onEnd){clearInterval(ivTimer);let left=total;ring(left,total,label);
+ ivTimer=setInterval(()=>{left--;ring(Math.max(0,left),total,label);if(iv.phase==="answer")$("#ivRing").classList.toggle("hurry",left<=10);if(left<=0){clearInterval(ivTimer);onEnd()}},1000)}
+function ivPrep(){iv.phase="prep";say(iv.it.en);$("#ivGo").classList.add("hide");$("#ivSkip").classList.toggle("hide",iv.it.mode==="kira");tick(iv.it.prep,iv.it.mode==="live"?t("listenQ"):t("prep"),()=>ivAnswer())}
+function ivAnswer(){
+ if(iv.phase==="answer")return;
+ iv.phase="answer";iv.t0=Date.now();iv.lastAct=0;iv.pauses=0;if(SS)SS.cancel();
+ $("#ivSkip").classList.add("hide");$("#ivDone").classList.remove("hide");$("#ivRing").className="ring ans";
+ tick(iv.it.secs,t("answer"),ivSubmit);
+ if(useRec()){recBegin();return}
+ if(isText()){$("#ivInp").classList.remove("hide");$("#ivInp").focus();return}
+ if(!recStart()){$("#ivGo").textContent=t("tapMic");$("#ivGo").classList.remove("hide")}
+}
+// 长停顿：说话（或输入）之间超过 3 秒算一次
+function activity(){const n=Date.now();if(iv.lastAct&&n-iv.lastAct>3000)iv.pauses++;iv.lastAct=n}
+$("#ivInp").addEventListener("input",()=>{if(iv&&iv.phase==="answer")activity()});
+function recStart(){
+ try{const r=new SR();r.lang="en-US";r.interimResults=true;r.continuous=true;let live="";
+  r.onresult=e=>{activity();live="";for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i];if(x.isFinal)iv.text+=" "+x[0].transcript;else live+=x[0].transcript}$("#ivLive").textContent=(iv.text+" "+live).trim();$("#ivLive").scrollTop=1e9};
+  r.onerror=e=>{if(["network","service-not-allowed","language-not-supported"].includes(e.error)){LS.set("nosr","1");textMode(t("srFail"));if(useRec()&&iv.phase==="answer"){recStop();recBegin();return}$("#ivLive").classList.add("hide");$("#ivInp").classList.remove("hide");$("#ivInp").value=iv.text.trim();$("#ivSt").textContent=t("switched")}else if(e.error==="not-allowed")$("#ivSt").textContent=t("micDenied")};
+  r.onend=()=>{if(live)iv.text+=" "+live;live="";if(ivRec===r&&iv.phase==="answer"&&!isText()){try{r.start()}catch(e){}}};
+  r.start();ivRec=r;$("#ivGo").classList.add("hide");$("#ivSt").textContent=t("listening");
+  if(REC)setTimeout(()=>{if(ivRec===r&&!iv.text.trim()&&!$("#ivLive").textContent.trim()&&iv.phase==="answer")$("#ivSt").innerHTML=esc(t("srSlow"))+` <button class="spk" data-sr2rec>${t("toRecNow")}</button>`},8000);
+  return true;
+ }catch(e){return false}
+}
+function recStop(){const r=ivRec;ivRec=null;if(r){try{r.stop()}catch(e){}}}
+async function recBegin(){
+ const L=$("#ivLive");L.classList.remove("hide");$("#ivInp").classList.add("hide");$("#ivGo").classList.add("hide");
+ L.innerHTML=`<span class="recon"><i class="rdot"></i>${t("recording")}<span class="rlv"><b id="recLv"></b></span></span>`;$("#ivSt").textContent=t("recHint");
+ try{iv.mr=await recOpen(v=>{const b=$("#recLv");if(b)b.style.width=Math.min(100,v*600)+"%";if(v>.035&&iv.phase==="answer")activity()});iv.recUsed=true;
+  if(iv.phase!=="answer"&&iv.phase!=="scoring"){recKill()}}
+ catch(e){iv.mr=null;L.classList.add("hide");$("#ivInp").classList.remove("hide");$("#ivSt").textContent="";recFail($("#ivSt"),e)}
+}
+// 填充词：um/uh/er、you know、I mean、kind of/sort of、basically，以及当口头禅用的 like
+function fillers(text){
+ const w=text.toLowerCase().replace(/[^a-z'\s]/g," ").split(/\s+/).filter(Boolean),c={};
+ const add=k=>c[k]=(c[k]||0)+1;
+ const likeOk=new Set(["would","i'd","you'd","we'd","they'd","i","you","we","they","feel","feels","felt","look","looks","looked","sound","sounds","seem","seems","just","really","don't","didn't","do","does","did","not","something","things","much","alike","more","most","people","companies","teams"]);
+ for(let i=0;i<w.length;i++){const x=w[i],p=w[i-1]||"",n=w[i+1]||"";
+  if(/^(u+m+|u+h+|e+r+m*|h+m+|a+h+)$/.test(x))add("um/uh");
+  else if(x==="like"&&!likeOk.has(p)&&!["to","this","that","a","an","the"].includes(n))add("like");
+  else if(x==="know"&&p==="you"&&!["how","what","that","about"].includes(n)&&(w[i-2]!=="do"))add("you know");
+  else if(x==="mean"&&p==="i"&&!["that","it"].includes(n))add("I mean");
+  else if(x==="of"&&(p==="kind"||p==="sort"))add(p+" of");
+  else if(x==="basically")add("basically")}
+ return c;
+}
+async function ivSubmit(){
+ if(iv.phase!=="answer")return;iv.phase="scoring";clearInterval(ivTimer);recStop();
+ await new Promise(r=>setTimeout(r,600));
+ if(iv.mr){const m=iv.mr;iv.mr=null;iv.blob=await m.finish()}
+ if(iv.blob&&!iv.heard){$("#ivDone").classList.add("hide");$("#ivSt").textContent=t("transcribing");
+  try{const h=await stt(iv.blob);if(!h){iv.blob=null;iv.phase="answer";$("#ivDone").classList.remove("hide");$("#ivDone").textContent=t("resubmit");const nd=RD.err==="NoData";recBegin().then(()=>{$("#ivSt").textContent=t("noVoice");if(nd)recFail($("#ivSt"),{name:"NoData"})});return}
+   iv.heard=h;iv.text=(iv.text+" "+h).trim();$("#ivLive").textContent=iv.text}
+  catch(e){$("#ivSt").textContent=e.message;iv.phase="answer";$("#ivDone").classList.remove("hide");$("#ivDone").textContent=t("resubmit");return}}
+ const answer=(!$("#ivInp").classList.contains("hide")?$("#ivInp").value:iv.text).trim()||iv.text.trim();
+ if(!answer){iv.phase="answer";$("#ivDone").classList.remove("hide");$("#ivDone").textContent=t("resubmit");$("#ivInp").classList.remove("hide");const mb=$("#ivSt .mtbox");$("#ivSt").textContent=lang==="en"?"No answer yet. Speak or type it in the box, then submit.":"还没有回答内容：请录音或在输入框里写下回答，再提交。";if(mb)$("#ivSt").append(mb);return}
+ const secs=Math.max(5,Math.min(iv.it.secs,(Date.now()-iv.t0)/1000)),nw=answer.split(/\s+/).filter(Boolean).length,fc=fillers(answer);
+ iv.metrics={wpm:Math.round(nw/secs*60),fill:Object.values(fc).reduce((a,b)=>a+b,0),fillList:Object.entries(fc).map(([k,v])=>`${k} ×${v}`).join(" · "),pauses:iv.pauses||0,typed:isText()&&!iv.recUsed};
+ $("#ivDone").classList.add("hide");$("#ivGo").classList.add("hide");
+ if(iv.mock){iv.phase="done";return mockNext(answer,iv.metrics)}
+ $("#ivSt").textContent=t("scoring");
+ try{const it=iv.it;
+  const j=await scoreCall(it,iv.round,answer,iv.round===2&&iv.r1?{answer:iv.r1.answer,score:iv.r1.score}:null);
+  j.answer=answer;j.metrics=iv.metrics;D.hist.unshift({key:it.key,title:it.title,round:iv.round,score:j.score,at:Date.now()});
+  if(iv.round===1){iv.r1=j;D.runs++}else iv.r2=j;ivReport();
+ }catch(e){$("#ivSt").textContent=e.message;iv.phase="answer";$("#ivDone").classList.remove("hide");$("#ivDone").textContent=t("resubmit")}
+}
+
+// ===== 结果页 =====
+function tiles(cls,items){return`<div class="${cls}">${items.map(x=>`<div class="${x.y?"y":"n open"}" role="button" tabindex="0" aria-expanded="${!x.y}"><b>${esc(x.l)}</b>${esc(x.d||"")}<span class="rn">${esc(x.note)}</span></div>`).join("")}</div>`}
+function fixHtml(f,i){return`<div class="fx" data-i="${i}"><span class="no">0${i+1}</span><div class="q">${esc(f.quote)}</div><div class="h">${t("hint")}${esc(f.hint_zh)}</div>
+ <div class="row">${isText()&&!useRec()?`<input placeholder="${t("redoIn")}" data-in><button class="sec" data-send>${t("send")}</button>`:`<button class="pri" data-mic>${t("redo")}</button>`}<button class="sec" data-peek>${t("peek")}</button></div><div class="res"></div></div>`}
+function ivReport(){
+ const two=iv.round===2,r=two?iv.r2:iv.r1,d=two?iv.r2.score-iv.r1.score:0,R=D.rubs[iv.it.rub],m=r.metrics||{};
+ const rub=R.items.map(x=>({y:r.rubric&&r.rubric[x.k],l:lang==="en"?x.le:x.l,d:lang==="en"?x.de:x.d,note:(r.notes&&r.notes[x.k])||""}));
+ const sk=(r.skills||[]).map(x=>({y:x.y,l:lang==="en"?x.en:(x.zh||x.en),d:lang==="zh"&&x.zh?x.en:"",note:x.note}));
+ $("#v-ivr").innerHTML=`<div class="ivhero"><div class="lab">${esc(tt(iv.it.title))} · ${two?t("compare"):t("first")}</div>
+  <div class="big2">${two?`${iv.r1.score}<span class="arrow">→</span>${iv.r2.score}`:r.score}<small> /10</small></div>${two?(d>0?`<span class="up">${t("up",d)}</span>`:`<p>${t("noUp")}</p>`):""}
+  ${r.good_zh?`<p>${esc(r.good_zh)}</p>`:""}</div>
+  ${sk.length?`<h3>${t("skillsH")}</h3>${tiles("skr",sk)}`:""}
+  <h3>${t("metricsH")}</h3><div class="mt"><div><b>${m.wpm??"–"}</b><span>${t("wpm")}</span><em>${t("wpmRef")}</em></div><div><b>${m.fill??"–"}</b><span>${t("fill")}</span><em>${esc(t("fillRef",m.fillList))}</em></div><div><b>${m.pauses??"–"}</b><span>${t("pause")}</span><em>${t("pauseRef")}</em></div></div>
+  <p class="note" style="margin:4px 0 0">${t("metricsNote")}</p>
+  <h3>${t("rubH")}</h3><p class="src">${esc(tt(R.src))}</p>${tiles("rub",rub)}
+  ${r.fix.length?`<h3>${two?t("fixH2"):t("fixH")}</h3>${r.fix.map(fixHtml).join("")}`:""}
+  ${r.next_zh?`<p class="note">${t("nextL")}${esc(r.next_zh)}</p>`:""}
+  ${r.fu?`<div class="fu"><div class="lab">${t("fuLab")}</div><h3>${esc(r.fu.en)}</h3>${lang==="zh"&&r.fu.zh?`<p>${esc(r.fu.zh)}</p>`:`<p>${t("fuP")}</p>`}${lang==="zh"?`<p>${t("fuP")}</p>`:""}<button class="pri" id="ivFu">${t("fuBtn")}</button></div>`:""}
+  ${iv.it.mode?`<h3>${t("olS")}</h3><div id="ivOl">${iv.it.ol?olHtml(iv.it.ol):`<button class="sec" id="ivOlGo">${t("olGen")}</button>`}</div>`:""}
+  <div class="ivbtns" style="margin-top:14px">${two?`<button class="talk" id="ivShare">${t("share")}</button>`:`<button class="talk" id="ivAgain">${t("again",iv.it.secs)}</button>`}
+  <div class="row" style="justify-content:center">${iv.from==="mock"?`<button class="sec" id="ivMock">${t("mockBack")}</button>`:`<button class="sec" id="ivNew">${t("newQ")}</button>`}${iv.from==="job"?`<button class="sec" id="ivList">${t("backList")}</button>`:""}<button class="sec" id="ivHome">${t("home")}</button></div></div>
+  <p class="note" style="text-align:center">${t("savedBook")}</p>`;
+ show("ivr");iv.phase="report";$("#v-iv").classList.remove("kira");
+ $("#v-ivr").querySelectorAll(".rub div,.skr div").forEach(d=>{const tg=()=>{d.classList.toggle("open");d.setAttribute("aria-expanded",d.classList.contains("open"))};d.onclick=tg;d.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();tg()}}});
+ $("#v-ivr").querySelectorAll(".fx").forEach(el=>{const f=r.fix[+el.dataset.i],res=el.querySelector(".res");
+  const send=async x=>{res.textContent=t("checkFix");try{const j=await api("/api/iv/fix",{title:tt(iv.it.title),quote:f.quote,hint_zh:f.hint_zh,better:f.better,meaning_zh:f.meaning_zh,text:x});
+   res.innerHTML=(x?(j.fixed?`<span class="ok">${t("fixedOk")}</span> `:t("tryAgain")):"")+esc(j.comment_zh)+`<div style="margin-top:4px">${t("ref")}<b>${esc(j.better)}</b></div>`;if(j.fixed)el.classList.add("ok");say(j.better)}catch(e){res.textContent=e.message}};
+  el.querySelector("[data-peek]").onclick=()=>send("");
+  const mb=el.querySelector("[data-mic]");if(mb)mb.onclick=()=>mic(mb,send,x=>{res.textContent=x});
+  const b=el.querySelector("[data-send]");if(b)b.onclick=()=>{const i=el.querySelector("[data-in]");if(i.value.trim())send(i.value.trim())};
+ });
+ const g=id=>$("#"+id);
+ if(g("ivAgain"))g("ivAgain").onclick=()=>ivOpen(iv.it,true);
+ if(g("ivShare"))g("ivShare").onclick=shareCard;
+ if(g("ivMock"))g("ivMock").onclick=()=>{iv={mock:iv.mock,phase:"msum",it:iv.it};mockSummary()};
+ if(g("ivFu"))g("ivFu").onclick=()=>{const it=fuItem(r.fu,iv.it);current=iv.from==="mock"?"home":iv.from;ivOpen(it,false)};
+ if(g("ivOlGo"))g("ivOlGo").onclick=async()=>{const b=g("ivOlGo"),it=iv.it;b.disabled=true;b.textContent=t("olLoading");
+  try{const j=await api("/api/ap/outline",{en:it.en,job:it.sc==="prog"||it.sc==="fu"?it.job:null,reg:it.reg});it.ol=j.ol;$("#ivOl").innerHTML=olHtml(j.ol)}catch(e){b.disabled=false;b.textContent=e.message}};
+ if(g("ivNew"))g("ivNew").onclick=()=>{const it=iv.it;let nx;
+  if(it.sc==="prog"){const j=D.jobs.find(x=>x.id===it.job);nx=j?progItem(j,(it.qi+1)%j.qs.length,it.mode):null}
+  else if(it.sc==="ap"){const f=FLD(it.field);nx=apItem(it.field,(it.qi+1)%f.qs.length,it.mode,it.reg)}
+  else if(it.sc==="fu"){if(J)return openJob(J);return home()}
+  else if(it.sc==="job"){const j=D.jobs.find(x=>x.id===it.job);nx=j?jobItem(j,(it.qi+1)%j.qs.length):null}
+  else if(it.sc==="track")nx=trackItem(it.track,(it.qi+1)%TRK(it.track).qs.length);
+  else{const c=D.scn.find(x=>x.id===it.sc);nx=scnItem(c,(it.qi+1)%c.questions.length)}
+  if(nx){current=iv.from;ivOpen(nx,false)}};
+ if(g("ivList"))g("ivList").onclick=()=>openJob(J);
+ g("ivHome").onclick=home;
+}
+function mic(btn,onText,status){
+ if(useRec())return recMic(btn,onText,status);
+ if(!SR)return;if(mrec){mrec.stop();return}if(SS)SS.cancel();
+ let heard="",live="";const label=btn.textContent;mrec=new SR();mrec.lang="en-US";mrec.interimResults=true;mrec.continuous=true;
+ mrec.onresult=e=>{live="";for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i];if(x.isFinal)heard+=" "+x[0].transcript;else live+=x[0].transcript}status((heard+" "+live).trim())};
+ mrec.onerror=e=>{if(["network","service-not-allowed","language-not-supported"].includes(e.error)){LS.set("nosr","1");textMode(t("srFail"))}status(e.error==="not-allowed"?t("micDenied"):"")};
+ mrec.onend=()=>{mrec=null;btn.classList.remove("on");btn.textContent=label;const x=(heard+" "+live).trim();if(x)onText(x)};
+ try{mrec.start();btn.textContent=t("stop")}catch(e){mrec=null}
+}
+async function recMic(btn,onText,status){
+ if(mrecR){const m=mrecR;mrecR=null;btn.disabled=true;status(t("transcribing"));
+  try{const h=await stt(await m.finish());btn.disabled=false;btn.textContent=btn.dataset.l;btn.classList.remove("on");if(h)onText(h);else{status(t("noVoice").split("，")[0]);if(RD.err==="NoData")recFail(btn,{name:"NoData"})}}
+  catch(e){btn.disabled=false;btn.textContent=btn.dataset.l;btn.classList.remove("on");status(e.message)}return}
+ if(SS)SS.cancel();btn.dataset.l=btn.dataset.l||btn.textContent;
+ try{mrecR=await recOpen();btn.textContent=t("recStop");btn.classList.add("on");status(t("recording"))}catch(e){mrecR=null;status("");recFail(btn,e)}
+}
+function shareCard(){
+ const W=1080,H=1440,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
+ const gr=x.createRadialGradient(W*.85,0,50,W*.85,0,H);gr.addColorStop(0,"#2a2620");gr.addColorStop(.6,"#121419");x.fillStyle=gr;x.fillRect(0,0,W,H);
+ x.strokeStyle="rgba(201,164,106,.6)";x.lineWidth=3;x.strokeRect(60,60,W-120,H-120);
+ const serif='"Songti SC","Noto Serif SC","STSong",Georgia,serif';x.textAlign="center";
+ x.fillStyle="#c9a46a";x.font=`italic 500 44px Georgia,serif`;x.fillText("Interview Sprint",W/2,200);
+ x.fillStyle="#efe6d6";x.font=`600 58px ${serif}`;x.fillText(t("cardTop"),W/2,330);
+ x.font=`500 260px Georgia,serif`;x.fillStyle="#9d9585";x.textAlign="right";x.fillText(String(iv.r1.score),W/2-90,640);
+ x.fillStyle="#c9a46a";x.font=`300 120px Georgia,serif`;x.textAlign="center";x.fillText("→",W/2,600);
+ x.fillStyle="#f6efe2";x.font=`500 260px Georgia,serif`;x.textAlign="left";x.fillText(String(iv.r2.score),W/2+90,640);x.textAlign="center";
+ x.fillStyle="#bdb4a5";x.font=`500 40px ${serif}`;x.fillText(t("cardOf"),W/2,740);
+ x.fillStyle="#efe6d6";x.font=`italic 500 46px Georgia,serif`;
+ let line="",y=880;for(const w of iv.it.en.split(" ")){if(x.measureText(line+w).width>W-260){x.fillText(line.trim(),W/2,y);y+=64;line=""}line+=w+" "}x.fillText(line.trim(),W/2,y);
+ x.fillStyle="#c9a46a";x.font=`500 40px ${serif}`;x.fillText(t("cardFix"),W/2,y+130);
+ x.fillStyle="#9d9585";x.font=`400 34px ${serif}`;x.fillText(t("cardMotto"),W/2,H-230);
+ x.fillStyle="#c9a46a";x.font=`italic 600 54px Georgia,serif`;x.fillText("Cherry Pick",W/2,H-150);
+ $("#shareImg").src=c.toDataURL("image/png");$("#shareM").classList.remove("hide");
+}
+$("#ivGo").onclick=()=>{if(iv.phase==="ready")ivPrep();else if(iv.phase==="answer"&&!isText())recStart()};
+$("#ivSkip").onclick=()=>ivAnswer();
+$("#ivDone").onclick=()=>{if(iv.phase==="answer")ivSubmit()};
+$("#ivBack").onclick=()=>{clearInterval(ivTimer);recStop();recKill();if(SS)SS.cancel();iv.phase="off";$("#v-iv").classList.remove("kira");if(iv.mock&&iv.mock.res.length){const M=iv.mock;iv={mock:M,phase:"msum",it:iv.it};return mockSummary()}if(iv.from==="job"&&J)openJob(J);else home()};
+$("#shareX").onclick=()=>$("#shareM").classList.add("hide");
+$("#a2hsX").onclick=()=>{LS.set("a2hs","1");$("#a2hs").classList.add("hide")};
+
+// ===== 留学申请面试 =====
+const REG=id=>D.regs.find(x=>x.id===id)||D.regs[0];
+const FLD=id=>D.fields.find(x=>x.id===id);
+const apMode=()=>LS.get("apmode")==="live"?"live":"kira";
+const apReg=()=>{const r=LS.get("apreg");return D&&D.regs&&D.regs.some(x=>x.id===r)?r:"hk"};
+const lstn=en=>Math.min(12,Math.max(5,Math.ceil(en.split(/\s+/).length/2.6)+2)); // 真人面：读完题的时间
+const apSecs=(ty,mode,reg)=>mode==="kira"?REG(reg).ks:ty==="b"?120:ty==="c"||ty==="a"?60:90;
+function apTxt(x,reg){const R=REG(reg);return String(x).split("{P}").join(R.place).split("{PZ}").join(R.t[0])}
+function apItem(fid,qi,mode=apMode(),reg=apReg()){const f=FLD(fid),q=f.qs[qi],en=apTxt(q[0],reg),zh=apTxt(q[1],reg);
+ return{sc:"ap",field:fid,qi,en,zh,ty:q[2],secs:apSecs(q[2],mode,reg),prep:mode==="kira"?REG(reg).kp:lstn(en),rub:D.rubOf[q[2]],title:f.t,key:"ap:"+fid+":"+qi,skills:[],mode,reg}}
+function progItem(j,qi,mode=apMode()){const q=j.qs[qi],n=(j.school?j.school+" · ":"")+j.program;
+ return{sc:"prog",job:j.id,qi,en:q.en,zh:q.zh,ty:q.t,secs:apSecs(q.t,mode,j.reg),prep:mode==="kira"?REG(j.reg).kp:lstn(q.en),rub:D.rubOf[q.t]||"acad",title:[n,n],key:"prog:"+j.id+":"+qi,skills:j.skills,mode,reg:j.reg,ol:q.ol&&q.ol.pts&&q.ol.pts.length?q.ol:null}}
+function fuItem(fu,it){return{sc:"fu",en:fu.en,zh:fu.zh||"",job:it.sc==="prog"||it.sc==="fu"?it.job:null,qi:0,ty:"o",secs:90,prep:lstn(fu.en),rub:"acad",title:["面试官追问","Follow-up"],key:"fu:"+fu.en.slice(0,40),skills:it.skills||[],mode:"live",reg:it.reg}}
+function olHtml(ol){return`<div class="olbox"><ol>${ol.pts.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>${ol.tip?`<div class="tip">${esc(ol.tip)}</div>`:""}<div class="tip">${t("olNote")}</div></div>`}
+const tyLab=ty=>({i:t("tI"),w:t("tW"),b:t("tB"),o:t("tO"),g:t("tO"),c:t("tC"),a:t("tA")})[ty]||t("tG");
+
+function homeAP(){
+ drawQuota();$("#jobOnly").classList.add("hide");
+ const reg=apReg(),R=REG(reg),mode=apMode(),lim=D.jobLimit,trialDone=D.kind==="aptrial"&&D.jobsMade>=1;
+ $("#apTop").innerHTML=`<div class="apset"><span class="lb">${t("regL")}</span><div class="chips">${D.regs.map(r=>`<button data-reg="${r.id}" aria-pressed="${r.id===reg}">${esc(tt(r.t))}</button>`).join("")}</div>
+  <span class="lb">${t("modeL")}</span><div class="mode2"><button data-mode="kira" aria-pressed="${mode==="kira"}"><b>${t("kiraN")}</b><span>${t("kiraD",R.kp,R.ks)}</span></button><button data-mode="live" aria-pressed="${mode==="live"}"><b>${t("liveN")}</b><span>${t("liveD")}</span></button></div>
+  <details><summary>${esc(t("fmtL",tt(R.t)))}</summary><p style="margin:6px 0 2px">${esc(tt(R.f))}</p><span class="note">${t("fmtNote")}</span></details></div>
+  <button class="mock" id="mockGo"><i>${t("mockI")}</i><b>${t("mockB")}</b><span>${esc(t("mockS",R.kp,R.ks))}</span></button>`;
+ $("#jobCount").textContent=t("jobsN",D.jobs.length,lim);
+ $("#jobs").innerHTML=D.jobs.map(j=>`<div class="job"><div class="top"><div><div class="co">${esc(j.school||tt(REG(j.reg).t))}</div><div class="ro">${esc(j.program)}</div></div>${cdHtml(j)}</div>
+  <div class="tags">${j.skills.map(s=>`<span class="tg">${esc(lang==="en"?s.en:(s.zh||s.en))}</span>`).join("")}</div>
+  <div class="act"><button class="go" data-job="${j.id}">${t("practiceJob")}</button>${D.kind!=="aptrial"?`<button class="sec" data-del="${j.id}">${t("del")}</button>`:""}</div></div>`).join("")
+  +(D.jobs.length?(D.jobs.length<lim&&!trialDone?`<button class="sec" id="addJob" style="width:100%">${t("addJob")}</button>`:""):(trialDone?"":`<div class="empty"><b>${t("emptyH")}</b><p>${t("emptyP")}</p><button class="pri" id="addJob">${t("emptyB")}</button></div>`));
+ $("#tracks").innerHTML=D.fields.map(x=>`<button class="trc" data-field="${x.id}"><i>${esc(x.t[1].split(" (")[0])}</i><b>${esc(tt(x.t).split("（")[0])}</b><span>${x.qs.length} ${lang==="en"?"questions":"道高频题型"}</span></button>`).join("");
+ $("#apTop").onclick=e=>{const r=e.target.closest("[data-reg]"),m=e.target.closest("[data-mode]");
+  if(r){LS.set("apreg",r.dataset.reg);homeAP()}if(m){LS.set("apmode",m.dataset.mode);homeAP()}if(e.target.closest("#mockGo"))kiraMock()};
+ show("home");
+}
+function openProg(j){
+ J={job:j};LIST=[];const f=j.field&&FLD(j.field),g=FLD("gen");
+ let h=`<div class="row" style="justify-content:space-between;margin-bottom:8px"><span class="ivtag">Your program · ${esc(tt(REG(j.reg).t))}</span><button class="sec back" id="jBack">${t("home")}</button></div>
+ <div class="jh"><div><div class="co">${esc(j.school||"")}</div><h2>${esc(j.program)}</h2></div>${cdHtml(j)}</div><div class="tags" style="margin:8px 0 4px">${j.skills.map(s=>`<span class="tg" style="color:var(--ink2);background:#faf4ea">${esc(lang==="en"?s.en:(s.zh||s.en))}</span>`).join("")}</div>
+ <h3>${t("progQs")}</h3><p class="note" style="margin:-4px 0 8px">${esc(apModeNote())}</p><div class="ql">${j.qs.map((q,i)=>{const it=progItem(j,i);return qRow(it,i)+(it.ol?`<details class="olb"><summary>${t("olS")}</summary>${olHtml(it.ol)}</details>`:"")}).join("")}</div>`;
+ if(f)h+=`<h3>${t("fieldQs",tt(f.t).split("（")[0])}</h3><div class="ql">${f.qs.map((q,i)=>qRow(apItem(f.id,i,apMode(),j.reg),i)).join("")}</div>`;
+ h+=`<h3>${t("genQs")}</h3><div class="ql">${g.qs.map((q,i)=>qRow(apItem("gen",i,apMode(),j.reg),i)).join("")}</div>`;
+ $("#v-job").innerHTML=h;show("job");listWire();
+}
+function openField(fid){
+ J={field:fid};LIST=[];const f=FLD(fid),g=FLD("gen");
+ let h=`<div class="row" style="justify-content:space-between;margin-bottom:8px"><span class="ivtag">Question bank · ${esc(tt(REG(apReg()).t))}</span><button class="sec back" id="jBack">${t("home")}</button></div>
+ <div class="jh"><div><div class="co">${esc(f.t[1].split(" (")[0])}</div><h2>${esc(tt(f.t))}</h2></div></div><p class="note" style="margin:2px 0 8px">${esc(apModeNote())}</p>
+ <div class="ql">${f.qs.map((q,i)=>qRow(apItem(fid,i),i)).join("")}</div>`;
+ if(fid!=="gen")h+=`<h3>${t("genQs")}</h3><div class="ql">${g.qs.map((q,i)=>qRow(apItem("gen",i),i)).join("")}</div>`;
+ $("#v-job").innerHTML=h;show("job");listWire();
+}
+function apModeNote(){const R=REG(apReg());return (apMode()==="kira"?t("kiraN")+" · "+t("kiraD",R.kp,R.ks):t("liveN")+" · "+t("liveD"))}
+function listWire(){
+ $("#jBack").onclick=home;
+ $("#v-job").querySelectorAll("[data-date]").forEach(b=>b.onclick=()=>pickDate(+b.dataset.date));
+ $("#v-job").querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>ivOpen(LIST[+b.dataset.q],false));
+}
+// 5 题 Kira 全真模拟
+function kiraMock(){
+ if(D.kind==="aptrial"&&D.runs>=D.trialRuns){alertNote(t("trialUsed"));return}
+ const pick=a=>a[Math.floor(Math.random()*a.length)],g=FLD("gen"),gi=ty=>g.qs.map((q,i)=>q[2]===ty?i:-1).filter(i=>i>=0);
+ const j=D.jobs[0];let L;
+ if(j){const by=ty=>j.qs.map((q,i)=>q.t===ty?i:-1).filter(i=>i>=0),b=by("b"),o=by("o");
+  L=[progItem(j,0,"kira"),progItem(j,1,"kira"),b.length?progItem(j,pick(b),"kira"):apItem("gen",pick(gi("b")),"kira",j.reg),o.length?progItem(j,pick(o),"kira"):apItem("gen",pick(gi("o")),"kira",j.reg),apItem("gen",pick(gi("c")),"kira",j.reg)]}
+ else{const reg=apReg(),fid=LS.get("apfield"),f=fid&&FLD(fid)&&fid!=="gen"?FLD(fid):null;
+  L=[apItem("gen",0,"kira",reg),apItem("gen",pick([1,2]),"kira",reg),apItem("gen",pick(gi("b")),"kira",reg),f?apItem(f.id,Math.floor(Math.random()*f.qs.length),"kira",reg):apItem("gen",pick(gi("o")),"kira",reg),apItem("gen",pick(gi("c")),"kira",reg)]}
+ const M={list:L,i:0,res:[]};iv=null;ivOpen(L[0],false,M);
+}
+function mockNext(answer,metrics){
+ const M=iv.mock,it=iv.it,r={it,answer,metrics,score:null,err:""};M.res.push(r);
+ const run=()=>{r.err="";r.p=scoreCall(it,1,answer,null).then(j=>{j.answer=answer;j.metrics=metrics;r.score=j.score;r.j=j;D.hist.unshift({key:it.key,title:it.title,round:1,score:j.score,at:Date.now()});D.runs++}).catch(e=>{r.err=e.message}).finally(()=>{if(current==="ivr"&&iv&&iv.phase==="msum")mockSummary()})};
+ r.run=run;run();M.i++;
+ if(M.i<M.list.length){ivOpen(M.list[M.i],false,M)}else{iv={mock:M,phase:"msum",it};mockSummary()}
+}
+function mockSummary(){
+ const M=iv.mock,done=M.res.filter(r=>r.score!=null),avg=done.length?(done.reduce((a,r)=>a+r.score,0)/done.length).toFixed(1):"–";
+ $("#v-ivr").innerHTML=`<div class="ivhero"><div class="lab">${t("mockSumH")}</div><div class="big2">${avg}<small> /10</small></div><p>${done.length===M.res.length?t("mockAvg",avg):t("mockWait")}</p></div>
+ <div class="msum">${M.res.map((r,i)=>`<div><span class="q">${String(i+1).padStart(2,"0")} · ${esc(r.it.en)}</span><b>${r.score!=null?r.score:r.err?"!":"…"}</b>${r.score!=null?`<button class="sec" data-see="${i}">${t("mockSee")}</button>`:r.err?`<button class="sec" data-rt="${i}">${t("mockRetry")}</button><span class="note" style="grid-column:1/-1">${esc(r.err)}</span>`:`<span class="note">${t("mockWait")}</span>`}</div>`).join("")}</div>
+ <div class="ivbtns" style="margin-top:14px"><button class="talk" id="mAgain">${t("mockAgain")}</button><div class="row" style="justify-content:center"><button class="sec" id="mHome">${t("home")}</button></div></div>`;
+ show("ivr");iv.phase="msum";$("#v-iv").classList.remove("kira");
+ $("#v-ivr").querySelectorAll("[data-see]").forEach(b=>b.onclick=()=>{const r=M.res[+b.dataset.see];iv={it:r.it,round:1,r1:r.j,from:"mock",mock:M,phase:"report"};ivReport()});
+ $("#v-ivr").querySelectorAll("[data-rt]").forEach(b=>b.onclick=()=>{M.res[+b.dataset.rt].run();mockSummary()});
+ $("#mAgain").onclick=kiraMock;$("#mHome").onclick=home;
+}
+// 新建申请项目：地区 + 类型 → 项目 + 简历 → 看重的 3 点 + 日期
+let apNew={reg:"hk",field:"",file:null};
+function asteps(n){[1,2,3].forEach(i=>{$("#as"+i).classList.toggle("on",i<=n);$("#an"+i).classList.toggle("hide",i!==n)})}
+function apNewStart(){
+ if(D.kind==="aptrial"&&D.jobsMade>=1){alertNote(t("trialJob"));return}
+ if(D.jobs.length>=D.jobLimit){alertNote(t("jobLimit",D.jobLimit));return}
+ apNew={reg:apReg(),field:LS.get("apfield")||"",file:null};["#aSchool","#aProg","#apDesc","#apCv","#aDate"].forEach(k=>$(k).value="");$("#aFile").value="";$("#aFileN").textContent="";$("#aMsg").textContent="";
+ drawApNew();asteps(1);show("apn");
+}
+function drawApNew(){
+ $("#aReg").innerHTML=D.regs.map(r=>`<button data-r="${r.id}" aria-pressed="${apNew.reg===r.id}">${esc(tt(r.t))}</button>`).join("");
+ $("#aField").innerHTML=D.fields.filter(x=>x.id!=="gen").map(x=>`<button class="trc" data-f="${x.id}" aria-pressed="${apNew.field===x.id}"><i>${esc(x.t[1].split(" (")[0])}</i><b>${esc(tt(x.t).split("（")[0])}</b></button>`).join("")+`<button class="trc" data-f="gen" aria-pressed="${apNew.field==="gen"}"><i>Other</i><b>${lang==="en"?"Other / mixed":"其他 / 跨学科"}</b></button>`;
+}
+$("#aReg").onclick=e=>{const b=e.target.closest("[data-r]");if(b){apNew.reg=b.dataset.r;LS.set("apreg",apNew.reg);drawApNew()}};
+$("#aField").onclick=e=>{const b=e.target.closest("[data-f]");if(b){apNew.field=b.dataset.f;LS.set("apfield",apNew.field);drawApNew()}};
+$("#aNext").onclick=()=>{asteps(2);$("#aSchool").focus()};
+$("#aBack").onclick=home;
+$("#aSkip").onclick=()=>openField(apNew.field||"gen");
+$("#aFile").onchange=()=>{const f=$("#aFile").files[0];apNew.file=null;$("#aFileN").textContent="";if(!f)return;
+ if(f.size>5e6){$("#aFileN").textContent=lang==="en"?"Too large (max 5MB). Paste the text instead.":"文件太大（上限 5MB），可以改成粘贴文字";$("#aFile").value="";return}
+ if(!/^(application\/pdf|image\/(jpeg|png|webp))$/.test(f.type)){$("#aFileN").textContent=lang==="en"?"PDF or image only. Save Word files as PDF.":"只支持 PDF 或图片，Word 请先另存为 PDF";$("#aFile").value="";return}
+ apNew.file=f;$("#aFileN").textContent="✓ "+f.name};
+const b64of=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(",")[1]||"");r.onerror=rej;r.readAsDataURL(f)});
+$("#aGen").onclick=async()=>{
+ const program=$("#aProg").value.trim(),desc=$("#apDesc").value.trim();
+ if(!program&&desc.length<60){$("#aMsg").textContent=lang==="en"?"Enter the program name, or paste a program description.":"请至少填写项目名称，或者粘贴一段项目介绍。";return}
+ $("#aGen").disabled=true;$("#aLoad").classList.remove("hide");$("#aMsg").textContent="";
+ try{const file=apNew.file?await b64of(apNew.file):"";
+  const r=await api("/api/iv/job",{op:"add",reg:apNew.reg,field:apNew.field==="gen"?"":apNew.field,school:$("#aSchool").value.trim(),program,desc,cv:$("#apCv").value.trim(),file,fmime:apNew.file?apNew.file.type:""});
+  apNew.job=r.job;D.jobs.unshift(r.job);D.jobsMade++;drawApAha(desc);asteps(3);
+ }catch(e){$("#aMsg").textContent=e.message}
+ $("#aGen").disabled=false;$("#aLoad").classList.add("hide");
+};
+function drawApAha(desc){
+ const j=apNew.job;let shown=esc(desc.slice(0,1500));
+ for(const s of j.skills)if(s.ev){const e=esc(s.ev);if(e.length>3&&shown.includes(e))shown=shown.split(e).join(`<mark>${e}</mark>`)}
+ $("#aAha").innerHTML=`<div class="lab">${t("ahaLab")}</div><h2>${esc(j.school?j.school+" · ":"")}${esc(j.program)}</h2><div style="font-size:14px;color:#bdb4a5">${t("ahaH")}</div>
+ <div class="sk">${j.skills.map((s,i)=>`<div><b>0${i+1} · ${esc(s.en)}</b>${lang==="zh"&&s.zh?`<span>${esc(s.zh)}</span>`:""}${s.ev?`<span>“${esc(s.ev)}”</span>`:""}</div>`).join("")}</div>
+ ${j.bg&&j.bg.length?`<div style="font-size:13px;color:#bdb4a5;margin-top:8px">${lang==="en"?"From your resume:":"从你的简历里读到："}</div><ul style="margin:4px 0 0;padding-inline-start:18px;color:#e9dcc4;font-size:14px">${j.bg.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}
+ <div style="font-size:13px;color:#bdb4a5;margin-top:10px">${lang==="en"?`${j.qs.length} questions with practice outlines are ready.`:`已生成 ${j.qs.length} 道题，每题带练习提纲。`}</div>
+ ${desc?`<div class="jdq">${shown}</div>`:""}`;
+}
+$("#aDone").onclick=async()=>{const j=apNew.job,d=$("#aDate").value;if(d){try{const r=await api("/api/iv/job",{op:"date",id:j.id,date:d});j.date=r.job.date}catch(e){}}openProg(j)};
+function scoreCall(it,round,answer,prev){return api("/api/iv/score",{sc:it.sc,track:it.track,job:it.job,field:it.field,qi:it.qi,mode:it.mode,reg:it.reg,en:it.sc==="fu"?it.en:undefined,zh:it.sc==="fu"?it.zh:undefined,round,answer,prev})}
+
+// ===== 我的 =====
+function me(){
+ const hs=D.hist.slice(0,20);
+ $("#ivHist").innerHTML=hs.length?hs.map(h=>`<div><span>${esc(h.title?tt(h.title):h.key.split(":")[0])} · ${h.round===2?t("round2b"):t("round1")}<br><span class="note">${new Date(h.at).toLocaleDateString(lang==="en"?"en-US":"zh-CN")}</span></span><b>${esc(h.score)}<small style="font-size:13px;color:var(--mute)"> /10</small></b></div>`).join(""):`<p class="note">${t("noHist")}</p>`;
+ $("#ivBook").innerHTML=`<p class="note">${t("noBook")}</p>`;show("me");
+ api("/api/progress",{}).then(j=>{if(!j.book||!j.book.length)return;
+  $("#ivBook").innerHTML=j.book.slice(0,40).map((b,i)=>`<div class="bk"><span class="bad">${esc(b.said)}</span><span class="good">${esc(b.better)}</span>${b.hint_zh?`<span class="note">${esc(b.hint_zh)}</span>`:""}<br><button class="sec" data-say="${i}">${t("listen")}</button></div>`).join("");
+  $("#ivBook").onclick=e=>{const x=e.target.closest("[data-say]");if(x)say(j.book[+x.dataset.say].better)}}).catch(()=>{});
+}
+$("#tHome").onclick=()=>{if(D)home()};$("#tMe").onclick=()=>{if(D)me()};
+
+applyLang();
+if(code)login(code);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "id": "ep02",
+  "title": "我的AI外教比我妈还严",
+  "cover": ["我的AI外教", "比我妈还严"],
+  "series": "留子 AI 学习日记",
+  "bgm": "bouncy",
+  "ai_generated": true,
+  "shots": [
+    {"type": "face", "role": "我", "fx": {"zoom": "punch"}, "line": "我给 AI 定了一条规矩：不许替我写。结果它比我妈还严。", "pops": [{"text": "比我妈还严", "at": 2.0, "color": "red", "sfx": "dun"}]},
+    {"type": "chat", "title": "AI 外教", "line": "就帮我改这一句嘛，就一句！", "messages": [{"from": "me", "text": "就帮我改这一句嘛，就一句！"}, {"from": "ai", "text": "不行。先告诉我你觉得哪里不对。"}]},
+    {"type": "face", "role": "我", "fx": {"zoom": "punch"}, "line": "我要是知道哪里不对，还要你干嘛？", "sfx": [{"name": "boing", "at": 1.2}]},
+    {"type": "face", "role": "AI 外教", "voice": "robot", "fx": {"tint": "ai", "zoom": "punch"}, "line": "那就说明，你更需要自己找。", "pops": [{"text": "扎心了", "color": "red", "at": 0.8, "sfx": "dun"}]},
+    {"type": "card", "text": "与此同时\n我妈", "color": "pink", "dur": 1.0, "sfx": ["whoosh"]},
+    {"type": "face", "role": "我妈", "voice": "phone", "fx": {"tint": "warm"}, "line": "宝贝，作业写不完就别写了，早点睡。", "sfx": [{"name": "sparkle", "at": 0.2}]},
+    {"type": "face", "role": "我", "fx": {"zoom": "push"}, "line": "你看看，你看看人家。", "sfx": [{"name": "boing", "at": 0.6}]},
+    {"type": "face", "role": "AI 外教", "voice": "robot", "fx": {"tint": "ai"}, "line": "Your mom is not your English teacher. Try again.", "pops": [{"text": "油盐不进", "at": 1.0}]},
+    {"type": "face", "role": "我", "fx": {"shake": true, "freeze": 0.6}, "line": "行，我自己改。", "sfx": [{"name": "fail", "at": 0.6}]},
+    {"type": "face", "role": "我", "fx": {"zoom": "push", "tint": "warm"}, "line": "但说真的，被它逼着自己改，我才发现，我会的比我以为的多。提示词在正文。", "pops": [{"text": "我会的比我以为的多", "at": 1.5, "dur": 2.8}]}
+  ]
+}

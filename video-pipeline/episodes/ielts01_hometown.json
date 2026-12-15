@@ -1,0 +1,384 @@
+{
+ "id": "ielts01",
+ "style": "v2",
+ "title": "模拟雅思口语现场 第1场：Do you like your hometown?",
+ "title_bar": [
+  "模拟雅思口语现场 第 1 场",
+  "同一道题：0 分 vs 5 分 vs 8 分"
+ ],
+ "cover": [
+  "雅思口语 0 分 vs 8 分",
+  "同一道题，你能拿几分？"
+ ],
+ "bgm": "pop",
+ "bgm_volume": 0.16,
+ "ai_generated": true,
+ "voice_pitch": 1.0,
+ "sources": {
+  "me": [
+   "同一道雅思口语题，0 分、5 分、8 分，到底差在哪？",
+   "Damn, my hometown? Bro, it's people mountain people sea. Every time I go back, my mom asks when I'm getting married. So, no. But the hotpot? Very yes.",
+   "Yes. I like my hometown. Because my hometown is very beautiful, and the food is very delicious. So I like my hometown.",
+   "Honestly, it's a love-hate thing. I grew up in Chengdu, so the food is unbeatable, but the summers are basically a sauna.",
+   "So what about your hometown?",
+   "你们最常被问的 Part 1 是哪题？评论区出题，我用 8 分版答给你。"
+  ],
+  "prof": [
+   "Do you like your hometown?",
+   "OK.",
+   "Thank you.",
+   "Ha. Fair enough.",
+   "I'm asking the questions."
+  ],
+  "ai": [
+   "别复读题目。",
+   "给一个具体细节，再加一个小转折。"
+  ]
+ },
+ "cuts": {
+  "me": [
+   [
+    0.0,
+    4.13
+   ],
+   [
+    5.22,
+    14.95
+   ],
+   [
+    15.89,
+    22.57
+   ],
+   [
+    23.48,
+    30.17
+   ],
+   [
+    31.18,
+    32.53
+   ],
+   [
+    33.57,
+    38.7
+   ]
+  ],
+  "prof": [
+   [
+    0.0,
+    1.19
+   ],
+   [
+    2.61,
+    2.95
+   ],
+   [
+    4.48,
+    4.84
+   ],
+   [
+    6.28,
+    7.3
+   ],
+   [
+    8.64,
+    9.9
+   ]
+  ],
+  "ai": [
+   [
+    0.0,
+    1.28
+   ],
+   [
+    2.88,
+    5.7
+   ]
+  ]
+ },
+ "shots": [
+  {
+   "type": "face",
+   "src": "me",
+   "role": "我",
+   "line": "同一道雅思口语题，0 分、5 分、8 分，到底差在哪？",
+   "pops": [
+    {
+     "text": "0 分",
+     "at": 1.6,
+     "color": "red",
+     "sfx": "dun",
+     "dur": 0.7,
+     "y": 700
+    },
+    {
+     "text": "5 分",
+     "at": 2.3,
+     "color": "white",
+     "sfx": "dun",
+     "dur": 0.7,
+     "y": 820
+    },
+    {
+     "text": "8 分",
+     "at": 3.0,
+     "color": "yellow",
+     "sfx": "dun",
+     "dur": 1.2,
+     "y": 940
+    }
+   ]
+  },
+  {
+   "type": "face",
+   "src": "prof",
+   "role": "考官",
+   "line": "Do you like your hometown?",
+   "cn": "你喜欢你的家乡吗？",
+   "fx": {
+    "zoom": "push"
+   },
+   "notes": [
+    {
+     "text": "▶ 考场",
+     "at": 0,
+     "dur": 1.0,
+     "y": 620
+    }
+   ],
+   "sfx": [
+    "whoosh"
+   ]
+  },
+  {
+   "type": "face",
+   "src": "me",
+   "role": "我",
+   "line": "Damn, my hometown? Bro, it's people mountain people sea. Every time I go back, my mom asks when I'm getting married. So, no. But the hotpot? Very yes.",
+   "subs": [
+    "Damn, my hometown?",
+    "Bro, it's people mountain people sea.",
+    "Every time I go back,",
+    "my mom asks when I'm getting married.",
+    "So, no.",
+    "But the hotpot? Very yes."
+   ],
+   "notes": [
+    {
+     "text": "0 分版",
+     "at": 0,
+     "dur": 99,
+     "y": 620
+    }
+   ],
+   "pops": [
+    {
+     "text": "人山人海 · 直译",
+     "at": 2.2,
+     "color": "red",
+     "sfx": "boing",
+     "dur": 1.8,
+     "y": 820
+    },
+    {
+     "text": "very yes ？？？",
+     "at": 9.0,
+     "color": "red",
+     "sfx": "fail",
+     "dur": 1.6,
+     "y": 820
+    }
+   ]
+  },
+  {
+   "type": "face",
+   "src": "prof",
+   "role": "考官",
+   "line": "OK.",
+   "cn": "……好的。",
+   "fx": {
+    "freeze": 0.8,
+    "tint": "bw"
+   },
+   "sfx": [
+    {
+     "name": "scratch",
+     "at": 0
+    },
+    {
+     "name": "tick",
+     "at": 0.5
+    }
+   ]
+  },
+  {
+   "type": "face",
+   "src": "me",
+   "role": "我",
+   "line": "Yes. I like my hometown. Because my hometown is very beautiful, and the food is very delicious. So I like my hometown.",
+   "subs": [
+    "Yes. I like my hometown.",
+    "Because my hometown is very beautiful,",
+    "and the food is very delicious.",
+    "So I like my hometown."
+   ],
+   "notes": [
+    {
+     "text": "5 分版",
+     "at": 0,
+     "dur": 99,
+     "y": 620
+    }
+   ],
+   "pops": [
+    {
+     "text": "复读题目 ×3",
+     "at": 1.0,
+     "color": "white",
+     "sfx": "ding",
+     "dur": 1.5,
+     "y": 820
+    },
+    {
+     "text": "very ×2",
+     "at": 4.5,
+     "color": "white",
+     "sfx": "ding",
+     "dur": 1.5,
+     "y": 940
+    }
+   ]
+  },
+  {
+   "type": "face",
+   "src": "prof",
+   "role": "考官",
+   "line": "Thank you.",
+   "cn": "谢谢。（假笑）",
+   "fx": {
+    "freeze": 0.6
+   }
+  },
+  {
+   "type": "face",
+   "src": "ai",
+   "role": "AI 外教",
+   "line": "别复读题目。",
+   "sfx": [
+    "buzzer"
+   ]
+  },
+  {
+   "type": "face",
+   "src": "ai",
+   "role": "AI 外教",
+   "line": "给一个具体细节，再加一个小转折。",
+   "notes": [
+    {
+     "text": "不复读 · 具体细节 · 小转折",
+     "at": 0.3,
+     "dur": 99,
+     "y": 760
+    }
+   ],
+   "sfx": [
+    {
+     "name": "ding",
+     "at": 0.4
+    }
+   ]
+  },
+  {
+   "type": "face",
+   "src": "me",
+   "role": "我",
+   "line": "Honestly, it's a love-hate thing. I grew up in Chengdu, so the food is unbeatable, but the summers are basically a sauna.",
+   "subs": [
+    "Honestly, it's a love-hate thing.",
+    "I grew up in Chengdu,",
+    "so the food is unbeatable,",
+    "but the summers are basically a sauna."
+   ],
+   "fx": {
+    "zoom": "push"
+   },
+   "notes": [
+    {
+     "text": "8 分版",
+     "at": 0,
+     "dur": 99,
+     "y": 620
+    }
+   ],
+   "pops": [
+    {
+     "text": "具体细节",
+     "at": 2.6,
+     "color": "yellow",
+     "sfx": "sparkle",
+     "dur": 1.4,
+     "y": 820
+    },
+    {
+     "text": "小转折",
+     "at": 5.2,
+     "color": "yellow",
+     "sfx": "sparkle",
+     "dur": 1.4,
+     "y": 940
+    }
+   ]
+  },
+  {
+   "type": "face",
+   "src": "prof",
+   "role": "考官",
+   "line": "Ha. Fair enough.",
+   "cn": "哈，有道理。",
+   "sfx": [
+    {
+     "name": "sparkle",
+     "at": 0.2
+    }
+   ]
+  },
+  {
+   "type": "face",
+   "src": "me",
+   "role": "我",
+   "line": "So what about your hometown?",
+   "cn": "那你家乡呢？"
+  },
+  {
+   "type": "face",
+   "src": "prof",
+   "role": "考官",
+   "line": "I'm asking the questions.",
+   "cn": "问问题的是我。",
+   "fx": {
+    "freeze": 0.4
+   },
+   "sfx": [
+    {
+     "name": "badumtss",
+     "at": 0.9
+    }
+   ]
+  },
+  {
+   "type": "face",
+   "src": "me",
+   "role": "我",
+   "line": "你们最常被问的 Part 1 是哪题？评论区出题，我用 8 分版答给你。",
+   "subs": [
+    "你们最常被问的 Part 1 是哪题？",
+    "评论区出题",
+    "我用 8 分版答给你"
+   ],
+   "fx": {
+    "freeze": 1.5
+   },
+   "cta": "↓ 点视频下方链接 · 让 AI 考官陪你练",
+   "cta_at": 0.5
+  }
+ ]
+}

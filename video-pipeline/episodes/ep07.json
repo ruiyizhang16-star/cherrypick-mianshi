@@ -1,0 +1,254 @@
+{
+ "id": "ep07",
+ "title": "小组作业里的5种留子be like",
+ "cover": [
+  "小组作业里的",
+  "5种留子 你是哪种"
+ ],
+ "series": "留子 be like",
+ "bgm": "bouncy",
+ "ai_generated": true,
+ "shots": [
+  {
+   "type": "face",
+   "role": "我",
+   "line": "小组作业里，永远有这五种留子，你肯定是其中一种。",
+   "fx": {
+    "zoom": "punch",
+    "flash": true
+   },
+   "pops": [
+    {
+     "text": "你是第几种",
+     "at": 1.2,
+     "color": "red",
+     "sfx": "dun"
+    }
+   ]
+  },
+  {
+   "type": "card",
+   "text": "第 1 种\nSounds good 型",
+   "color": "pink",
+   "dur": 1.0,
+   "sfx": [
+    "whoosh"
+   ]
+  },
+  {
+   "type": "face",
+   "role": "组员",
+   "line": "Sounds good! Sounds good! Sounds good!",
+   "voice": "chipmunk",
+   "pops": [
+    {
+     "text": "全程只会这一句",
+     "at": 0.8,
+     "sfx": "pop"
+    }
+   ]
+  },
+  {
+   "type": "card",
+   "text": "第 2 种\n已读不回型",
+   "color": "pink",
+   "dur": 1.0,
+   "sfx": [
+    "whoosh"
+   ]
+  },
+  {
+   "type": "face",
+   "role": "我",
+   "line": "Hello? Anyone? 我在群里艾特了五次，五个已读，零个回复。",
+   "sfx": [
+    {
+     "name": "tick",
+     "at": 0.2
+    }
+   ],
+   "pops": [
+    {
+     "text": "已读 5 人",
+     "at": 1.0,
+     "color": "red"
+    }
+   ]
+  },
+  {
+   "type": "card",
+   "text": "第 3 种\ndue 前一小时型",
+   "color": "pink",
+   "dur": 1.0,
+   "sfx": [
+    "whoosh"
+   ]
+  },
+  {
+   "type": "face",
+   "role": "组员",
+   "line": "Guys I'm so sorry, I just saw the message!",
+   "voice": "phone",
+   "pops": [
+    {
+     "text": "due 前 1 小时",
+     "at": 0.4,
+     "color": "red",
+     "sfx": "fail"
+    }
+   ]
+  },
+  {
+   "type": "card",
+   "text": "第 4 种\n背稿型",
+   "color": "pink",
+   "dur": 1.0,
+   "sfx": [
+    "whoosh"
+   ]
+  },
+  {
+   "type": "face",
+   "role": "组员",
+   "line": "Our project focuses on, focuses on, focuses on…",
+   "fx": {
+    "zoom": "push"
+   }
+  },
+  {
+   "type": "face",
+   "role": "教授",
+   "line": "Interesting. Why did you choose this method?",
+   "voice": "deep"
+  },
+  {
+   "type": "face",
+   "role": "组员",
+   "line": "Um… um…",
+   "fx": {
+    "freeze": 0.8,
+    "shake": true
+   },
+   "sfx": [
+    {
+     "name": "dun",
+     "at": 0.1
+    }
+   ],
+   "pops": [
+    {
+     "text": "稿子里没有这题",
+     "at": 0.3,
+     "color": "red"
+    }
+   ]
+  },
+  {
+   "type": "card",
+   "text": "第 5 种\n我",
+   "color": "yellow",
+   "dur": 1.0,
+   "sfx": [
+    "whoosh"
+   ]
+  },
+  {
+   "type": "face",
+   "role": "我",
+   "line": "第四种，嗯，就是一年前的我。",
+   "fx": {
+    "zoom": "punch"
+   },
+   "sfx": [
+    {
+     "name": "badumtss",
+     "at": 1.2
+    }
+   ]
+  },
+  {
+   "type": "face",
+   "role": "我",
+   "line": "后来我让 AI 扮教授，专门在我讲完之后追问。答不上来？它也不给答案，只给中文提示，逼我自己再说一遍。"
+  },
+  {
+   "type": "face",
+   "role": "AI 外教",
+   "line": "Why did you choose this method? Try again.",
+   "voice": "robot",
+   "fx": {
+    "tint": "ai",
+    "zoom": "punch"
+   },
+   "sfx": [
+    {
+     "name": "buzzer",
+     "at": 0.1
+    }
+   ]
+  },
+  {
+   "type": "face",
+   "role": "我",
+   "line": "现在 Q&A 反而是我最不怕的环节。你是第几种？评论区报个数，我保证不笑你。",
+   "fx": {
+    "tint": "warm"
+   },
+   "pops": [
+    {
+     "text": "评论区报数",
+     "at": 1.8,
+     "color": "red",
+     "sfx": "sparkle"
+    }
+   ]
+  }
+ ],
+ "cuts": [
+  [
+   0,
+   3.64
+  ],
+  [
+   4.3,
+   7.08
+  ],
+  [
+   7.39,
+   13.4
+  ],
+  [
+   13.88,
+   18.26
+  ],
+  [
+   18.64,
+   23.22
+  ],
+  [
+   24.3,
+   26.31
+  ],
+  [
+   26.66,
+   28.18
+  ],
+  [
+   29.19,
+   30.86
+  ],
+  [
+   31.18,
+   38.81
+  ],
+  [
+   39.07,
+   41.79
+  ],
+  [
+   42.12,
+   48.91
+  ]
+ ],
+ "voice_pitch": 0.91
+}

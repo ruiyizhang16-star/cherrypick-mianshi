@@ -1,0 +1,10 @@
+# 本地开发模板。复制为 wrangler.toml 后使用；不要提交真实 ID 以外的密钥。
+# 线上 Worker 是在 Cloudflare 网页后台/API 部署的，不依赖本文件。
+name = "liuzi-coach"
+main = "src/worker.js"
+compatibility_date = "2025-01-01"
+
+[[d1_databases]]
+binding = "DB"                 # 代码里固定用 env.DB
+database_name = "coach"
+database_id = "00000000-0000-0000-0000-000000000000"   # 本地 --local 随便填；线上 ID 在 Cloudflare D1 页面

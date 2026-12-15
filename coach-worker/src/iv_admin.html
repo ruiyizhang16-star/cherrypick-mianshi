@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>面试冲刺 · 后台</title>
+<style>
+body{margin:0;font:16px/1.5 "PingFang SC","Noto Sans SC",system-ui,sans-serif;background:#f5f1ea;color:#16181d}
+header{background:#121419;color:#f3ede2;padding:16px 20px;border-bottom:1px solid rgba(201,164,106,.35)}header b{letter-spacing:.16em}header i{color:#c9a46a;margin-left:10px;font-family:Georgia,serif}
+main{max-width:860px;margin:0 auto;padding:16px}
+h2{font-size:18px;margin:0 0 8px}
+section{background:#fff;border:1px solid #e5ded2;border-radius:14px;padding:16px;margin:12px 0}
+input,textarea{font:16px inherit;font-family:inherit;padding:8px 10px;border:1px solid #d8d0c2;border-radius:10px}
+textarea{width:100%;box-sizing:border-box;min-height:150px;font-family:ui-monospace,monospace;font-size:13px}
+button{font:inherit;min-height:42px;padding:0 16px;border:0;border-radius:999px;background:#16181d;color:#f3ede2;cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
+pre{background:#faf7f2;padding:10px;border-radius:10px;white-space:pre-wrap;font-size:14px}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid #eee;padding:6px;text-align:start}
+.note{font-size:13px;color:#767067}
+</style></head><body><header><b>留子面试冲刺 · 后台</b><i>Cherry Pick</i></header><main>
+<div class="row"><input id="pw" type="password" placeholder="后台密码（和口语陪练后台同一个）" style="flex:1"></div>
+
+<section><h2>生成兑换码</h2>
+<div class="row"><label><input type="radio" name="k" value="interview" checked> 冲刺卡 IV-（29.9 元 · 14 天 · 400 次 · 3 个目标岗位）</label></div><div class="row"><label><input type="radio" name="k" value="ivseason"> 春招季卡 IVS-（69 元 · 90 天 · 1500 次 · 10 个目标岗位 · 限席位）</label></div><div class="row"><label><input type="radio" name="k" value="ivtrial"> 体验码 IVT-（免费 · 贴 JD 1 次 + 完整练 1 题）</label></div><div class="row" style="margin-top:10px;border-top:1px solid #eee;padding-top:10px"><label><input type="radio" name="k" value="apply"> 申请面试冲刺卡 AP-（29.9 元 · 14 天 · 400 次 · 3 个申请项目）</label></div><div class="row"><label><input type="radio" name="k" value="aptrial"> 申请面试体验码 APT-（免费 · 1 个申请项目 + 1 次 5 题全真模拟）</label></div>
+<div class="row">数量 <input id="n" type="number" value="10" style="width:80px"> 有效天数 <input id="d" type="number" value="14" style="width:80px"> 总次数 <input id="cap" type="number" value="400" style="width:90px"></div>
+<div class="row"><input id="note" placeholder="备注（如：小红书店铺 12月）" style="flex:1"><button id="mk">生成</button></div>
+<div class="row"><label><input type="checkbox" id="act" checked> 学员第一次使用时才开始计时（放进店铺当卡密时必须勾）</label></div>
+<p class="note" id="seasonInfo"></p><p class="note">一次「打分」「判一句改没改对」或「贴 JD 出题」算 1 次。一个码最多绑 2 台设备，防转卖。</p>
+<pre id="out"></pre></section>
+
+<section><h2>导出卡密（给小红书店铺自动发货）</h2>
+<div class="row"><button id="exi">导出未使用的冲刺卡</button><button id="exs">导出未使用的季卡</button><button id="ext2">导出未使用的体验码</button><button id="exa">导出未使用的申请面试卡</button><button id="exat">导出未使用的申请面试体验码</button><button id="cp">复制</button></div>
+<textarea id="exo" readonly></textarea>
+<p class="note">建议的发货文案：「你的兑换码：{卡密}　使用地址：https://mianshi.cherrypick.cc　请用手机 Safari 或 Chrome 打开，输入兑换码即可开始。有效期从第一次使用开始算（冲刺卡 14 天，季卡 90 天）。只陪练，不陪考。」</p><p class="note">申请面试卡的发货文案：「你的兑换码：{卡密}　使用地址：https://mianshi.cherrypick.cc　微信或手机浏览器打开，输入兑换码即可开始。14 天从第一次使用开始算。题目为高频题型改写，非学校原题；只陪练，不代写申请材料。」</p></section>
+
+<section><h2>春招季卡席位</h2><div class="row">席位数 <input id="seats" type="number" value="50" style="width:90px"><button id="saveSeats">保存</button></div><p class="note">首页显示「剩余 = 席位数 − 已激活的季卡」。生成季卡时，已生成（含未激活）的总数不能超过席位数。</p><pre id="out3"></pre></section>
+
+<section><h2>续期 / 解绑设备 / 停用</h2>
+<div class="row"><input id="c" placeholder="兑换码" style="flex:1"> 加天数 <input id="ed" type="number" value="7" style="width:80px"><button id="ext">续期</button><button id="unb">解绑设备</button><button id="dis" style="background:#8e2b23">停用</button></div>
+<pre id="out2"></pre></section>
+
+<section><h2>所有面试站兑换码</h2><button id="ls">刷新</button><div id="list" style="overflow:auto"></div></section>
+</main>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+try{$("#pw").value=sessionStorage.getItem("pw")||""}catch(e){}
+async function call(action,extra){
+ const password=$("#pw").value;try{sessionStorage.setItem("pw",password)}catch(e){}
+ const r=await fetch("/api/admin",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({password,action,...extra})});
+ const j=await r.json();if(j.error)throw new Error(j.error);return j;
+}
+const show=(el,p)=>p.then(j=>{$(el).textContent=typeof j==="string"?j:JSON.stringify(j,null,1)}).catch(e=>{$(el).textContent="出错："+e.message});
+const DEF={interview:[14,400],ivseason:[90,1500],ivtrial:[3,20],apply:[14,400],aptrial:[3,20]};
+document.querySelectorAll("input[name=k]").forEach(r=>r.onchange=()=>{const [d,c]=DEF[r.value];$("#d").value=d;$("#cap").value=c});
+const seat=j=>{$("#seatInfo").textContent=`春招季卡：共 ${j.seats} 席，已激活 ${j.taken}，已生成 ${j.made}（含未激活），首页显示剩余 ${j.left}。`;$("#seats").value=j.seats};
+$("#saveSeats").onclick=()=>call("setSeason",{seats:$("#seats").value}).then(j=>{seat(j);$("#out3").textContent="已保存"}).catch(e=>{$("#out3").textContent="出错："+e.message});
+$("#mk").onclick=()=>show("#out",call("create",{kind:document.querySelector("input[name=k]:checked").value,count:$("#n").value,days:$("#d").value,cap:$("#cap").value,note:$("#note").value,activate:$("#act").checked}).then(j=>j.codes.join("\n")+"\n\n有效期："+j.expires));
+const exf=k=>call("export",{kind:k}).then(j=>{$("#exo").value=j.codes.join("\n")||"（没有未使用的码，先在上面生成）"}).catch(e=>{$("#exo").value="出错："+e.message});
+$("#exi").onclick=()=>exf("interview");$("#exs").onclick=()=>exf("ivseason");$("#ext2").onclick=()=>exf("ivtrial");$("#exa").onclick=()=>exf("apply");$("#exat").onclick=()=>exf("aptrial");
+$("#cp").onclick=()=>{navigator.clipboard.writeText($("#exo").value).then(()=>{$("#cp").textContent="已复制"}).catch(()=>{$("#exo").select()})};
+$("#ext").onclick=()=>show("#out2",call("extend",{code:$("#c").value,days:$("#ed").value}));
+$("#unb").onclick=()=>show("#out2",call("unbind",{code:$("#c").value}));
+$("#dis").onclick=()=>show("#out2",call("disable",{code:$("#c").value}));
+$("#ls").onclick=()=>call("list").then(j=>{$("#list").innerHTML=`<table><tr><th>兑换码</th><th>类型</th><th>到期</th><th>已用次数</th><th>设备</th><th>备注</th><th>状态</th></tr>`+j.rows.map(r=>`<tr><td>${esc(r.code)}</td><td>${({ivtrial:"体验码",interview:"冲刺卡",ivseason:"季卡",apply:"申请面试卡",aptrial:"申请面试体验"})[r.kind]||r.kind}</td><td>${esc(r.exp)}</td><td>${esc(r.turns)}/${esc(r.cap)}</td><td>${esc(r.devices)}</td><td>${esc(r.note||"")}</td><td>${r.disabled?"停用":"正常"}</td></tr>`).join("")+"</table>"}).catch(e=>{$("#list").textContent="出错："+e.message});
+const loadSeat=()=>call("getSeason").then(seat).catch(()=>{});
+$("#pw").onchange=loadSeat;if($("#pw").value)loadSeat();
+$("#mk").addEventListener("click",()=>setTimeout(loadSeat,1500));
+}
+</script></body></html>

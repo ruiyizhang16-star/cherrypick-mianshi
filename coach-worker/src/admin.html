@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>口语陪练 · 后台</title>
+<style>
+body{margin:0;font:16px/1.5 "PingFang SC","Noto Sans SC",system-ui,sans-serif;background:#f4f1ec;color:#10262b}
+main{max-width:860px;margin:0 auto;padding:16px}
+h1{font-size:26px}h2{font-size:19px;margin:0 0 8px}
+section{background:#fff;border:1px solid #e2ddd5;border-radius:14px;padding:14px;margin:12px 0}
+input,textarea{font:16px inherit;font-family:inherit;padding:8px 10px;border:1px solid #ccc;border-radius:10px}
+textarea{width:100%;min-height:160px;font-family:ui-monospace,monospace;font-size:13px}
+button{font:inherit;min-height:42px;padding:0 14px;border:0;border-radius:10px;background:#0f4c5c;color:#fff;cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
+pre{background:#f7f7f7;padding:10px;border-radius:10px;white-space:pre-wrap;font-size:14px}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid #eee;padding:6px;text-align:start}
+.note{font-size:13px;color:#5b6b6e}
+</style></head><body><main>
+<h1>口语陪练 · 后台</h1>
+<div class="row"><input id="pw" type="password" placeholder="后台密码 ADMIN_PASSWORD"></div>
+
+<section><h2>本期设置（稀缺性）</h2>
+<div class="row">期名 <input id="cn" style="width:140px"> 席位数 <input id="cs" type="number" style="width:80px"></div>
+<div class="row"><input id="cb" placeholder="首页显示的购买方式" style="flex:1"><button id="cl">读取</button><button id="csv">保存</button></div>
+<p class="note">首页会显示「仅剩 X / 席位数」。X = 席位数 − 有效正式会员数（试用码不占席位）。满员后不能再生成正式码。</p>
+<pre id="out0"></pre></section>
+
+<section><h2>生成兑换码</h2>
+<div class="row"><label><input type="radio" name="k" value="member" checked> 正式会员（占席位）</label><label><input type="radio" name="k" value="trial"> 试用码</label></div>
+<div class="row">数量 <input id="n" type="number" value="1" style="width:80px"> 有效天数 <input id="d" type="number" value="31" style="width:80px"> 每月次数 <input id="cap" type="number" value="600" style="width:90px"></div>
+<div class="row"><input id="note" placeholder="备注（如：小红书 @xxx 12月）" style="flex:1"><button id="mk">生成</button></div>
+<div class="row"><label><input type="checkbox" id="act" checked> 学员第一次使用时才开始计时（放进店铺当卡密时必须勾）</label></div>
+<p class="note">试用码建议 3 天 / 60 次；正式月卡 31 天 / 600 次。面试冲刺包的码在 mianshi.cherrypick.cc/admin 生成。一个码最多绑 2 台设备，防转卖。</p>
+<pre id="out"></pre></section>
+
+<section><h2>导出卡密（给小红书店铺自动发货）</h2>
+<p class="note">导出还没被用过的码，一行一个，复制后粘到店铺的卡密库存里。店铺库存数 = 你想卖的席位数。</p>
+<div class="row"><button id="exm">导出未使用的正式码</button><button id="ext2">导出未使用的试用码</button><button id="cp">复制</button></div>
+<textarea id="exo" readonly></textarea>
+<p class="note">建议的发货文案：「你的兑换码：{卡密}　使用地址：https://kouyu.cherrypick.cc　请用手机 Safari 或 Chrome 打开，输入兑换码即可开始。31 天从第一次使用开始算。」</p></section>
+
+<section><h2>续期 / 解绑设备 / 停用</h2>
+<div class="row"><input id="c" placeholder="兑换码" style="flex:1"> 加天数 <input id="ed" type="number" value="31" style="width:80px"><button id="ext">续期</button><button id="unb">解绑设备</button><button id="dis" style="background:#c33">停用</button></div>
+<pre id="out2"></pre></section>
+
+<section><h2>所有兑换码（本月用量）</h2><button id="ls">刷新</button><div id="list" style="overflow:auto"></div></section>
+
+<section><h2>每周新场景</h2>
+<p class="note">把 Claude 写好的新场景 JSON 粘进来，保存后学员那边立刻出现，并标「本周新」。要删掉就保存 [ ]。</p>
+<div class="row"><button id="ld">读取当前</button><button id="sv">保存</button></div>
+<textarea id="sj">[]</textarea><pre id="out3"></pre></section>
+</main>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+try{$("#pw").value=sessionStorage.getItem("pw")||""}catch(e){}
+async function call(action,extra){
+ const password=$("#pw").value;try{sessionStorage.setItem("pw",password)}catch(e){}
+ const r=await fetch("/api/admin",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({password,action,...extra})});
+ const j=await r.json();if(j.error)throw new Error(j.error);return j;
+}
+const show=(el,p)=>p.then(j=>{$(el).textContent=typeof j==="string"?j:JSON.stringify(j,null,1)}).catch(e=>{$(el).textContent="出错："+e.message});
+$("#mk").onclick=()=>show("#out",call("create",{kind:document.querySelector("input[name=k]:checked").value,count:$("#n").value,days:$("#d").value,cap:$("#cap").value,note:$("#note").value,activate:$("#act").checked}).then(j=>j.codes.join("\n")+"\n\n有效期至 "+j.expires));
+$("#ext").onclick=()=>show("#out2",call("extend",{code:$("#c").value,days:$("#ed").value}));
+const exf=k=>call("export",{kind:k}).then(j=>{$("#exo").value=j.codes.join("\n");if(!j.codes.length)$("#exo").value="（没有未使用的码，先在上面生成）"}).catch(e=>{$("#exo").value="出错："+e.message});
+$("#exm").onclick=()=>exf("member");$("#ext2").onclick=()=>exf("trial");
+document.querySelectorAll("input[name=k]").forEach(r=>r.onchange=()=>{const k=r.value;$("#d").value=k==="trial"?3:k==="interview"?14:31;$("#cap").value=k==="trial"?60:k==="interview"?400:600});
+$("#cp").onclick=()=>{navigator.clipboard.writeText($("#exo").value).then(()=>{$("#cp").textContent="已复制"}).catch(()=>{$("#exo").select()})};
+$("#unb").onclick=()=>show("#out2",call("unbind",{code:$("#c").value}));
+$("#cl").onclick=()=>call("getCohort").then(j=>{$("#cn").value=j.name;$("#cs").value=j.seats;$("#cb").value=j.buy}).catch(e=>{$("#out0").textContent="出错："+e.message});
+$("#csv").onclick=()=>show("#out0",call("setCohort",{name:$("#cn").value,seats:$("#cs").value,buy:$("#cb").value}));
+$("#dis").onclick=()=>show("#out2",call("disable",{code:$("#c").value}));
+$("#ls").onclick=()=>call("list").then(j=>{$("#list").innerHTML=`<p>${esc(j.seats.name)}：已用 ${esc(j.seats.taken)} / ${esc(j.seats.seats)} 席</p><table><tr><th>兑换码</th><th>类型</th><th>到期</th><th>本月次数</th><th>设备</th><th>备注</th><th>状态</th></tr>`+j.rows.map(r=>`<tr><td>${esc(r.code)}</td><td>${r.kind==="trial"?"试用":r.kind==="interview"?"冲刺包":"会员"}</td><td>${esc(r.exp)}</td><td>${esc(r.turns)}/${esc(r.cap)}</td><td>${esc(r.devices)}</td><td>${esc(r.note)}</td><td>${r.disabled?"停用":"正常"}</td></tr>`).join("")+"</table>"}).catch(e=>{$("#list").textContent="出错："+e.message});
+$("#ld").onclick=()=>call("getScenarios").then(j=>{$("#sj").value=JSON.stringify(j.extra,null,2)}).catch(e=>{$("#out3").textContent="出错："+e.message});
+$("#sv").onclick=()=>show("#out3",call("setScenarios",{json:$("#sj").value}));
+}
+</script></body></html>

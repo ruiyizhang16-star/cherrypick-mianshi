@@ -1,0 +1,233 @@
+{
+ "id": "ep06",
+ "title": "口语翻车现场第1弹：在英国点了半年咖啡",
+ "cover": [
+  "点了半年咖啡",
+  "我才听懂店员在问啥"
+ ],
+ "series": "口语翻车现场 第1弹",
+ "bgm": "bouncy",
+ "ai_generated": true,
+ "shots": [
+  {
+   "type": "card",
+   "text": "口语翻车现场\n第 1 弹",
+   "color": "yellow",
+   "dur": 1.0,
+   "sfx": [
+    "whoosh"
+   ]
+  },
+  {
+   "type": "face",
+   "role": "我",
+   "line": "救命，在英国点了半年咖啡，我才知道店员一直在问我什么。",
+   "fx": {
+    "zoom": "punch",
+    "flash": true
+   },
+   "pops": [
+    {
+     "text": "半年",
+     "at": 1.0,
+     "color": "red",
+     "sfx": "dun"
+    }
+   ]
+  },
+  {
+   "type": "card",
+   "text": "情景重现",
+   "color": "black",
+   "dur": 0.8,
+   "sfx": [
+    "whoosh"
+   ]
+  },
+  {
+   "type": "face",
+   "role": "店员",
+   "line": "Hi, what can I get for you?",
+   "voice": "deep"
+  },
+  {
+   "type": "face",
+   "role": "我",
+   "line": "A latte, please.",
+   "pops": [
+    {
+     "text": "稳",
+     "at": 0.6,
+     "sfx": "ding"
+    }
+   ]
+  },
+  {
+   "type": "face",
+   "role": "店员",
+   "line": "Anything else?",
+   "voice": "deep"
+  },
+  {
+   "type": "face",
+   "role": "我",
+   "line": "Yes!",
+   "fx": {
+    "zoom": "punch"
+   },
+   "sfx": [
+    {
+     "name": "boing",
+     "at": 0.3
+    }
+   ],
+   "pops": [
+    {
+     "text": "？",
+     "at": 0.4,
+     "color": "red"
+    }
+   ]
+  },
+  {
+   "type": "face",
+   "role": "店员",
+   "line": "What else?",
+   "voice": "deep",
+   "fx": {
+    "freeze": 0.6
+   },
+   "sfx": [
+    {
+     "name": "scratch",
+     "at": 0.1
+    }
+   ]
+  },
+  {
+   "type": "face",
+   "role": "我",
+   "line": "呃，No？",
+   "fx": {
+    "shake": true
+   },
+   "pops": [
+    {
+     "text": "那你说 yes 干嘛",
+     "at": 0.3,
+     "color": "red",
+     "sfx": "fail",
+     "dur": 2.0
+    }
+   ]
+  },
+  {
+   "type": "face",
+   "role": "店员",
+   "line": "For here or to go?",
+   "voice": "deep"
+  },
+  {
+   "type": "face",
+   "role": "我",
+   "line": "Yes!",
+   "fx": {
+    "zoom": "punch"
+   },
+   "sfx": [
+    {
+     "name": "badumtss",
+     "at": 0.5
+    }
+   ],
+   "pops": [
+    {
+     "text": "又是 yes",
+     "at": 0.3,
+     "color": "red"
+    }
+   ]
+  },
+  {
+   "type": "face",
+   "role": "AI 外教",
+   "line": "Stop saying yes to everything!",
+   "voice": "robot",
+   "fx": {
+    "tint": "ai",
+    "zoom": "punch"
+   },
+   "pops": [
+    {
+     "text": "暂停",
+     "at": 0.2,
+     "color": "red",
+     "sfx": "buzzer"
+    }
+   ]
+  },
+  {
+   "type": "chat",
+   "title": "AI 外教",
+   "per_msg": 1.3,
+   "messages": [
+    {
+     "from": "ai",
+     "text": "Anything else? → That's all, thanks."
+    },
+    {
+     "from": "ai",
+     "text": "For here or to go? → To go, please."
+    },
+    {
+     "from": "me",
+     "text": "那我刚才说 yes 是什么意思"
+    },
+    {
+     "from": "ai",
+     "text": "意思是：都要，而且不打算走。"
+    }
+   ]
+  },
+  {
+   "type": "face",
+   "role": "我",
+   "line": "所以现在我每天让它扮咖啡店员考我，错一次就重来。烦是真的烦，有用也是真的有用。",
+   "fx": {
+    "zoom": "push"
+   }
+  },
+  {
+   "type": "face",
+   "role": "AI 外教",
+   "line": "Again.",
+   "voice": "robot",
+   "fx": {
+    "tint": "ai"
+   },
+   "pops": [
+    {
+     "text": "Again.",
+     "at": 0.2,
+     "sfx": "ding"
+    }
+   ]
+  },
+  {
+   "type": "face",
+   "role": "我",
+   "line": "今日一句，That's all, thanks. 你们说过最尴尬的 yes 是哪次？评论区让我平衡一下。",
+   "fx": {
+    "tint": "warm"
+   },
+   "pops": [
+    {
+     "text": "That's all, thanks.",
+     "at": 0.8,
+     "dur": 3.0
+    }
+   ]
+  }
+ ],
+ "voice_pitch": 0.91
+}

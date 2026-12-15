@@ -1,0 +1,157 @@
+{
+ "id": "ep09",
+ "title": "托福口语26分，为什么seminar一句话插不进去",
+ "cover": [
+  "托福口语26分",
+  "seminar插不上一句话"
+ ],
+ "series": "留子嘴替",
+ "bgm": "tense",
+ "ai_generated": true,
+ "shots": [
+  {
+   "type": "face",
+   "role": "我",
+   "line": "托福口语 26 分，到了 seminar 一句话都插不进去，有没有人跟我一样？其实不是你英语差，是你练错了东西。",
+   "fx": {
+    "zoom": "punch",
+    "flash": true
+   },
+   "pops": [
+    {
+     "text": "练错了东西",
+     "at": 3.5,
+     "color": "red",
+     "sfx": "dun"
+    }
+   ]
+  },
+  {
+   "type": "face",
+   "role": "我",
+   "line": "考试练的是轮到你再说，seminar 要的是抢着说。",
+   "pops": [
+    {
+     "text": "轮到你说 vs 抢着说",
+     "at": 0.8,
+     "dur": 2.5
+    }
+   ]
+  },
+  {
+   "type": "card",
+   "text": "seminar 现场",
+   "color": "black",
+   "dur": 0.8,
+   "sfx": [
+    "whoosh"
+   ]
+  },
+  {
+   "type": "face",
+   "role": "同学",
+   "line": "I think the reading basically argues that, and also, and building on that…",
+   "voice": "deep",
+   "fx": {
+    "speed": 1.3
+   }
+  },
+  {
+   "type": "face",
+   "role": "我",
+   "line": "等我在脑子里想好第一句，他们已经聊到第三个点了。",
+   "fx": {
+    "shake": true,
+    "freeze": 0.5
+   },
+   "sfx": [
+    {
+     "name": "tick",
+     "at": 0.1
+    },
+    {
+     "name": "fail",
+     "at": 2.2
+    }
+   ]
+  },
+  {
+   "type": "face",
+   "role": "我",
+   "line": "原因就三个：先在脑子里写中文稿；等一个完美的句子；从来没练过接话。",
+   "pops": [
+    {
+     "text": "写稿 / 等完美 / 不会接",
+     "at": 1.0,
+     "dur": 3.0
+    }
+   ]
+  },
+  {
+   "type": "face",
+   "role": "我",
+   "line": "解法特别土，背三个万能插话开头就行。"
+  },
+  {
+   "type": "chat",
+   "title": "三个插话开头",
+   "per_msg": 1.4,
+   "messages": [
+    {
+     "from": "ai",
+     "text": "Can I jump in here?"
+    },
+    {
+     "from": "ai",
+     "text": "Building on what you said…"
+    },
+    {
+     "from": "ai",
+     "text": "I see it a bit differently."
+    }
+   ]
+  },
+  {
+   "type": "face",
+   "role": "我",
+   "line": "然后每天十五分钟，找一个会打断你的对象练。我找的是 AI，让它当 seminar 同学，专门在我说到一半时抢话。",
+   "fx": {
+    "zoom": "push"
+   }
+  },
+  {
+   "type": "face",
+   "role": "AI 外教",
+   "line": "Sorry to cut in, but what's your point?",
+   "voice": "robot",
+   "fx": {
+    "tint": "ai",
+    "zoom": "punch"
+   },
+   "pops": [
+    {
+     "text": "抢话训练",
+     "at": 0.3,
+     "color": "red",
+     "sfx": "buzzer"
+    }
+   ]
+  },
+  {
+   "type": "face",
+   "role": "我",
+   "line": "练了一个月，我现在会把话抢回来了。三个开头放正文，先收藏。你在 seminar 最怕哪一刻？评论区说说。",
+   "fx": {
+    "tint": "warm"
+   },
+   "pops": [
+    {
+     "text": "我会抢回来了",
+     "at": 0.8,
+     "sfx": "sparkle"
+    }
+   ]
+  }
+ ],
+ "voice_pitch": 0.91
+}

@@ -1,0 +1,17 @@
+.env
+.env.*
+!.env.example
+.dev.vars
+!.dev.vars.example
+wrangler.toml
+.wrangler/
+node_modules/
+__pycache__/
+*.pyc
+out/
+*.mp4
+*.mp3
+video-pipeline/assets/sfx/
+codes*.csv
+codes*.txt
+*卡密*

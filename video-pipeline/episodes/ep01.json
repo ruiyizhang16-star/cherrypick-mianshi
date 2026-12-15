@@ -1,0 +1,187 @@
+{
+ "id": "ep01",
+ "title": "AI当免费口语外教的3个设置",
+ "cover": [
+  "AI当免费口语外教",
+  "3个设置就够了"
+ ],
+ "series": "留子 AI 学习日记",
+ "bgm": "hype",
+ "bgm_volume": 0.45,
+ "ai_generated": true,
+ "shots": [
+  {
+   "type": "face",
+   "fx": {
+    "zoom": "punch",
+    "flash": true
+   },
+   "line": "别再花钱找外教了。三个设置，让 AI 变成比真人还好用的口语陪练。",
+   "pops": [
+    {
+     "text": "免费口语外教",
+     "at": 1.6,
+     "dur": 2.4,
+     "sfx": "dun"
+    }
+   ]
+  },
+  {
+   "type": "face",
+   "fx": {
+    "zoom": "push"
+   },
+   "line": "很多人练了没效果，是因为让 AI 替你说。你只是在看答案，嘴根本没练。",
+   "pops": [
+    {
+     "text": "错误用法：只看答案",
+     "color": "red",
+     "at": 1.0,
+     "dur": 3.0,
+     "sfx": "buzzer"
+    }
+   ]
+  },
+  {
+   "type": "card",
+   "text": "设置 1\n给它一个具体身份",
+   "color": "yellow",
+   "dur": 1.1,
+   "sfx": [
+    "whoosh"
+   ]
+  },
+  {
+   "type": "face",
+   "fx": {
+    "zoom": "punch"
+   },
+   "line": "第一，给它一个具体身份。"
+  },
+  {
+   "type": "chat",
+   "title": "AI 口语陪练",
+   "line": "比如：你是我的同学，我们在 seminar 前聊这周的 reading。场景越具体，句子越能直接用。",
+   "messages": [
+    {
+     "from": "me",
+     "text": "你是我学校的同学，我们在 seminar 前聊这周的 reading。用口语跟我聊，每次只说一两句。"
+    },
+    {
+     "from": "ai",
+     "text": "Hey! Did you get through this week's reading? I found the second part kinda confusing."
+    }
+   ]
+  },
+  {
+   "type": "card",
+   "text": "设置 2\n我先说，它后改",
+   "color": "blue",
+   "dur": 1.1,
+   "sfx": [
+    "whoosh"
+   ]
+  },
+  {
+   "type": "face",
+   "fx": {
+    "zoom": "punch"
+   },
+   "line": "第二，我先说，它后改。"
+  },
+  {
+   "type": "chat",
+   "title": "AI 口语陪练",
+   "line": "最多指出三个错，只给提示，不给答案，让我自己再说一遍。",
+   "messages": [
+    {
+     "from": "me",
+     "text": "I think the author want to say that technology make people lonely."
+    },
+    {
+     "from": "ai",
+     "text": "两处可以改：① want、make 少了什么？② 'want to say' 换个更地道的动词试试。再说一遍～"
+    },
+    {
+     "from": "me",
+     "text": "I think the author argues that technology makes people lonely."
+    }
+   ]
+  },
+  {
+   "type": "card",
+   "text": "设置 3\n错题第二天先考",
+   "color": "pink",
+   "dur": 1.1,
+   "sfx": [
+    "whoosh"
+   ]
+  },
+  {
+   "type": "face",
+   "fx": {
+    "zoom": "punch",
+    "shake": true
+   },
+   "line": "第三，也是最关键的：结束后让它出三道题。",
+   "pops": [
+    {
+     "text": "最关键",
+     "color": "red",
+     "at": 0.8,
+     "sfx": "dun"
+    }
+   ]
+  },
+  {
+   "type": "chat",
+   "title": "AI 口语陪练",
+   "line": "考我今天的错，第二天先复习，错误才会变成你自己的。",
+   "messages": [
+    {
+     "from": "ai",
+     "text": "今日小测：\n1. The author ___ (argue) that...\n2. 用一个比 say 更准确的动词改写句子\n3. technology ___ (make) people..."
+    },
+    {
+     "from": "me",
+     "text": "review"
+    },
+    {
+     "from": "ai",
+     "text": "好，先考昨天的三道题。"
+    }
+   ]
+  },
+  {
+   "type": "face",
+   "fx": {
+    "zoom": "push",
+    "tint": "warm"
+   },
+   "line": "每天十五分钟就够。关键不是 AI 多聪明，而是开口的是你自己。",
+   "pops": [
+    {
+     "text": "开口的是你自己",
+     "at": 2.4,
+     "dur": 3.0,
+     "sfx": "sparkle"
+    }
+   ]
+  },
+  {
+   "type": "face",
+   "fx": {
+    "zoom": "punch"
+   },
+   "line": "提示词放正文了，先收藏，今晚就试。",
+   "pops": [
+    {
+     "text": "提示词见正文",
+     "at": 0.6,
+     "dur": 2.5,
+     "sfx": "ding"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,21 @@
+{
+  "id": "ep04",
+  "title": "Seminar上被点名的0.5秒",
+  "cover": ["seminar被点名", "的0.5秒"],
+  "series": "留子 AI 学习日记",
+  "bgm": "tense",
+  "ai_generated": true,
+  "shots": [
+    {"type": "face", "role": "我", "fx": {"zoom": "punch"}, "line": "留子在 seminar 上被点名的零点五秒里，脑子里发生了什么。", "pops": [{"text": "0.5 秒", "at": 1.5, "dur": 2.0}]},
+    {"type": "face", "role": "老师", "voice": "deep", "fx": {"tint": "bw"}, "line": "So, what do you think?"},
+    {"type": "card", "text": "时间暂停", "color": "black", "dur": 1.0, "sfx": ["scratch"]},
+    {"type": "face", "role": "我", "voice": "echo", "fx": {"zoom": "push"}, "line": "第一步，先把问题翻译成中文。", "pops": [{"text": "翻译中…", "color": "white", "at": 0.2}]},
+    {"type": "face", "role": "我", "voice": "echo", "line": "第二步，用中文想好答案。", "pops": [{"text": "思考中…", "color": "white", "at": 0.2}]},
+    {"type": "face", "role": "我", "voice": "echo", "fx": {"speed": 1.25}, "line": "第三步，翻译回英文，检查时态，检查单复数。", "pops": [{"text": "检查语法中…", "color": "white", "at": 0.2}], "sfx": [{"name": "tick", "at": 0.0}]},
+    {"type": "face", "role": "隔壁同学", "fx": {"shake": true}, "line": "I think it's about…", "pops": [{"text": "被抢答了", "color": "red", "at": 0.5, "sfx": "scratch"}]},
+    {"type": "face", "role": "我", "fx": {"zoom": "punch", "freeze": 1.0}, "line": "I agree.", "sfx": [{"name": "badumtss", "at": 0.7}]},
+    {"type": "card", "text": "后来", "color": "yellow", "dur": 0.9, "sfx": ["whoosh"]},
+    {"type": "face", "role": "我", "fx": {"zoom": "push", "tint": "warm"}, "line": "我每天让 AI 外教逼我先开口、后改错。现在被点名，我先说 I think，剩下的边说边想。", "pops": [{"text": "先开口 再想语法", "at": 2.5, "dur": 3.0}]},
+    {"type": "face", "role": "我", "line": "练习用的提示词在正文。有同款的留子，扣个 1。"}
+  ]
+}

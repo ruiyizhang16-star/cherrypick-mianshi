@@ -1,0 +1,26 @@
+{
+  "id": "ep01",
+  "title": "留子用AI的三个阶段",
+  "cover": ["留子用AI的", "三个阶段"],
+  "series": "留子 AI 学习日记",
+  "bgm": "bouncy",
+  "ai_generated": true,
+  "shots": [
+    {"type": "card", "text": "第一周", "color": "yellow", "dur": 0.9, "sfx": ["whoosh"]},
+    {"type": "face", "role": "我", "line": "AI，帮我给 tutor 写封邮件，要显得我特别专业。", "sfx": [{"name": "typing", "at": 0.3}]},
+    {"type": "face", "role": "AI 外教", "voice": "robot", "fx": {"tint": "ai"}, "line": "好的。Dear Professor, I hope this email finds you well.", "pops": [{"text": "AI 一顿输出", "at": 0.4, "dur": 1.6}]},
+    {"type": "face", "role": "我", "fx": {"zoom": "punch"}, "line": "完美，发送！", "sfx": [{"name": "ding", "at": 0.5}]},
+    {"type": "card", "text": "两天后", "color": "black", "dur": 0.9, "sfx": ["whoosh"]},
+    {"type": "face", "role": "我", "voice": "phone", "fx": {"shake": true}, "line": "教授回我：Lovely email. Did you write it yourself?", "pops": [{"text": "？？？", "color": "red", "at": 1.6, "sfx": "dun"}]},
+    {"type": "face", "role": "我", "fx": {"zoom": "punch", "freeze": 1.0}, "line": "呃……是的吧。", "sfx": [{"name": "scratch", "at": 0.9}]},
+    {"type": "card", "text": "第二个月", "color": "yellow", "dur": 0.9, "sfx": ["whoosh"]},
+    {"type": "face", "role": "我", "line": "Seminar 上老师点我回答问题。", "sfx": [{"name": "tick", "at": 0.5}]},
+    {"type": "face", "role": "我", "fx": {"zoom": "push"}, "line": "我脑子一片空白，小声问：Can I ask ChatGPT?", "pops": [{"text": "社死现场", "color": "red", "at": 1.8}], "sfx": [{"name": "fail", "at": 2.2}]},
+    {"type": "card", "text": "现在", "color": "blue", "dur": 0.9, "sfx": ["whoosh"]},
+    {"type": "face", "role": "我", "line": "求求你，直接给我答案吧。"},
+    {"type": "face", "role": "AI 外教", "voice": "robot", "fx": {"tint": "ai", "zoom": "punch"}, "line": "No. Try again.", "sfx": [{"name": "buzzer", "at": 0.1}]},
+    {"type": "face", "role": "我", "line": "I think the main reason is…"},
+    {"type": "face", "role": "AI 外教", "voice": "robot", "fx": {"tint": "ai"}, "line": "Better.", "pops": [{"text": "进步了！", "at": 0.2, "sfx": "sparkle"}]},
+    {"type": "face", "role": "我", "fx": {"zoom": "push", "tint": "warm"}, "line": "AI 让你变懒还是变强，取决于谁在说话。提示词放正文了。", "pops": [{"text": "谁在说话", "at": 0.8, "dur": 2.5}]}
+  ]
+}

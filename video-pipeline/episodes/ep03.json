@@ -1,0 +1,19 @@
+{
+  "id": "ep03",
+  "title": "教授：这篇essay是你写的吗？",
+  "cover": ["教授问我：", "essay是你写的吗"],
+  "series": "合规留子的自我修养",
+  "bgm": "tense",
+  "ai_generated": true,
+  "shots": [
+    {"type": "card", "text": "教授办公室", "color": "black", "dur": 1.0, "sfx": ["dun"]},
+    {"type": "face", "role": "教授", "voice": "deep", "fx": {"zoom": "push", "tint": "bw"}, "line": "这篇 essay，是你自己写的吗？"},
+    {"type": "face", "role": "我", "fx": {"shake": true}, "line": "是，是的！", "sfx": [{"name": "tick", "at": 0.3}]},
+    {"type": "face", "role": "教授", "voice": "deep", "fx": {"zoom": "punch", "tint": "bw"}, "line": "那你解释一下，第三段这个词是什么意思。", "pops": [{"text": "完了", "color": "red", "at": 1.5, "sfx": "dun"}]},
+    {"type": "face", "role": "我", "voice": "echo", "fx": {"zoom": "push"}, "line": "冷静，这段我跟 AI 外教练过三遍。", "pops": [{"text": "内心OS", "color": "white", "at": 0.1, "sfx": "whoosh"}]},
+    {"type": "face", "role": "我", "fx": {"flash": true}, "line": "它的意思是这样的。而且这是我第一版草稿，这是第二版，这是修改记录。", "sfx": [{"name": "sparkle", "at": 0.1}], "pops": [{"text": "草稿 V1 V2 V3", "at": 2.2, "dur": 2.0}]},
+    {"type": "face", "role": "教授", "voice": "deep", "fx": {"tint": "bw", "freeze": 0.6}, "line": "Good. You may go.", "sfx": [{"name": "ding", "at": 0.8}]},
+    {"type": "face", "role": "我", "fx": {"zoom": "push", "tint": "warm"}, "line": "合规留子的自我修养：AI 只陪练，不代写，每一版草稿都留着。", "pops": [{"text": "草稿都留着", "at": 2.0, "dur": 2.5}]},
+    {"type": "face", "role": "我", "line": "陪练提示词放正文了。你被教授怀疑过吗？评论区聊聊。"}
+  ]
+}
