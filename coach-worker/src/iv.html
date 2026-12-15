@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>留子面试冲刺 · Cherry Pick</title>
+<title>樱聘 · Cherry Pick</title>
 <meta name="theme-color" content="#121419">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icon-180.png">
-<meta name="apple-mobile-web-app-title" content="面试冲刺">
+<meta name="apple-mobile-web-app-title" content="樱聘">
 <script>addEventListener("load",()=>setTimeout(()=>{const l=document.createElement("link");l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Noto+Serif+SC:wght@600&display=swap";document.head.append(l)},300))</script>
 <style>
 /*__BASE_CSS__*/
@@ -107,6 +107,16 @@ html[lang=en] header h1{letter-spacing:.06em}
 .rdot{width:10px;height:10px;border-radius:50%;background:#c0392b;display:inline-block;animation:rp 1.2s ease-in-out infinite}
 @keyframes rp{50%{opacity:.25}}
 .rlv{flex:1;height:6px;border-radius:3px;background:var(--line);overflow:hidden}.rlv b{display:block;height:100%;width:0;background:var(--gold,#c9a46a);transition:width .15s}
+/* ===== 两条线入口（2026-12） ===== */
+#v-login.choosing>:not(#pick):not(.foot):not(.seo){display:none!important}
+.seo{margin:28px 0 8px;padding-top:16px;border-top:1px solid var(--line);color:var(--mute);font-size:13.5px;line-height:1.75}.seo h2{font-size:17px;color:var(--ink2)}.seo h3{font-size:15px;margin:14px 0 6px}.seo p{margin:6px 0}.seo dt{font-weight:600;color:var(--ink2);margin-top:8px}.seo dd{margin:2px 0 0}
+
+.pick{margin:6px 0 22px}.pick h2{font-size:26px;line-height:1.4}
+.pk{display:grid;gap:4px;text-decoration:none;color:#efe6d6;background:radial-gradient(120% 90% at 90% 0%,#2a2620 0%,var(--night) 65%);border:1px solid rgba(201,164,106,.45);border-radius:var(--r);padding:18px 20px;margin-top:10px;min-height:44px}
+.pk i{font:italic 500 14px var(--latin);color:var(--gold2);letter-spacing:.1em}.pk b{font:600 21px var(--serif);color:#f6efe2}.pk span{font-size:13.5px;color:#bdb4a5;line-height:1.6}.pk em{font-style:normal;color:var(--gold2);font-size:14px;margin-top:4px}
+.smp{display:grid;gap:8px;margin:8px 0 18px}.smp div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+.smp b{display:block;font:500 16px/1.45 var(--latin);color:var(--ink)}.smp span{font-size:13px;color:var(--mute)}.smp em{font-style:normal;font-size:11.5px;color:var(--gold);border:1px solid var(--gold2);border-radius:999px;padding:0 8px;margin-inline-start:6px}
+.swl{text-align:center}.swl a{color:var(--gold);text-decoration:none;border-bottom:1px dashed var(--gold2)}
 /* ===== 作答页按键 + 结果页（2026-12 优化） ===== */
 .ivst{font-size:14px;color:var(--mute);margin:6px 0 2px;line-height:1.7;min-height:1.7em}
 .ivst.warn{color:var(--warn);background:#fbf1e6;border:1px solid #ecd3b8;border-radius:12px;padding:10px 12px;text-align:start}
@@ -172,6 +182,12 @@ html[lang=en] header h1{letter-spacing:.06em}
 </div></header>
 <main>
  <section id="v-login">
+  <div class="pick hide" id="pick">
+   <div class="eyebrow" data-t="pickEy"></div><h2 data-th="pickH"></h2><p class="note" data-t="pickP"></p>
+   <a class="pk" href="/qiuzhi"><i>Job Interviews</i><b data-t="pkJob"></b><span data-t="pkJobD"></span><em data-t="pkGo"></em></a>
+   <a class="pk" href="/liuxue"><i>Grad School Interviews</i><b data-t="pkAp"></b><span data-t="pkApD"></span><em data-t="pkGo"></em></a>
+   <p class="note" style="margin-top:14px" data-t="pkHave"></p>
+  </div>
   <div class="hero">
    <div class="site" role="group" aria-label="product"><button data-site="ap" data-t="siteAp"></button><button data-site="job" data-t="siteJob"></button></div>
    <div class="eyebrow" data-t="eyebrow"></div>
@@ -184,6 +200,8 @@ html[lang=en] header h1{letter-spacing:.06em}
    <div><b>02</b><strong data-t="f2h"></strong><span data-t="f2"></span></div>
    <div><b>03</b><strong data-t="f3h"></strong><span data-t="f3"></span></div>
   </div>
+  <h3 data-t="sampleH"></h3>
+  <div class="smp" id="smp"></div>
   <h3 data-t="priceH"></h3>
   <div class="price" id="price"></div>
   <div class="panel">
@@ -193,7 +211,9 @@ html[lang=en] header h1{letter-spacing:.06em}
    <p class="note" id="buy"></p>
   </div>
   <p class="note" data-t="browserNote"></p>
+  <p class="note swl"><a id="swTrack" href="/"></a></p>
   <p class="foot">Practice here. Shine there. — Cherry</p>
+  <!--SEO-->
  </section>
 
  <section id="v-home" class="hide">
@@ -283,10 +303,17 @@ const $=s=>document.querySelector(s);
 const esc=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 let lang=LS.get("lang")==="en"?"en":"zh";
+// 品牌名（暂定）：只改这里，页面标题、顶栏、入口页都会跟着变
+const BRAND={zh:"樱聘",en:"Cherry Hire",job:["求职面","Jobs"],ap:["留学面","Grad School"]};
 const T={zh:{
- brand:"留子面试冲刺",navHome:"练习",navMe:"我的",
+ brand:BRAND.zh+" · "+BRAND.job[0],navHome:"练习",navMe:"我的",
+ pickEy:"Interview Prep · Cherry Pick",pickH:"你要准备<br>哪一种<em>面试</em>？",pickP:"两条线共用同一套 AI 面试官和评分，题库、计时和价格各自独立。",
+ pkJob:"求职面试",pkJobD:"实习 / 全职 · 贴 JD 出题 · 行为面试 STAR · Career Fair 30 秒自我介绍",pkAp:"留学申请面试",pkApD:"港 / 新 / 美 / 英 / 加硕士 · Kira 机面 · 教授真人面 · 按你的项目和简历出题",pkGo:"进入 →",pkHave:"已经有兑换码？选对应的方向进入后输入即可。",
+ sampleH:"题库里的题长这样",samples:[["Tell me about yourself.","1 分钟自我介绍","开场必考"],["Tell me about a time you disagreed with a teammate. What did you do?","说一次你和队友意见不合的经历","行为题 · STAR"],["Why do you want to work at our company?","你为什么想来我们公司？","动机题"]],
+ ap_samples:[["Why are you interested in this program?","你为什么想读这个项目？","动机题"],["Tell me about a challenge you faced in a project and how you handled it.","讲一个你在项目里遇到的困难，你是怎么解决的","经历题"],["Why do you want to study in Hong Kong?","你为什么想去香港读书？","Why 地区"]],
+ swTrack:"准备的是留学申请面试？去「"+BRAND.zh+" · "+BRAND.ap[0]+"」→",ap_swTrack:"准备的是求职面试？去「"+BRAND.zh+" · "+BRAND.job[0]+"」→",
  siteAp:"留学申请面试",siteJob:"求职面试",eyebrow:"Interview Sprint · Cherry Pick",ap_eyebrow:"Admission Interview · Cherry Pick",
- ap_brand:"留子申请面试",ap_heroH:"港新美英加硕士面试，<br>先在这里<em>被问一遍</em>。",ap_heroP:"填上你申请的项目、上传简历，AI 面试官按这个项目和你的经历出 7 道题，每题配一份用你自己经历写的练习提纲。Kira 机面限时一次过，真人面答完还会追问。练完打分、改 3 句、再答一遍。",ap_heroSeat:"只陪练，不陪考 · 不代写申请材料 · 不保录取",
+ ap_brand:BRAND.zh+" · "+BRAND.ap[0],ap_heroH:"港新美英加硕士面试，<br>先在这里<em>被问一遍</em>。",ap_heroP:"填上你申请的项目、上传简历，AI 面试官按这个项目和你的经历出 7 道题，每题配一份用你自己经历写的练习提纲。Kira 机面限时一次过，真人面答完还会追问。练完打分、改 3 句、再答一遍。",ap_heroSeat:"只陪练，不陪考 · 不代写申请材料 · 不保录取",
  ap_f1h:"填项目 + 简历，出你的题",ap_f1:"港、新、美、英、加硕士都能用。粘贴项目介绍、上传简历（PDF、图片或文字），约 20 秒拿到 7 道针对性的题，和这个项目最看重的 3 点。",
  ap_f2h:"Kira 机面 / 真人面两种模式",ap_f2:"Kira：准备 30 秒、作答 60 秒、只有一次机会，可以 5 题连考全真模拟。真人面：答完 AI 面试官会顺着你的回答追问。",
  ap_f3h:"自建题库 + 个性化提纲",ap_f3:"通用必考题 + 商科、传媒社科、教育、理工 4 类高频题型，按公开面经的题型规律改写，不是学校原题。每题都能生成用你自己经历写的提纲（不是背诵稿）。",
@@ -341,9 +368,14 @@ const T={zh:{
  kinds:{interview:"冲刺卡",ivseason:"春招季卡",ivtrial:"体验码",apply:"申请面试冲刺卡",aptrial:"申请面试体验码"},quota:(k,l,e)=>`${k} · 剩余 ${l} 次 · 有效期至 ${e}`,
  spons:"不是移民建议，只练英文怎么说。"
 },en:{
- brand:"Interview Sprint",navHome:"Practice",navMe:"Me",
+ brand:BRAND.en+" · "+BRAND.job[1],navHome:"Practice",navMe:"Me",
+ pickEy:"Interview Prep · Cherry Pick",pickH:"Which <em>interview</em><br>are you preparing for?",pickP:"Both tracks share one AI interviewer and scoring engine, with their own question banks, timing and prices.",
+ pkJob:"Job interviews",pkJobD:"Internships and full-time · questions from your JD · behavioral STAR · 30-second career fair pitch",pkAp:"Grad school interviews",pkApD:"Master's in HK, SG, US, UK, Canada · Kira video · live professor interviews · questions from your program and resume",pkGo:"Enter →",pkHave:"Already have a code? Pick the matching track, then enter it.",
+ sampleH:"Sample questions",samples:[["Tell me about yourself.","1-minute self-introduction","Opener"],["Tell me about a time you disagreed with a teammate. What did you do?","A disagreement story","Behavioral · STAR"],["Why do you want to work at our company?","Motivation","Why us"]],
+ ap_samples:[["Why are you interested in this program?","Program motivation","Why program"],["Tell me about a challenge you faced in a project and how you handled it.","A challenge story","Experience"],["Why do you want to study in Hong Kong?","Why this place","Why region"]],
+ swTrack:"Preparing for a grad school interview? Go to "+BRAND.en+" · "+BRAND.ap[1]+" →",ap_swTrack:"Preparing for a job interview? Go to "+BRAND.en+" · "+BRAND.job[1]+" →",
  siteAp:"Grad school",siteJob:"Job interviews",eyebrow:"Interview Sprint · Cherry Pick",ap_eyebrow:"Admission Interview · Cherry Pick",
- ap_brand:"Admission Prep",ap_heroH:"Master's interviews in HK, SG, US, UK, Canada:<br><em>practice them here first</em>.",ap_heroP:"Add the program you applied to and upload your resume. An AI interviewer writes 7 questions for that program and your background, each with a practice outline built from your own experience. Kira mode is timed and one-take; live mode asks follow-ups. Get scored, fix 3 sentences, answer again.",ap_heroSeat:"Practice only · we never write your application · no admission guarantee",
+ ap_brand:BRAND.en+" · "+BRAND.ap[1],ap_heroH:"Master's interviews in HK, SG, US, UK, Canada:<br><em>practice them here first</em>.",ap_heroP:"Add the program you applied to and upload your resume. An AI interviewer writes 7 questions for that program and your background, each with a practice outline built from your own experience. Kira mode is timed and one-take; live mode asks follow-ups. Get scored, fix 3 sentences, answer again.",ap_heroSeat:"Practice only · we never write your application · no admission guarantee",
  ap_f1h:"Program + resume = your questions",ap_f1:"Works for master's programs in Hong Kong, Singapore, the US, the UK and Canada. Paste the program description and upload your resume (PDF, image or text) to get 7 tailored questions and the 3 things the program values most.",
  ap_f2h:"Kira mode and live mode",ap_f2:"Kira: 30s to prepare, 60s to answer, one take, with a full 5-question mock. Live: the AI interviewer follows up on what you said.",
  ap_f3h:"Our own question bank + personal outlines",ap_f3:"Common questions plus business, media and social sciences, education and STEM, rewritten from patterns in public interview reports, never copied school questions. Each question can get an outline built from your own experience (not a script).",
@@ -398,19 +430,27 @@ const T={zh:{
  kinds:{interview:"Sprint pass",ivseason:"Season pass",ivtrial:"Trial",apply:"Admission Interview pass",aptrial:"Admission trial"},quota:(k,l,e)=>`${k} · ${l} attempts left · valid until ${e}`,
  spons:"Language practice only, not immigration advice."
 }};
-let SITE=(()=>{const q=new URLSearchParams(location.search).get("site");if(q==="ap"||q==="job"){LS.set("site",q);return q}return LS.get("site")==="ap"?"ap":"job"})();
+// 入口：/qiuzhi = 求职面试，/liuxue = 留学（申请）面试，/ = 先选方向（已登录过的直接进）
+const PATH_SITE={"/qiuzhi":"job","/liuxue":"ap"},SITE_PATH={job:"/qiuzhi",ap:"/liuxue"};
+const ENTRY=PATH_SITE[location.pathname.replace(/\/+$/,"")]||"";
+let SITE=(()=>{if(ENTRY){LS.set("site",ENTRY);return ENTRY}const q=new URLSearchParams(location.search).get("site");if(q==="ap"||q==="job"){LS.set("site",q);return q}return LS.get("site")==="ap"?"ap":"job"})();
 const t=(k,...a)=>{const v=(SITE==="ap"?(T[lang]["ap_"+k]??T.zh["ap_"+k]):undefined)??T[lang][k]??T.zh[k];return typeof v==="function"?v(...a):v};
 const tt=a=>Array.isArray(a)?(lang==="en"?a[1]:a[0]):a; // [中文, English]
 function applyLang(){
  document.documentElement.lang=lang==="en"?"en":"zh-CN";document.title=t("brand")+" · Cherry Pick";
+ const chooser=!ENTRY&&!code&&!new URLSearchParams(location.search).get("site");$("#pick").classList.toggle("hide",!chooser);$("#v-login").classList.toggle("choosing",chooser);
+ $("#v-login .site").classList.toggle("hide",!!ENTRY);
+ $("#swTrack").textContent=t("swTrack");$("#swTrack").href=SITE_PATH[SITE==="ap"?"job":"ap"];
+ $("#smp").innerHTML=t("samples").map(([en,z,tag])=>`<div><b>${esc(en)}</b><span>${esc(z)}</span><em>${esc(tag)}</em></div>`).join("");
  document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t(e.dataset.t));document.querySelectorAll("[data-th]").forEach(e=>e.innerHTML=t(e.dataset.th));
  document.querySelectorAll("[data-lang]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.lang===lang));
  document.querySelectorAll("[data-site]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.site===SITE));
  $("#aSchool").placeholder=t("school");$("#aProg").placeholder=t("prog");$("#apDesc").placeholder=t("descPh");$("#apCv").placeholder=t("cvPh");
  $("#code").placeholder=t("codePh");$("#nCo").placeholder=t("co");$("#nRole").placeholder=t("role");$("#jd").placeholder=t("jdPh");$("#ivInp").placeholder=t("inpPh");
+ if(chooser){const b=lang==="en"?BRAND.en:BRAND.zh;document.title=b+" · Cherry Pick";document.querySelectorAll('header [data-t="brand"]').forEach(e=>e.textContent=b)}
  drawPrice();
 }
-document.querySelectorAll("[data-site]").forEach(b=>b.onclick=()=>{SITE=b.dataset.site;LS.set("site",SITE);applyLang()});
+document.querySelectorAll("[data-site]").forEach(b=>b.onclick=()=>{SITE=b.dataset.site;LS.set("site",SITE);if(ENTRY)history.replaceState(null,"",SITE_PATH[SITE]);applyLang()});
 document.querySelectorAll("[data-lang]").forEach(b=>b.onclick=()=>{lang=b.dataset.lang;LS.set("lang",lang);applyLang();if(textOn)textMode();rerender()});
 let current="login";
 function rerender(){if(!D)return;if(current==="home")home();else if(current==="job")openJob(J);else if(current==="me")me();else if(current==="new")drawNewTracks();else if(current==="apn")drawApNew();else if(current==="ivr"&&iv&&iv.phase==="msum")mockSummary();else if(current==="ivr")ivReport();else if(current==="iv")ivScreen(true)}
@@ -566,7 +606,7 @@ document.addEventListener("click",e=>{if(e.target.closest("[data-retry-mic]")){L
 // 登录
 async function login(c){
  code=String(c||"").normalize("NFKC").replace(/[\s​-‍﻿]/g,"").replace(/[‐-―−ー－]/g,"-").toUpperCase();$("#lmsg").textContent=t("checking");
- try{D=await api("/api/login",{});LS.set("code",code);$("#lmsg").textContent="";SITE=D.ap?"ap":"job";LS.set("site",SITE);applyLang();home()}
+ try{D=await api("/api/login",{});LS.set("code",code);$("#lmsg").textContent="";SITE=D.ap?"ap":"job";LS.set("site",SITE);if(location.pathname!==SITE_PATH[SITE])history.replaceState(null,"",SITE_PATH[SITE]);applyLang();home()}
  catch(e){$("#lmsg").textContent=e.message;LS.del("code");show("login")}
 }
 $("#go").onclick=()=>login($("#code").value);$("#code").onkeydown=e=>{if(e.key==="Enter")login($("#code").value)};

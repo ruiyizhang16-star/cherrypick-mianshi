@@ -1,7 +1,7 @@
 -- 参考用：从 src/worker_src.js 的 ensure() 提取（2026-12-15）。
 -- Worker 启动时会自动 CREATE TABLE IF NOT EXISTS，线上不需要手动执行。
 -- 本地用 wrangler d1 时可执行：npx wrangler d1 execute coach --local --file migrations/0001_schema.sql
-CREATE TABLE IF NOT EXISTS codes (code TEXT PRIMARY KEY, kind TEXT, exp INTEGER, cap INTEGER, note TEXT, disabled INTEGER DEFAULT 0, devices TEXT DEFAULT '[]', created INTEGER, days INTEGER);
+CREATE TABLE IF NOT EXISTS codes (code TEXT PRIMARY KEY, kind TEXT, exp INTEGER, cap INTEGER, note TEXT, disabled INTEGER DEFAULT 0, devices TEXT DEFAULT '[]', created INTEGER, days INTEGER, seen TEXT);
 CREATE TABLE IF NOT EXISTS usage (code TEXT, month TEXT, turns INTEGER, PRIMARY KEY (code, month));
 CREATE TABLE IF NOT EXISTS sessions (id INTEGER PRIMARY KEY AUTOINCREMENT, code TEXT, at INTEGER, data TEXT);
 CREATE INDEX IF NOT EXISTS s_code ON sessions (code, at);

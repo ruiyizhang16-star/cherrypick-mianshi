@@ -13,9 +13,13 @@ const MANIFEST = {name:"留子口语陪练 · Cherry Pick",short_name:"口语陪
 
 const MODEL = "gpt-4.1-mini";  // 想反馈更准可改 gpt-4.1（贵约 5 倍）
 const DEFAULT_CAP = 600;       // 每个兑换码每月 AI 调用次数上限
-const MAX_DEVICES = 2;         // 一个兑换码最多绑定几台设备（手机+电脑）
+const MAX_DEVICES = 3;         // 一个兑换码最多绑定几台设备（手机+电脑+平板）
+const MAX_ONLINE = 2;          // 同一时间最多几台设备在用
+const ONLINE_MS = 10 * 60 * 1000; // 10 分钟内有操作算「在用」
 const REVIEW_GAPS = [1, 3, 7, 21];
 // __IV_SERVER__
+// __PRES_SERVER__
+// __SEO_SERVER__
 const DEFAULT_COHORT = { name: "第 1 期内测", seats: 30, buy: "小红书主页店铺下单，自动发兑换码" };
 
 const LEVELS = {
@@ -45,6 +49,7 @@ async function init(env) {
     env.DB.prepare("CREATE TABLE IF NOT EXISTS settings (k TEXT PRIMARY KEY, v TEXT)"),
   ]);
   try { await env.DB.prepare("ALTER TABLE codes ADD COLUMN days INTEGER").run(); } catch (e) {}
+  try { await env.DB.prepare("ALTER TABLE codes ADD COLUMN seen TEXT").run(); } catch (e) {} // 每台设备最后一次使用时间
   await env.DB.prepare("CREATE TABLE IF NOT EXISTS iv_jobs (id INTEGER PRIMARY KEY AUTOINCREMENT, code TEXT, at INTEGER, del INTEGER DEFAULT 0, data TEXT)").run();
   await env.DB.prepare("CREATE TABLE IF NOT EXISTS iv_runs (id INTEGER PRIMARY KEY AUTOINCREMENT, code TEXT, sc TEXT, round INTEGER, score INTEGER, at INTEGER, data TEXT)").run();
   ready = true;
@@ -76,10 +81,19 @@ async function checkCode(env, code, device, bind = false) {
   if (!rec.exp) { rec.exp = Date.now() + (rec.days || 31) * DAY; await env.DB.prepare("UPDATE codes SET exp=? WHERE code=?").bind(rec.exp, code).run(); } // 店铺卡密：首次使用才开始计时
   if (Date.now() > rec.exp) throw new Error(rec.kind === "aptrial" ? "申请面试体验已结束，想继续练可以购买申请面试冲刺卡（29.9 元 / 14 天）" : rec.kind === "apply" ? "申请面试冲刺卡的 14 天已结束，祝面试顺利、早日拿到 offer！" : rec.kind === "ivtrial" ? "面试冲刺体验已结束，想继续练可以购买冲刺卡（14 天）或春招季卡（90 天）" : rec.kind === "trial" ? "试用已结束，喜欢的话可以加入正式会员" : rec.kind === "interview" ? "面试冲刺卡的 14 天已结束，祝面试顺利！想继续练可以买春招季卡（90 天）" : rec.kind === "ivseason" ? "春招季卡已到期，祝求职顺利！" : "会员已到期，续费后可继续使用");
   const devs = JSON.parse(rec.devices || "[]");
+  // 同时在线：10 分钟内用过的其他设备算在用，最多 MAX_ONLINE 台
+  let seen = {}; try { seen = JSON.parse(rec.seen || "{}") || {}; } catch (e) {}
+  const nowT = Date.now(), others = Object.entries(seen).filter(([d, t]) => d !== device && devs.includes(d) && nowT - t < ONLINE_MS);
+  if (others.length >= MAX_ONLINE) throw new Error("这个兑换码现在已经有 " + MAX_ONLINE + " 台设备在用了（同一时间最多 " + MAX_ONLINE + " 台）。请先在其中一台上停一会儿，10 分钟没有操作就会自动让出位置。");
   if (!devices_ok(devs, device)) {
-    if (!bind || devs.length >= MAX_DEVICES) throw new Error("这个兑换码已经在 " + MAX_DEVICES + " 个浏览器上登录过了（每个浏览器算一台设备，比如 Safari 和微信里打开就算两台）。请回到第一次打开的那个浏览器使用，或者联系卖家解绑。");
+    if (!bind || devs.length >= MAX_DEVICES) throw new Error("这个兑换码已经在 " + MAX_DEVICES + " 个浏览器上登录过了（每个浏览器算一台设备，比如同一部手机的 Safari 和微信里打开就算两台）。请回到之前用过的浏览器，或者联系卖家解绑。");
     devs.push(device);
     await env.DB.prepare("UPDATE codes SET devices=? WHERE code=?").bind(JSON.stringify(devs), code).run();
+  }
+  if (!seen[device] || nowT - seen[device] > 60000) {
+    for (const d of Object.keys(seen)) if (!devs.includes(d)) delete seen[d];
+    seen[device] = nowT;
+    await env.DB.prepare("UPDATE codes SET seen=? WHERE code=?").bind(JSON.stringify(seen), code).run();
   }
   const u = await env.DB.prepare("SELECT turns FROM usage WHERE code=? AND month=?").bind(code, month()).first();
   const used = u ? u.turns : 0;
@@ -229,6 +243,7 @@ async function handleApi(req, env, path, iv) {
 
   if (q.left <= 0) return err("本月次数已用完，下个月 1 号自动恢复");
   if (path === "/api/stt") return await sttRoute(env, p);
+  if (path.startsWith("/api/pres/")) return await handlePres(env, path, p, code, q);
 
   // 复习 / 小测
   if (path === "/api/quiz") {
@@ -388,7 +403,7 @@ async function handleAdmin(req, env, iv) {
       await env.DB.prepare("UPDATE codes SET disabled=1 WHERE code=?").bind(c).run();
       return json({ ok: true });
     case "unbind":
-      await env.DB.prepare("UPDATE codes SET devices='[]' WHERE code=?").bind(c).run();
+      await env.DB.prepare("UPDATE codes SET devices='[]', seen='{}' WHERE code=?").bind(c).run();
       return json({ ok: true });
     case "extend": {
       const days = Math.min(400, Math.max(1, +b.days || 31));
@@ -427,8 +442,11 @@ export default {
   async fetch(req, env) {
     const url = new URL(req.url);
     try {
-      if (req.method === "GET" && url.pathname === "/") return new Response(isIV(url) ? IV_HTML : APP_HTML, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache" } });
-      if (req.method === "GET" && url.pathname === "/manifest.webmanifest") return new Response(JSON.stringify(isIV(url) ? { ...MANIFEST, name: "留子面试冲刺 · Cherry Pick", short_name: "面试冲刺" } : MANIFEST), { headers: { "content-type": "application/manifest+json", "cache-control": "public, max-age=86400" } });
+      // 面试站两条线的入口页：/qiuzhi 求职、/liuxue 留学申请（同一个页面，前端按路径切换文案和题库）
+      if (req.method === "GET" && isIV(url) && /^\/(qiuzhi|liuxue)\/?$/.test(url.pathname)) return new Response(seoPage(IV_HTML, url), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache" } });
+      if (req.method === "GET") { const f = seoFiles(url); if (f) return new Response(f[0], { headers: { "content-type": f[1] + "; charset=utf-8", "cache-control": "public, max-age=3600" } }); }
+      if (req.method === "GET" && url.pathname === "/") return new Response(seoPage(isIV(url) ? IV_HTML : APP_HTML, url), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache" } });
+      if (req.method === "GET" && url.pathname === "/manifest.webmanifest") return new Response(JSON.stringify(isIV(url) ? { ...MANIFEST, name: "樱聘 · Cherry Pick", short_name: "樱聘" } : MANIFEST), { headers: { "content-type": "application/manifest+json", "cache-control": "public, max-age=86400" } });
       { const m = req.method === "GET" && url.pathname.match(/^\/icon-(180|192|512)\.png$/); if (m) return new Response(Uint8Array.from(atob(ICONS[m[1]]), (c) => c.charCodeAt(0)), { headers: { "content-type": "image/png", "cache-control": "public, max-age=604800" } }); }
       if (req.method === "GET" && url.pathname === "/admin") return new Response(isIV(url) ? IV_ADMIN_HTML : ADMIN_HTML, { headers: { "content-type": "text/html; charset=utf-8", "x-robots-tag": "noindex" } });
       if (url.pathname.startsWith("/api/")) {

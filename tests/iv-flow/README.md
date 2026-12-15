@@ -12,5 +12,13 @@ node mock_gemini.js &                         # 假 AI，端口 9999
 cat /tmp/repro.out
 ```
 
-每一步会打印：当前页面、`hist`/`runs`（前端记的历史和完成次数）、`srvRuns`/`srvHist`（服务器记的）、提示文字、输入框内容。
+其他测试（worker 和假 AI 跑着时）：
+
+```bash
+node pres_test.js <TRY-测试码> /tmp/pres     # Presentation 陪练全流程：讲稿整理失败、空转写、评分不完整、打字重交、Q&A、5 分钟速练
+./devices_test.sh                             # 一个码 3 台设备、同时 2 台在用
+node shots.js /tmp/landing http://mianshi.cherrypick.cc/ http://mianshi.cherrypick.cc/qiuzhi http://mianshi.cherrypick.cc/liuxue http://kouyu.cherrypick.cc/
+```
+
+repro.js 每一步会打印：当前页面、`hist`/`runs`（前端记的历史和完成次数）、`srvRuns`/`srvHist`（服务器记的）、提示文字、输入框内容。
 期望：A / A2 / B / B2 全部停在作答页，四个计数都是 0，回答还在输入框里；C 出完整报告，计数变成 1。

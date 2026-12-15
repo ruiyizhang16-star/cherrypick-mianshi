@@ -171,6 +171,42 @@ summary{cursor:pointer;font-family:var(--serif);letter-spacing:.06em}
 .ivhist{display:grid;gap:8px}.ivhist div{display:flex;justify-content:space-between;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 14px;font-size:14px;color:var(--ink2)}.ivhist b{font:500 20px var(--latin);color:var(--gold)}
 .bk{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:8px 0;font-size:14px}.bk .bad{display:block}.bk .good{display:block;margin-top:2px}.bk button{min-height:34px;padding:0 12px;font-size:13px;margin-top:6px}
 .hide{display:none!important}
+.seo{margin:28px 0 8px;padding-top:16px;border-top:1px solid var(--line);color:var(--mute);font-size:13.5px;line-height:1.75}.seo h2{font-size:17px;color:var(--ink2)}.seo h3{font-size:15px;margin:14px 0 6px}.seo p{margin:6px 0}.seo dt{font-weight:600;color:var(--ink2);margin-top:8px}.seo dd{margin:2px 0 0}
+/* ===== Presentation 陪练 ===== */
+.ps-entry{width:100%;display:grid;gap:4px;text-align:start;background:radial-gradient(120% 90% at 90% 0%,#2a2620 0%,var(--night) 65%);color:#efe6d6;border:1px solid rgba(201,164,106,.45);border-radius:var(--r);padding:18px 20px;margin:0 0 16px;min-height:auto;letter-spacing:.02em}
+.ps-entry i{font:italic 500 13.5px var(--latin);color:var(--gold2);letter-spacing:.1em}.ps-entry b{font:600 21px var(--serif);color:#f6efe2}.ps-entry span{font-size:13.5px;color:#bdb4a5;line-height:1.6}.ps-entry em{font-style:normal;color:var(--gold2);font-size:14px}
+.ps-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}.ps-back{min-height:40px;font-size:14px;padding:0 14px}
+.ps-prog{font-size:13px;color:var(--gold);letter-spacing:.06em;text-align:end}
+.ps-hero{background:var(--night);color:#efe6d6;border-radius:var(--r);padding:22px 20px;margin-bottom:14px}.ps-hero .eyebrow{color:var(--gold2)}
+.ps-hero h2{color:#f6efe2;font-size:26px;line-height:1.4;margin:6px 0}.ps-hero h2 em{color:var(--gold2);font-style:normal}.ps-hero h2 small{font-size:16px;color:#9d9585}.ps-hero p{color:#bdb4a5;font-size:14.5px;margin:6px 0 0;line-height:1.7}.ps-hero.sm h2{font-size:22px}
+.ps-list{display:grid;gap:8px}.ps-deck{display:grid;gap:2px;text-align:start;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;color:var(--ink);min-height:auto}.ps-deck b{font:600 16px var(--serif)}.ps-deck span{font-size:12.5px;color:var(--mute)}
+.ps-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#v-pres input,#v-pres select,#v-pres textarea{width:100%;box-sizing:border-box}#v-pres select{font:16px var(--sans);padding:11px 12px;border-radius:14px;border:1px solid var(--line);background:var(--paper);color:var(--ink)}
+#v-pres textarea{line-height:1.6;margin:6px 0}
+.ps-modes{display:grid;gap:8px;margin-bottom:8px}.ps-mode{display:grid;grid-template-columns:34px 1fr;gap:2px 10px;text-align:start;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;color:var(--ink);min-height:72px;box-shadow:var(--shadow)}
+.ps-mode i{grid-row:span 2;font:italic 500 22px var(--latin);color:var(--gold)}.ps-mode b{font:600 17px var(--serif)}.ps-mode span{font-size:13px;color:var(--mute);line-height:1.55}
+.ps-mode.hot{background:var(--night);border-color:rgba(201,164,106,.5)}.ps-mode.hot b{color:#f6efe2}.ps-mode.hot span{color:#bdb4a5}.ps-mode.hot i{color:var(--gold2)}
+.ps-card{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:10px 0;box-shadow:var(--shadow)}
+.ps-card p{font:500 16.5px/1.7 var(--latin);color:var(--ink2);margin:4px 0;padding-right:40px}.ps-card .note{font:13px/1.6 var(--sans);padding-right:0}.ps-card.op{background:#fbf6ee}
+.ps-card.cur p{font-size:18px}.ps-card.hid>p,.ps-card.hid .ps-w{filter:blur(6px);user-select:none}
+.ps-lab{font-size:12px;letter-spacing:.1em;color:var(--gold);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ps-tg{min-height:32px;font-size:12.5px;padding:0 12px;background:var(--soft);color:var(--ink2)}
+.ps-sm{position:absolute;top:10px;right:10px;min-height:38px;min-width:38px;padding:0 10px;font-size:15px;background:var(--panel)}
+.ps-card.cur .ps-sm,.ps-q .ps-sm,.ps-line .ps-sm{position:static;margin-top:6px;font-size:14px}
+.ps-w{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}.ps-w span{font-size:12.5px;color:var(--mute);background:#faf4ea;border:1px solid #ecdcbf;border-radius:999px;padding:3px 10px}.ps-w b{color:var(--ink);font-family:var(--latin);font-size:14px}
+.ps-bar{height:4px;border-radius:2px;background:var(--line);overflow:hidden;margin:0 0 6px}.ps-bar i{display:block;height:100%;background:var(--gold2)}
+.ps-clock{display:flex;justify-content:center;align-items:baseline;gap:10px;margin:10px 0 2px}.ps-clock b{font:500 44px/1 var(--latin);color:var(--ink)}.ps-clock b.over{color:#8e2b23}.ps-clock span{font-size:13px;color:var(--mute)}
+.ps-st{font-size:14px;color:var(--mute);text-align:center;min-height:1.6em;margin:6px 0}.ps-st.warn{color:var(--warn);background:#fbf1e6;border:1px solid #ecd3b8;border-radius:12px;padding:10px 12px;text-align:start}
+#v-pres .talk{margin-top:6px}#v-pres .talk.on{background:#8e2b23}
+.ps-alt{display:flex;gap:8px;margin:8px 0}.ps-alt button{flex:1;min-height:48px;padding:0 10px}
+.ps-q{background:var(--night);color:#efe6d6;border-radius:var(--r);padding:18px 20px;margin:6px 0 10px}.ps-q .ps-lab{color:var(--gold2)}.ps-q h2{font:500 21px/1.5 var(--latin);color:#f6efe2;margin:6px 0}.ps-q .note{color:#bdb4a5}.ps-q .ps-sm{background:transparent;color:#cfc6b6;border-color:rgba(255,255,255,.2)}
+.ps-fb{border-top:1px dashed var(--line);margin-top:14px;padding-top:12px}
+.ps-fb .mt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 4px}.ps-fb .mt div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center}.ps-fb .mt b{display:block;font:500 26px/1.1 var(--latin);color:var(--ink)}.ps-fb .mt span{display:block;font-size:12px;color:var(--mute)}.ps-fb .mt em{display:block;font-style:normal;font-size:11px;color:var(--gold);margin-top:2px}
+.ps-sc{text-align:center;margin-bottom:6px}.ps-sc b{font:500 56px/1 var(--latin);color:var(--ink)}.ps-sc small{font-size:18px;color:var(--mute)}.ps-sc p{margin:6px 0 0;color:var(--ink2);font-size:14.5px}
+.ps-tips p{display:grid;grid-template-columns:28px 1fr;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:8px 0;font-size:14.5px;line-height:1.65;color:var(--ink2)}.ps-tips i{font:italic 500 15px var(--latin);color:var(--gold)}
+.ps-line{background:#fbf6ee;border:1px solid #e8d6b6;border-inline-start:4px solid var(--gold2);border-radius:14px;padding:12px 14px;margin:10px 0}.ps-line p{font:500 16px/1.65 var(--latin);color:var(--ink2);margin:4px 0}
+.fl{display:block;font-size:13px;color:var(--ink2);margin:12px 0 4px;font-weight:600}
+.upl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0}.upl label{display:inline-flex;align-items:center;gap:6px;border:1px dashed var(--gold2);border-radius:999px;padding:8px 16px;color:var(--gold);cursor:pointer;font-size:14px}.upl input{display:none}
 </style>
 </head>
 <body>
@@ -207,6 +243,7 @@ summary{cursor:pointer;font-family:var(--serif);letter-spacing:.06em}
   </div>
   <p class="note">请用手机自带的 Safari 或 Chrome 打开（在微信、小红书里请点右上角「在浏览器打开」），才能语音作答。<span class="ko">只用 AI 练口语，不代写任何作业。</span><span class="ivo">只陪练，不陪考：不提供面试中的实时辅助。请不要输入公司机密或证件号等隐私信息。</span></p>
   <p class="foot">Speak first. Then get better. — Cherry</p>
+  <!--SEO-->
  </section>
 
  <section id="v-home" class="hide">
@@ -226,6 +263,7 @@ summary{cursor:pointer;font-family:var(--serif);letter-spacing:.06em}
   <div class="ivc ivo" id="ivCard"><div class="ivh"><span class="e2">Interview Sprint</span><b>面试冲刺</b><span class="n2">限时作答 → AI 打分 → 改 3 句 → 再答一遍，看分数涨多少</span></div><div class="ivl" id="ivList"></div><p class="ivmsg hide" id="ivMsg"></p><p class="ivn">只陪练，不陪考：不提供面试中的实时辅助，不保 offer。请不要输入公司机密或证件号等隐私信息。</p></div>
   <div class="ivo"><h3>我的成绩</h3><div class="ivhist" id="ivHist"><p class="note">还没有记录。挑一个场景，先答一次。</p></div>
    <h3>错句本</h3><p class="note">改过的句子都在这里。面试前一天，把每句大声说 3 遍。</p><div id="ivBook"><p class="note">还没有错句。</p></div></div>
+  <button class="ps-entry ko" id="presCard"><i>New · Presentation Coach</i><b>Presentation 陪练</b><span>贴讲稿或传 PPT → 改成口语版 → 分页计时练讲 → 模拟 Q&amp;A → 上台前 5 分钟速练</span><em>开始准备 →</em></button>
   <div class="ko"><div class="opts"><span>难度</span><span id="lvs"></span></div>
   <div class="opts"><span>纠错</span><span id="modes"></span></div>
   <div class="grid" id="cards"></div></div>
@@ -261,6 +299,7 @@ summary{cursor:pointer;font-family:var(--serif);letter-spacing:.06em}
  </section>
 
  <section id="v-prog" class="hide"></section>
+ <section id="v-pres" class="hide"></section>
 
  <section id="v-iv" class="hide">
   <div class="row" style="justify-content:space-between"><span class="ivtag" id="ivTag"></span><button class="sec" id="ivBack" style="min-height:36px">退出</button></div>
@@ -287,7 +326,7 @@ $("#code").placeholder=IVS?"IV- 开头的兑换码":"LX- 开头的兑换码";
 let device=LS.get("dev");if(!device){device=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now());LS.set("dev",device)}
 let code=LS.get("code")||"",lv=LS.get("lv")||"B2",mode=LS.get("mode")||"on",SC=[],sc=null,hist=[],t0=0,busy=false,lastAI="",sid="",pending=null,due=0;
 
-function show(id){for(const v of["login","home","chat","rep","quiz","prog","iv","ivr"])$("#v-"+v).classList.toggle("hide",v!==id);$("#nav").classList.toggle("hide",id==="login");$("#tHome").setAttribute("aria-pressed",id!=="prog");$("#tProg").setAttribute("aria-pressed",id==="prog");window.scrollTo(0,0)}
+function show(id){for(const v of["login","home","chat","rep","quiz","prog","iv","ivr","pres"])$("#v-"+v).classList.toggle("hide",v!==id);$("#nav").classList.toggle("hide",id==="login");$("#tHome").setAttribute("aria-pressed",id!=="prog");$("#tProg").setAttribute("aria-pressed",id==="prog");window.scrollTo(0,0)}
 function st(t){$("#st").textContent=t||"";const ty=$("#typing");if(t&&/对方在想|看看改对|正在想/.test(t)){if(!ty)setTimeout(()=>{if($("#typing")||!/对方在想|看看改对|正在想/.test($("#st").textContent))return;const d=document.createElement("div");d.id="typing";d.className="msg ai typing";d.innerHTML="<span></span><span></span><span></span>";$("#log").append(d);$("#log").scrollTop=1e9},0)}else if(ty)ty.remove()}
 async function api(path,body){
  const r=await fetch(path,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({code,device,...body})});
@@ -732,6 +771,187 @@ $("#qTalk").onclick=()=>mic($("#qTalk"),()=>"点一下开口说",qAnswer,t=>{$("
 $("#qSend").onclick=()=>qAnswer($("#qInp").value);
 $("#qInp").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();qAnswer($("#qInp").value)}};
 $("#qSkip").onclick=()=>qAnswer("");
+
+// ===== Presentation 陪练 =====
+// 讲稿只存在本机（localStorage「pres:decks」），服务器不保存
+const PS={decks:[],d:null,run:null};
+try{PS.decks=JSON.parse(LS.get("pres:decks")||"[]")}catch(e){PS.decks=[]}
+const psSave=()=>{PS.decks=PS.decks.slice(0,10);LS.set("pres:decks",JSON.stringify(PS.decks))};
+const canTalk=()=>useRec()||(!!SR&&!LS.get("nosr"));
+const PSTOP=new Set("the a an and or but so of to in on at for with from by as is are was were be been it its this that these those we our you your they their i my me he she his her them there here what which who will would can could should may might do does did have has had not no yes also just very more most than then into about over under out up down if when while because".split(" "));
+const psWords=x=>String(x).toLowerCase().replace(/[^a-z0-9'\s-]/g," ").split(/\s+/).filter(Boolean);
+const psTarget=say=>Math.max(15,Math.round(psWords(say).length/130*60)); // 按每分钟 130 词估算
+const psClock=n=>`${Math.floor(n/60)}:${String(n%60).padStart(2,"0")}`;
+function psFillers(text){const w=psWords(text);let n=0;for(let i=0;i<w.length;i++){const x=w[i],p=w[i-1]||"";if(/^(u+m+|u+h+|e+r+m*|a+h+)$/.test(x)||x==="basically"||(x==="like"&&!["would","i","you","we","they","look","looks","feel","sound","seem","just"].includes(p))||(x==="know"&&p==="you")||(x==="mean"&&p==="i"))n++}return n}
+// 讲稿里的关键词，转写里没出现的 → 可能漏讲或读不清
+function psMissed(say,heard){const h=new Set(psWords(heard).map(x=>x.replace(/s$/,"")));const out=[];for(const w of psWords(say)){const k=w.replace(/s$/,"");if(w.length<4||PSTOP.has(w)||h.has(k)||out.includes(w))continue;out.push(w)}const all=new Set(psWords(say).filter(w=>w.length>=4&&!PSTOP.has(w)));return{missed:out.slice(0,10),cover:all.size?Math.round((1-out.length/all.size)*100):100}}
+
+// PPTX：在手机上直接读出每页文字（PPTX 是 zip，用浏览器自带的解压）
+async function pptxText(file){
+ if(!window.DecompressionStream)throw new Error("这个浏览器读不了 PPTX，请把 PPT 里的文字复制粘贴进来，或导出成 PDF 再上传");
+ const buf=new Uint8Array(await file.arrayBuffer()),dv=new DataView(buf.buffer);let e=-1;
+ for(let i=buf.length-22;i>=Math.max(0,buf.length-70000);i--)if(dv.getUint32(i,true)===0x06054b50){e=i;break}
+ if(e<0)throw new Error("这个 PPTX 文件读不了，请复制文字粘贴");
+ const n=dv.getUint16(e+10,true);let o=dv.getUint32(e+16,true);const td=new TextDecoder(),slides=[];
+ for(let k=0;k<n;k++){if(dv.getUint32(o,true)!==0x02014b50)break;const meth=dv.getUint16(o+10,true),cs=dv.getUint32(o+20,true),nl=dv.getUint16(o+28,true),xl=dv.getUint16(o+30,true),cl=dv.getUint16(o+32,true),lo=dv.getUint32(o+42,true);
+  const name=td.decode(buf.subarray(o+46,o+46+nl));o+=46+nl+xl+cl;const m=name.match(/^ppt\/slides\/slide(\d+)\.xml$/);if(!m)continue;
+  const ds=lo+30+dv.getUint16(lo+26,true)+dv.getUint16(lo+28,true),raw=buf.subarray(ds,ds+cs);
+  let xml;if(meth===0)xml=td.decode(raw);else{const st=new Blob([raw]).stream().pipeThrough(new DecompressionStream("deflate-raw"));xml=await new Response(st).text()}
+  const paras=xml.split(/<\/a:p>/).map(pp=>(pp.match(/<a:t>([^<]*)<\/a:t>/g)||[]).map(x=>x.slice(5,-6)).join("")).map(x=>x.replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&apos;/g,"'").trim()).filter(Boolean);
+  slides.push([+m[1],paras.join("\n")])}
+ if(!slides.length)throw new Error("PPTX 里没读到文字，请复制文字粘贴");
+ return slides.sort((a,b)=>a[0]-b[0]).map(([i,t])=>`--- Slide ${i}\n${t}`).join("\n\n");
+}
+
+function psShow(html){$("#v-pres").innerHTML=html;show("pres")}
+function presHome(){
+ PS.run=null;
+ psShow(`<div class="ps-top"><button class="sec ps-back" data-ps="home">← 返回</button></div>
+ <div class="ps-hero"><div class="eyebrow">Presentation Coach</div><h2>上台前，<br>先在这里<em>讲一遍</em>。</h2>
+ <p>贴上讲稿或上传 PPT，AI 把它改成好开口的口语版，标出难读的词。然后一页一页计时练讲、模拟老师同学提问，上台前还有 5 分钟速练。</p></div>
+ <button class="talk" data-ps="new">＋ 新建一个 Presentation</button>
+ ${PS.decks.length?`<h3>我的 Presentation</h3><div class="ps-list">${PS.decks.map((d,i)=>`<button class="ps-deck" data-open="${i}"><b>${esc(d.title)}</b><span>${d.pages.length} 页 · 约 ${d.mins} 分钟 · ${new Date(d.at).toLocaleDateString("zh-CN")}${d.best?` · 最好 ${d.best}/10`:""}</span></button>`).join("")}</div>`:`<p class="note" style="text-align:center;margin-top:14px">还没有 Presentation。讲稿只保存在这台手机上，不会上传保存。</p>`}`);
+}
+function presNew(){
+ psShow(`<div class="ps-top"><button class="sec ps-back" data-ps="list">← 返回</button></div>
+ <h2 style="font-size:22px">新建 Presentation</h2>
+ <label class="fl">题目（选填）</label><input id="psTitle" placeholder="比如 Marketing 课的小组 pre" maxlength="120">
+ <div class="ps-two"><div><label class="fl">时长</label><select id="psMins">${[2,3,5,8,10,15].map(m=>`<option value="${m}"${m===5?" selected":""}>${m} 分钟</option>`).join("")}</select></div>
+ <div><label class="fl">听众</label><select id="psAud"><option value="a university class (professor and classmates)">课堂 · 教授和同学</option><option value="a seminar or group discussion">Seminar / 小组讨论</option><option value="an academic conference or thesis defense">学术会议 / 答辩</option><option value="interviewers in a job interview case presentation">求职面试 presentation</option></select></div></div>
+ <label class="fl">讲稿或 PPT 文字</label>
+ <div class="upl"><label>📎 上传 PPTX / PDF / 图片<input type="file" id="psFile" accept=".pptx,.pdf,image/png,image/jpeg,image/webp,application/pdf,application/vnd.openxmlformats-officedocument.presentationml.presentation"></label><span class="note" id="psFileN"></span></div>
+ <textarea id="psText" rows="9" placeholder="把讲稿粘贴到这里。没有讲稿也可以粘贴每页 PPT 的文字，用 --- 分隔每一页。"></textarea>
+ <p class="note">讲稿只用来生成练习内容，服务器不保存原文。请不要粘贴未公开的数据或个人隐私。</p>
+ <button class="talk" id="psGo">生成口语版讲稿</button><p class="note ps-st" id="psMsg" aria-live="polite"></p>`);
+ let up=null;
+ $("#psFile").onchange=async()=>{const f=$("#psFile").files[0];up=null;$("#psFileN").textContent="";if(!f)return;
+  if(f.size>5e6){$("#psFileN").textContent="文件太大（上限 5MB），可以改成粘贴文字";return}
+  try{if(/\.pptx$/i.test(f.name)){$("#psFileN").textContent="正在读 PPTX…";$("#psText").value=await pptxText(f);$("#psFileN").textContent="✓ 已读出 PPT 文字，可以检查后再生成"}
+   else if(/^(application\/pdf|image\/(jpeg|png|webp))$/.test(f.type)){up=f;$("#psFileN").textContent="✓ "+f.name}
+   else $("#psFileN").textContent="只支持 PPTX、PDF 或图片，Word 请复制文字粘贴"}catch(e){$("#psFileN").textContent=e.message}};
+ $("#psGo").onclick=async()=>{const text=$("#psText").value.trim();if(!up&&text.length<80){$("#psMsg").textContent="请粘贴至少几句话的讲稿，或上传 PPTX / PDF";return}
+  const b=$("#psGo");b.disabled=true;$("#psMsg").textContent="AI 正在把讲稿改成口语版…约 15–30 秒";
+  try{const file=up?await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(",")[1]||"");r.onerror=rej;r.readAsDataURL(up)}):"";
+   const j=await api("/api/pres/prep",{title:$("#psTitle").value.trim(),mins:+$("#psMins").value,aud:$("#psAud").value,text,file,fmime:up?up.type:""});
+   const d={...j.deck,id:Date.now(),at:Date.now(),best:null};PS.decks.unshift(d);psSave();presDeck(d)}
+  catch(e){b.disabled=false;$("#psMsg").textContent=e.message}};
+}
+function presDeck(d){
+ PS.d=d;PS.run=null;
+ psShow(`<div class="ps-top"><button class="sec ps-back" data-ps="list">← 我的 Presentation</button></div>
+ <div class="ps-hero sm"><div class="eyebrow">${d.pages.length} 页 · 约 ${d.mins} 分钟</div><h2>${esc(d.title)}</h2></div>
+ <div class="ps-modes">
+  <button class="ps-mode hot" data-run="page"><i>01</i><b>分页练讲</b><span>一页一页计时讲，看语速、填充词和读不清的词</span></button>
+  <button class="ps-mode" data-run="qa"><i>02</i><b>模拟 Q&amp;A</b><span>AI 扮演教授和同学提问，你来回答</span></button>
+  <button class="ps-mode" data-run="drill"><i>03</i><b>上台前 5 分钟速练</b><span>只练开场和结尾，稳住第一句</span></button>
+ </div>
+ <h3>口语版讲稿 <span class="cnt">点 🔊 听一遍</span></h3>
+ <div class="ps-card op"><div class="ps-lab">开场</div><p>${esc(d.open)}</p><button class="sec ps-sm" data-say="open">🔊</button></div>
+ ${d.pages.map((p,i)=>`<div class="ps-card"><div class="ps-lab">第 ${i+1} 页 · 约 ${psTarget(p.say)} 秒</div><p>${esc(p.say)}</p>${p.words.length?`<div class="ps-w">${p.words.map(w=>`<span><b>${esc(w.w)}</b> ${esc(w.tip)}${w.zh?` · ${esc(w.zh)}`:""}</span>`).join("")}</div>`:""}${p.note?`<p class="note">✎ ${esc(p.note)}</p>`:""}<button class="sec ps-sm" data-say="${i}">🔊</button></div>`).join("")}
+ <div class="ps-card op"><div class="ps-lab">结尾</div><p>${esc(d.close)}</p><button class="sec ps-sm" data-say="close">🔊</button></div>
+ <div class="row" style="justify-content:center;margin-top:12px"><button class="sec" id="psDel">删除这个 Presentation</button></div>`);
+ $("#v-pres").querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>{unlock();const k=b.dataset.say;say(k==="open"?d.open:k==="close"?d.close:d.pages[+k].say)});
+ $("#psDel").onclick=()=>{const b=$("#psDel");if(!b.dataset.sure){b.dataset.sure=1;b.textContent="再点一次确认删除";return}PS.decks=PS.decks.filter(x=>x.id!==d.id);psSave();presHome()};
+}
+// 练讲：list = [{lab, say, words}]，kind = page | drill
+function presRun(kind){
+ const d=PS.d;
+ if(kind==="qa"){PS.run={kind,i:0,list:d.qa,res:[]};return presQA()}
+ const list=kind==="drill"?[{lab:"开场",say:d.open,words:[]},{lab:"结尾",say:d.close,words:[]}]:d.pages.map((p,i)=>({lab:`第 ${i+1} / ${d.pages.length} 页`,say:p.say,words:p.words}));
+ PS.run={kind,i:0,list,res:[]};presPage();
+}
+function psMicArea(ph){return`<p class="ps-st" id="psSt" aria-live="polite"></p>
+ ${canTalk()?`<button class="talk" id="psTalk">🎙 点一下开始讲</button>`:""}
+ <textarea id="psInp" rows="3" placeholder="${ph}"></textarea>
+ <div class="ps-alt"><button class="sec" id="psSend">提交文字</button><button class="sec" id="psSkip">跳过</button></div>`}
+function psWire(onAnswer){
+ let t0=0,timer=0;const tk=$("#psClock"),R=PS.run;
+ const stopClock=()=>{clearInterval(timer);timer=0};
+ const startClock=()=>{t0=Date.now();stopClock();if(tk){timer=setInterval(()=>{const n=Math.round((Date.now()-t0)/1000);tk.textContent=psClock(n);tk.classList.toggle("over",R.target&&n>R.target)},500)}};
+ const status=x=>{const s=$("#psSt");if(s){s.textContent=x;s.classList.remove("warn")}};
+ const tb=$("#psTalk");
+ if(tb)tb.onclick=()=>{unlock();const was=tb.classList.contains("on")||!!mrec||!!rec;mic(tb,()=>"🎙 再讲一遍",x=>{stopClock();const secs=t0?Math.round((Date.now()-t0)/1000):0;onAnswer(x,secs)},status);if(!was)setTimeout(()=>{if(tb.classList.contains("on"))startClock()},50)};
+ $("#psInp").addEventListener("focus",()=>{if(!t0)startClock()},{once:true});
+ $("#psSend").onclick=()=>{const x=$("#psInp").value.trim();if(!x){status("先说或打几句，再提交");return}stopClock();onAnswer(x,t0?Math.round((Date.now()-t0)/1000):0)};
+ return{stopClock};
+}
+function psSubmitUI(busy){const b=$("#psSend"),tb=$("#psTalk");if(b)b.disabled=busy;if(tb)tb.disabled=busy}
+function presPage(){
+ const R=PS.run,it=R.list[R.i],hide=LS.get("ps:hide")==="1";R.target=psTarget(it.say);
+ psShow(`<div class="ps-top"><button class="sec ps-back" data-ps="deck">← 退出练讲</button><span class="ps-prog">${R.kind==="drill"?"5 分钟速练 · ":""}${esc(it.lab)}</span></div>
+ <div class="ps-bar"><i style="width:${(R.i/R.list.length)*100}%"></i></div>
+ <div class="ps-card cur${hide?" hid":""}"><div class="ps-lab">要讲的内容 <button class="ps-tg" id="psTg">${hide?"👀 显示讲稿":"🙈 脱稿练"}</button></div><p>${esc(it.say)}</p>
+ ${it.words.length?`<div class="ps-w">${it.words.map(w=>`<span><b>${esc(w.w)}</b> ${esc(w.tip)}</span>`).join("")}</div>`:""}<button class="sec ps-sm" id="psListen">🔊 听一遍</button></div>
+ <div class="ps-clock"><b id="psClock">0:00</b><span>目标约 ${psClock(R.target)}</span></div>
+ ${psMicArea("录音用不了？在这里打字或用输入法 🎤 说，写好点「提交文字」")}
+ <div id="psFb"></div>`);
+ $("#psListen").onclick=()=>{unlock();say(it.say)};
+ $("#psTg").onclick=()=>{LS.set("ps:hide",hide?"0":"1");presPage()};
+ $("#psSkip").onclick=()=>psNext();
+ const send=async(text,secs)=>{
+  const fb=$("#psFb"),st=$("#psSt");$("#psInp").value=text;
+  const m=psMissed(it.say,text),nw=psWords(text).length,wpm=secs>=5?Math.round(nw/secs*60):null,fill=psFillers(text);
+  if(nw<4){st.textContent="讲得太短了（不到 4 个英文单词），没法评分，这次不计次数。可以重新录音，或在框里补充后点「提交文字」。";st.classList.add("warn");return}
+  psSubmitUI(true);st.classList.remove("warn");st.textContent="AI 正在听你这一页…约 5–10 秒";
+  try{const j=await api("/api/pres/score",{say:it.say,answer:text,secs:secs||Math.round(nw/2.2),target:R.target,missed:m.missed});
+   if(typeof j.score!=="number"||!Array.isArray(j.tips)||!j.tips.length)throw Object.assign(new Error(""),{todo:1});
+   st.textContent="";R.res[R.i]=j.score;
+   fb.innerHTML=`<div class="ps-fb"><div class="ps-sc"><b>${j.score}</b><small>/10</small>${j.good?`<p>${esc(j.good)}</p>`:""}</div>
+    <div class="mt"><div><b>${wpm??"–"}</b><span>语速 词/分</span><em>参考 120–150</em></div><div><b>${fill}</b><span>填充词</span><em>um / like / you know</em></div><div><b>${secs?psClock(secs):"–"}</b><span>用时</span><em>目标 ${psClock(R.target)}</em></div></div>
+    <div class="ps-tips">${j.tips.map((x,i)=>`<p><i>0${i+1}</i>${esc(x)}</p>`).join("")}</div>
+    ${j.pron&&j.pron.length?`<div class="ps-lab">可能读得不清的词</div><div class="ps-w">${j.pron.map(w=>`<span><b>${esc(w.w)}</b> ${esc(w.tip)}</span>`).join("")}</div>`:m.missed.length?`<div class="ps-lab">讲稿里这些词没识别到（漏讲或读不清）· 覆盖 ${m.cover}%</div><div class="ps-w">${m.missed.slice(0,6).map(w=>`<span><b>${esc(w)}</b></span>`).join("")}</div>`:""}
+    ${j.line?`<div class="ps-line"><div class="ps-lab">可以这样说</div><p>${esc(j.line)}</p><button class="sec ps-sm" data-l>🔊</button></div>`:""}
+    <div class="ps-alt"><button class="sec" id="psAgain">↺ 再讲一遍</button><button class="pri" id="psNext">${R.i+1<R.list.length?"下一页 →":"完成"}</button></div></div>`;
+   const lb=fb.querySelector("[data-l]");if(lb)lb.onclick=()=>say(j.line);
+   $("#psAgain").onclick=()=>presPage();$("#psNext").onclick=()=>psNext();fb.scrollIntoView({behavior:"smooth",block:"start"});
+  }catch(e){st.textContent="评分暂未完成，可重试。你讲的内容已保留在下面的框里，点「提交文字」就能重新评分。"+(e.message&&!e.todo&&!/评分暂未完成/.test(e.message)?"（"+e.message+"）":"");st.classList.add("warn")}
+  psSubmitUI(false)};
+ psWire(send);
+}
+function psNext(){const R=PS.run;R.i++;if(R.i<R.list.length)return presPage();presDone()}
+function presDone(){
+ const R=PS.run,d=PS.d,sc=R.res.filter(x=>typeof x==="number"),avg=sc.length?Math.round(sc.reduce((a,b)=>a+b,0)/sc.length*10)/10:null;
+ if(avg!=null&&R.kind==="page"){d.best=Math.max(d.best||0,avg);psSave()}
+ psShow(`<div class="ps-hero"><div class="eyebrow">${R.kind==="drill"?"Ready to go":"Run complete"}</div><h2>${avg!=null?`平均 ${avg} <small>/10</small>`:"练完了"}</h2>
+ <p>${R.kind==="drill"?"开场和结尾稳住了，中间就不会慌。":"每页的分数只是参考，最重要的是讲顺、讲清楚。"}</p></div>
+ ${R.kind==="drill"?`<div class="ps-card"><div class="ps-lab">上台前 1 分钟</div><p>① 吸气 4 秒、停 4 秒、呼气 4 秒，做 3 次<br>② 第一句故意说慢一点，看着一个友好的人<br>③ 忘词了就看一眼 PPT，说 “Let me come back to that.”<br>④ 提问听不懂就说 “Could you say that again?”</p></div>`:""}
+ <div class="ps-alt" style="margin-top:12px"><button class="sec" data-run="${R.kind}">↺ 再练一遍</button><button class="pri" data-run="qa">去模拟 Q&amp;A</button></div>
+ <div class="row" style="justify-content:center;margin-top:8px"><button class="sec" data-ps="deck">回到这个 Presentation</button></div>`);
+}
+function presQA(){
+ const R=PS.run,d=PS.d,q=R.list[R.i];R.target=0;
+ psShow(`<div class="ps-top"><button class="sec ps-back" data-ps="deck">← 退出 Q&amp;A</button><span class="ps-prog">模拟 Q&amp;A · ${R.i+1} / ${R.list.length}</span></div>
+ <div class="ps-bar"><i style="width:${(R.i/R.list.length)*100}%"></i></div>
+ <div class="ps-q"><div class="ps-lab">教授 / 同学问你</div><h2>${esc(q.en)}</h2><p class="note">${esc(q.zh||"")}</p><button class="sec ps-sm" id="psListen">🔊 再听一遍</button></div>
+ <p class="note" style="text-align:center">听不懂可以说 “Sorry, could you rephrase that?”；不知道可以说 “That's a great question. I haven't looked into that yet, but…”</p>
+ ${psMicArea("在这里打字或用输入法 🎤 回答，写好点「提交文字」")}
+ <div id="psFb"></div>`);
+ setTimeout(()=>{unlock();say(q.en)},300);$("#psListen").onclick=()=>say(q.en);
+ $("#psSkip").onclick=()=>{R.i++;R.i<R.list.length?presQA():presDone()};
+ psWire(async text=>{
+  const fb=$("#psFb"),st=$("#psSt");$("#psInp").value=text;
+  if(psWords(text).length<4){st.textContent="回答太短了（不到 4 个英文单词），没法评分，这次不计次数。可以重新录音，或在框里补充后提交。";st.classList.add("warn");return}
+  psSubmitUI(true);st.classList.remove("warn");st.textContent="教授在听…约 5–10 秒";
+  try{const j=await api("/api/pres/qa",{topic:d.title+". "+d.pages.map(p=>p.say).join(" ").slice(0,1400),question:q.en,answer:text});
+   if(typeof j.score!=="number"||!j.tip||!j.better)throw Object.assign(new Error(""),{todo:1});
+   st.textContent="";R.res[R.i]=j.score;
+   fb.innerHTML=`<div class="ps-fb"><div class="ps-sc"><b>${j.score}</b><small>/10</small>${j.good?`<p>${esc(j.good)}</p>`:""}</div>
+    <div class="ps-tips"><p><i>改</i>${esc(j.tip)}</p></div>
+    <div class="ps-line"><div class="ps-lab">参考回答</div><p>${esc(j.better)}</p><button class="sec ps-sm" data-l>🔊</button></div>
+    <div class="ps-alt"><button class="sec" id="psAgain">↺ 再答一次</button><button class="pri" id="psNext">${R.i+1<R.list.length?"下一个问题 →":"完成"}</button></div></div>`;
+   fb.querySelector("[data-l]").onclick=()=>say(j.better);
+   $("#psAgain").onclick=()=>presQA();$("#psNext").onclick=()=>{R.i++;R.i<R.list.length?presQA():presDone()};fb.scrollIntoView({behavior:"smooth",block:"start"});
+  }catch(e){st.textContent="评分暂未完成，可重试。你的回答已保留在下面的框里，点「提交文字」就能重新评分。"+(e.message&&!e.todo&&!/评分暂未完成/.test(e.message)?"（"+e.message+"）":"");st.classList.add("warn")}
+  psSubmitUI(false)});
+}
+$("#v-pres").addEventListener("click",e=>{
+ const b=e.target.closest("[data-ps],[data-run],[data-open]");if(!b)return;
+ if(SS)SS.cancel();if(mrec){const m=mrec;mrec=null;try{m.finish()}catch(x){}}if(rec){try{rec.abort()}catch(x){}rec=null}
+ if(b.dataset.open!=null)return presDeck(PS.decks[+b.dataset.open]);
+ if(b.dataset.run)return presRun(b.dataset.run);
+ const k=b.dataset.ps;if(k==="home")return home();if(k==="list")return presHome();if(k==="new")return presNew();if(k==="deck")return presDeck(PS.d);
+});
+$("#presCard").onclick=presHome;
 $("#tHome").onclick=home;$("#tProg").onclick=progress;
 if(code)login(code);
 }
