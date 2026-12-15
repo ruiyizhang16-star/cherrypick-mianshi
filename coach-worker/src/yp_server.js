@@ -27,6 +27,7 @@ async function ypInit(env) {
   ]);
   try { await env.DB.prepare("ALTER TABLE codes ADD COLUMN used_by TEXT").run(); } catch (e) {}
   for (const c of ["rc TEXT", "rc_exp INTEGER DEFAULT 0", "rc_tries INTEGER DEFAULT 0", "rc_log TEXT DEFAULT '[]'", "g_sub TEXT"]) { try { await env.DB.prepare("ALTER TABLE yp_users ADD COLUMN " + c).run(); } catch (e) {} }
+  try { await env.DB.prepare("ALTER TABLE yp_afd ADD COLUMN buyer TEXT").run(); } catch (e) {}
   YP_READY = true;
 }
 const hex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
@@ -105,9 +106,15 @@ async function ypFirstPaid(env, u, lines, now) {
 }
 
 // ===== 爱发电：网页直接付款，付款后自动给账号加天数 =====
-// 需要：Secrets AFDIAN_USER_ID、AFDIAN_TOKEN（爱发电「开发者」页面）；变量 AFDIAN_PLANS = {"sprint":"方案ID","month":"…","season":"…","all":"…"}
+// 需要：Secrets AFDIAN_USER_ID、AFDIAN_TOKEN（爱发电「开发者」页面）；变量 AFDIAN_PLANS = {"month":{"id":"方案ID","price":"49"},"all":{"id":"…","price":"69"}}
+// （也兼容旧写法 {"month":"方案ID"}，价格就用 YP_PLANS 里的。）只配了的套餐才会出现在「我的 → 开通会员」。
+// 爱发电「订阅方案」按月卖，买家可以一次买几个月：每个月加 30 天（订单里的 month）。「售卖方案」按套餐自己的天数 × 件数。
 // 爱发电的 Webhook 没有签名，所以收到通知后一律用订单号回查爱发电 API，金额和状态对了才加天数；同一订单只加一次。
-const afdPlans = (env) => { try { return JSON.parse(env.AFDIAN_PLANS || "{}") || {}; } catch (e) { return {}; } };
+const afdCfg = (env) => { let c = {}; try { c = JSON.parse(env.AFDIAN_PLANS || "{}") || {}; } catch (e) {} const o = {};
+  for (const [k, v] of Object.entries(c)) { const id = typeof v === "string" ? v : v && v.id; if (id && YP_PLANS.some((p) => p.id === k)) o[k] = { id: String(id), price: v && v.price ? String(v.price) : "" }; } return o; };
+const afdPlans = (env) => Object.fromEntries(Object.entries(afdCfg(env)).map(([k, v]) => [k, v.id]));
+// 页面上能直接付款的套餐（只列配了方案 ID 的），价格按月
+const afdList = (env) => Object.entries(afdCfg(env)).map(([k, v]) => { const p = YP_PLANS.find((x) => x.id === k); return { id: k, name: p.name, price: v.price || p.price, lines: p.lines, note: p.note, hot: !!p.hot }; });
 const afdOn = (env) => !!(env.AFDIAN_USER_ID && env.AFDIAN_TOKEN && Object.keys(afdPlans(env)).length);
 async function md5hex(t) { return hex(await crypto.subtle.digest("MD5", new TextEncoder().encode(t))); }
 async function afdQuery(env, otn) {
@@ -118,12 +125,18 @@ async function afdQuery(env, otn) {
   if (j.ec !== 200) throw new Error("爱发电查询失败（" + (j.ec || r.status) + "）");
   return (j.data?.list || []).find((o) => o.out_trade_no === otn) || null;
 }
-// 订单 → 哪个套餐：先看方案 ID，再按原价对价格表
+// 订单 → 哪个套餐：先看方案 ID，再按（原价 ÷ 月数）对价格表
 function afdPlan(env, o) {
   const ids = afdPlans(env), byId = Object.keys(ids).find((k) => ids[k] && ids[k] === o.plan_id);
   if (byId) return YP_PLANS.find((p) => p.id === byId) || null;
-  const amt = Number(o.show_amount || o.total_amount || 0);
-  return YP_PLANS.find((p) => Math.abs(Number(p.price) - amt) < 0.01) || null;
+  const amt = Number(o.show_amount || o.total_amount || 0) / afdMonths(o), cfg = afdCfg(env);
+  return YP_PLANS.find((p) => Math.abs(Number((cfg[p.id] && cfg[p.id].price) || p.price) - amt) < 0.01) || null;
+}
+const afdMonths = (o) => Math.min(36, Math.max(1, parseInt(o.month, 10) || 1));
+// 这笔订单加几天：订阅方案 = 30 天 × 月数；售卖方案 = 套餐天数 × 件数
+function afdDays(o, plan) {
+  if (Number(o.product_type) === 1) { const n = (o.sku_detail || []).reduce((a, x) => a + (parseInt(x.count, 10) || 0), 0); return plan.days * Math.min(36, Math.max(1, n || 1)); }
+  return 30 * afdMonths(o);
 }
 // 备注 / 自定义订单号里带的「YP-邀请码-线」→ 账号和线
 function afdTag(o) {
@@ -142,10 +155,12 @@ async function afdCredit(env, o, uid, lineHint, now) {
   const lines = line === "all" ? ["ap", "job"] : [line];
   const ins = await env.DB.prepare("INSERT INTO yp_afd (otn, uid, plan, lines, amount, at) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(otn) DO UPDATE SET uid=excluded.uid, lines=excluded.lines, at=excluded.at WHERE yp_afd.uid IS NULL").bind(otn, uid, plan.id, lines.join(","), String(o.total_amount || ""), now).run();
   if (!ins.meta || !ins.meta.changes) return { error: "这笔订单已经加过天数了", dup: true };
-  await addDays(env, uid, lines, plan.days, now);
+  if (o.user_id) await env.DB.prepare("UPDATE yp_afd SET buyer=? WHERE otn=?").bind(s(o.user_id, 64), otn).run(); // 记住爱发电买家，之后的自动续费订单没有备注也能认出是谁
+  const days = afdDays(o, plan);
+  await addDays(env, uid, lines, days, now);
   const u = await env.DB.prepare("SELECT * FROM yp_users WHERE id=?").bind(uid).first();
   const bonus = await ypFirstPaid(env, u, lines, now);
-  return { ok: true, lines, days: plan.days, bonus, plan: plan.name };
+  return { ok: true, lines, days, bonus, plan: plan.name };
 }
 // 爱发电 Webhook：任何情况都回 ec 200（否则爱发电会一直重试），真正的判断靠回查
 async function afdWebhook(req, env, now) {
@@ -158,8 +173,12 @@ async function afdWebhook(req, env, now) {
     const o = await afdQuery(env, otn);
     if (!o) return ok();
     const tag = afdTag(o);
-    const u = tag ? await env.DB.prepare("SELECT id FROM yp_users WHERE inv=?").bind(tag.inv).first() : null;
-    const r = await afdCredit(env, o, u ? u.id : null, tag ? tag.line : "", now);
+    let u = tag ? await env.DB.prepare("SELECT id FROM yp_users WHERE inv=?").bind(tag.inv).first() : null, line = tag ? tag.line : "";
+    if (!tag && o.user_id) { // 没带标记（比如爱发电自动续费）：按这个买家上一次加到的账号和线
+      const prev = await env.DB.prepare("SELECT uid, lines FROM yp_afd WHERE buyer=? AND uid IS NOT NULL ORDER BY at DESC LIMIT 1").bind(s(o.user_id, 64)).first();
+      if (prev) { u = { id: prev.uid }; line = prev.lines === "ap,job" ? "all" : prev.lines; }
+    }
+    const r = await afdCredit(env, o, u ? u.id : null, line, now);
     console.log("afdian", otn, JSON.stringify(r));
   } catch (e) { console.log("afdian err", String((e && e.message) || e)); }
   return ok();
@@ -575,7 +594,7 @@ function ypSitemap(url) {
 function ypAppData(env) {
   return { bank: YP_BANK, progs: YP_PROGS, progsChecked: YP_PROGS_CHECKED, cats: YP_CATS, ty: YP_TY, tyn: YP_TYN, plans: YP_PLANS, buy: YP_BUY, maxDev: YP_MAX_DEV, invDays: YP_INV_DAYS,
     regs: Object.entries(AP_REG).map(([id, r]) => ({ id, t: r.t, place: r.place, kp: r.kp, ks: r.ks, f: r.f })), rubs: Object.fromEntries(Object.keys(ALLRUB).map((k) => [k, rubOut(k)])),
-    scn: Object.entries(SCN).map(([id, c]) => ({ id, t: c.t, secs: c.secs, prep: c.prep, rub: c.rub, questions: c.questions })), afd: afdOn(env), google: googleOn(env) };
+    scn: Object.entries(SCN).map(([id, c]) => ({ id, t: c.t, secs: c.secs, prep: c.prep, rub: c.rub, questions: c.questions })), afd: afdOn(env), afdPlans: afdOn(env) ? afdList(env) : [], google: googleOn(env) };
 }
 
 async function ypRoute(req, env, url) {

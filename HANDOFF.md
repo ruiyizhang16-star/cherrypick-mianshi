@@ -99,3 +99,8 @@
 - Google Cloud 里重定向 URI：https://mianshi.cherrypick.cc/auth/google/cb（以后换域名要再加一条）。
 - 测试：tests/yp/g_test.js（18 项）、tests/yp/g_shots.js（浏览器走一遍 + 截图）。
 - 口语站品牌名改为「樱说」，面试站「樱答」。
+
+## 爱发电方案（12-16 调整）
+- 爱发电「订阅方案」按月卖，买家可一次买几个月：每个月加 30 天（看订单 month）。「售卖方案」按 YP_PLANS 天数 × 件数。
+- AFDIAN_PLANS 写法：{"month":{"id":"方案ID","price":"49"},"all":{"id":"方案ID","price":"69"}}；只列出配了的套餐。
+- 没带标记的订单（自动续费）按同一爱发电买家上次加到的账号和线自动加天数（yp_afd.buyer）。

@@ -894,9 +894,9 @@ async function meView(){
  setView(`<div class="vh"><h1>我的</h1></div><dl class="kv" style="margin-top:12px"><dt>账号</dt><dd>${esc(me.email)}</dd><dt>留学面</dt><dd>${line("ap")}</dd><dt>求职面</dt><dd>${line("job")}</dd></dl>
  ${Y.afd?`<div class="sec-h"><h2>开通会员</h2><a class="note" href="/pricing" target="_blank" rel="noopener">看价格说明</a></div>
  <div class="buyline" role="group" aria-label="加到哪条线"><span>加到</span><button class="seg-b" data-bl="ap" aria-pressed="${LINE!=="job"}">留学面</button><button class="seg-b" data-bl="job" aria-pressed="${LINE==="job"}">求职面</button></div>
- <div class="buyplans">${Y.plans.map(p=>`<button class="buyp${p.hot?" hot":""}" data-buy="${esc(p.id)}"><b>${esc(p.name)}</b><span class="pr">${esc(p.price)}<small> 元</small></span><span class="d">${p.days} 天${p.lines===2?" · 两条线都能用":""}</span></button>`).join("")}</div>
+ <div class="buyplans">${(Y.afdPlans||[]).map(p=>`<button class="buyp${p.hot?" hot":""}" data-buy="${esc(p.id)}"><b>${esc(p.name)}</b><span class="pr">${esc(p.price)}<small> 元 / 月</small></span><span class="d">${p.lines===2?"留学面 + 求职面都能用":"加到上面选的那一项"}</span></button>`).join("")}</div>
  <p class="formmsg" id="bMsg" aria-live="polite"></p>
- <p class="note">点了会跳到爱发电付款，支持微信和支付宝。付完回到这里刷新，天数会自动加上。一次性购买，不会自动续费。</p>
+ <p class="note">点了会跳到爱发电付款，支持微信和支付宝。在爱发电可以一次买几个月，每个月加 30 天。付完回到这里刷新，天数会自动加上。</p>
  <details class="claim"><summary>付完了但天数没加上？</summary><form class="form" id="cf"><label>爱发电订单号<input class="inp" id="cOtn" autocomplete="off" placeholder="在爱发电「我的订单」里复制"></label><p class="formmsg" id="cMsg" aria-live="polite"></p><button class="btn btn-line">领取</button></form></details>
  <div class="sec-h"><h2>已有兑换码</h2></div>`:`<div class="sec-h"><h2>兑换会员</h2><a class="note" href="/pricing" target="_blank" rel="noopener">看价格</a></div>`}
  <form class="form" id="rf"><label>兑换码<input class="inp" id="rCode" autocomplete="off" placeholder="如 APM-ABCD1234" style="text-transform:uppercase"></label><p class="formmsg" id="rMsg" aria-live="polite"></p><button class="btn btn-ink">兑换</button>
