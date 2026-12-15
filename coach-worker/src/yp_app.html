@@ -536,7 +536,7 @@ function findProgs(q){
  const sim=hits.length?[]:sc.filter(x=>x.v>0).sort((a,b)=>b.v-a.v).slice(0,8).map(x=>x.P);
  return{hits,sim};
 }
-const pRow=(P,showReg)=>`<a class="prow" href="#/p/${P.id}"><b>${showReg?esc(REGN(P.reg))+" · ":""}${esc(P.sz)} · ${esc(PN(P))}</b>${P.zh?`<span lang="en">${esc(P.name)}</span>`:""}<i>${esc([P.dur,P.iv?"有面试信息":"",P.req&&P.req.length?"有申请要求":"",P.lite?(P.dept||""):""].filter(Boolean).join(" · "))}</i></a>`;
+const pRow=(P,showReg,noSch)=>`<a class="prow" href="#/p/${P.id}"><b>${showReg?esc(REGN(P.reg))+" · ":""}${noSch?"":esc(P.sz)+" · "}${esc(PN(P))}</b>${P.zh?`<span lang="en">${esc(P.name)}</span>`:""}<i>${esc([P.dur,P.iv?"有面试信息":"",P.req&&P.req.length?"有申请要求":"",P.lite?(P.dept||""):""].filter(Boolean).join(" · "))}</i></a>`;
 function findBox(){return`<div class="findbox"><label for="apFind">搜你要申请的项目</label><input id="apFind" type="search" autocomplete="off" placeholder="项目名、学校或专业，如：哥大 金融工程、UCL Business Analytics、港大 MFin" value="${esc(LS.get("yp_q")||"")}"><div id="apHits" aria-live="polite"></div></div>`}
 function wireFind(){const inp=$("#apFind");if(!inp)return;const run=()=>{const q=inp.value.trim();LS.set("yp_q",q);const box=$("#apHits");if(!q){box.innerHTML="";return}
   const {hits,sim}=findProgs(q);
@@ -563,7 +563,7 @@ function schoolView(s){
  let h=`<p class="kick"><a href="#/home/ap">留学面</a> / <a href="#/home/ap" data-setreg="${P0.reg}">${esc(REGN(P0.reg))}</a></p><div class="vh"><div><h1>${esc(P0.sz)}</h1><p class="note" lang="en">${esc(s)}</p></div><span class="note">${ps.length} 个项目</span></div>`;
  h+=`<nav class="catnav" aria-label="学科分类">${cats.map(([cid,cn])=>{const n=ps.filter(P=>(FIELD(P.fid)||{}).cat===cid).length;return n?`<a href="#c-${cid}">${esc(cn)} <small>${n}</small></a>`:""}).join("")}</nav>`;
  for(const [cid,cn] of cats){const fs=Y.bank.filter(F=>F.line==="ap"&&F.cat===cid&&byF[F.id]);if(!fs.length)continue;
-  h+=`<section class="catsec" id="c-${cid}"><h2>${esc(cn)}</h2>${fs.map(F=>`<div class="fgrp"><h3>${esc(F.name)} <small>${byF[F.id].length} 个</small></h3><div class="plist">${byF[F.id].map(P=>pRow(P)).join("")}</div></div>`).join("")}</section>`}
+  h+=`<section class="catsec" id="c-${cid}"><h2>${esc(cn)}</h2>${fs.map(F=>`<div class="fgrp"><h3>${esc(F.name)} <small>${byF[F.id].length} 个</small></h3><div class="plist">${byF[F.id].map(P=>pRow(P,false,true)).join("")}</div></div>`).join("")}</section>`}
  h+=`<p class="note" style="margin-top:24px">项目信息来自各校官网，核对于 ${esc(P0.ck||PROGS_CK)}。没找到你的项目？<a href="#/new/ap">手动添加</a>，贴上官网介绍也能出定制题。</p>`;
  setView(h,"home");
  $$("[data-setreg]").forEach(a=>a.onclick=()=>LS.set("yp_reg",a.dataset.setreg));
