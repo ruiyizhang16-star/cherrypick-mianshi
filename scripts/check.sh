@@ -3,7 +3,7 @@
 set -e
 cd "$(dirname "$0")/.."
 T=$(mktemp -d)
-cp coach-worker/src/*.js coach-worker/src/*.html coach-worker/src/*.css coach-worker/src/*.json coach-worker/src/build.py "$T/"
+cp coach-worker/src/*.js coach-worker/src/*.html coach-worker/src/*.css coach-worker/src/*.json coach-worker/src/build.py "$T/" && cp -r coach-worker/src/brand "$T/"
 python3 -I "$T/build.py" "$T"
 if cmp -s "$T/worker.js" coach-worker/src/worker.js; then echo "OK  build 结果与 src/worker.js 一致"; else echo "DIFF build 结果与 src/worker.js 不一致（改了源码但没重新 build？）"; fi
 cp "$T/worker.js" "$T/w.mjs"; node --check "$T/w.mjs" && echo "OK  worker.js 语法检查通过"

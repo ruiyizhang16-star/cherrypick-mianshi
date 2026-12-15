@@ -422,7 +422,7 @@ const LINE_N = { ap: "留学面", job: "求职面" };
 
 function ypNav(active) {
   const a = (href, k, t) => `<a href="${href}"${active === k ? ' aria-current="page"' : ""}>${t}</a>`;
-  return `<header class="top"><div class="wrap topin"><a class="logo" href="/" aria-label="樱答 首页"><span class="lg">樱答</span><span class="by">by Cherry Pick</span></a>
+  return `<header class="top"><div class="wrap topin"><a class="logo" href="/" aria-label="樱答 首页"><img class="lgm" src="/logo.svg" width="30" height="30" alt=""><span class="lg">樱答</span><span class="by">by Cherry Pick</span></a>
 <nav class="mainnav" aria-label="主导航">${a("/liuxue", "ap", "留学面")}${a("/qiuzhi", "job", "求职面")}${a("/pricing", "price", "会员")}${a("/faq", "faq", "常见问题")}</nav>
 <a class="btn btn-ink btn-sm" href="/app">登录 / 开始练习</a></div></header>`;
 }
@@ -433,12 +433,12 @@ function ypPage(url, { title, desc, path, body, active, ld }) {
   return new Response(`<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${H(title)}</title><meta name="description" content="${H(desc)}"><link rel="canonical" href="${H(canon)}">
 <meta property="og:title" content="${H(title)}"><meta property="og:description" content="${H(desc)}"><meta property="og:type" content="website"><meta property="og:url" content="${H(canon)}">
-<meta name="theme-color" content="#18213A"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icon-180.png">
+<meta name="theme-color" content="#18213A"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/icon-180.png">
 ${(ld || []).map((x) => `<script type="application/ld+json">${JSON.stringify(x).replace(/</g, "\\u003c")}</script>`).join("")}
-<style>${YP_CSS}</style></head><body class="pub">${ypNav(active)}<main id="main">${body}</main>${ypFoot()}<script>${OLD_JS}</script></body></html>`, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=600" } });
+<style>${YP_CSS}</style></head><body class="pub">${ypNav(active)}<main id="main">${path && path !== "/" ? `<div class="wrap pubback"><a href="/" data-back>‹ 返回</a></div>` : ""}${body}</main>${ypFoot()}<script>${OLD_JS}</script></body></html>`, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=600" } });
 }
 // 以前用兑换码练过、还没注册账号的学员：首页顶部提示可以继续用旧版，或注册后把码兑换进来
-const OLD_JS = `(()=>{try{const L=localStorage;if(L.getItem("yp_tok"))return;if(!Object.keys(L).some(k=>k==="code"||/^code_/.test(k)&&L.getItem(k)))return;const d=document.createElement("div");d.className="oldbar";d.innerHTML='<div class="wrap">你之前用兑换码练过。可以<a href="/classic">继续用旧版</a>，或<a href="/app#/signup">注册账号</a>后在「我的」里兑换，练习记录会一起转过来。</div>';document.body.prepend(d)}catch(e){}})()`;
+const OLD_JS = `document.addEventListener("click",e=>{const a=e.target.closest("[data-back]");if(a&&document.referrer.indexOf(location.origin)===0&&history.length>1){e.preventDefault();history.back()}});(()=>{try{const L=localStorage;if(L.getItem("yp_tok"))return;if(!Object.keys(L).some(k=>k==="code"||/^code_/.test(k)&&L.getItem(k)))return;const d=document.createElement("div");d.className="oldbar";d.innerHTML='<div class="wrap">你之前用兑换码练过。可以<a href="/classic">继续用旧版</a>，或<a href="/app#/signup">注册账号</a>后在「我的」里兑换，练习记录会一起转过来。</div>';document.body.prepend(d)}catch(e){}})()`;
 const ORG_LD = (url) => ({ "@context": "https://schema.org", "@type": "Organization", name: "Cherry Pick", alternateName: "樱答", url: "https://" + url.host + "/", description: "樱答是 Cherry Pick 出品的 AI 英文面试陪练：留学面（港新英美加硕士申请面试）和求职面（海外实习和全职英文面试）。" });
 
 // 首页的「试题卡」和示范批改稿

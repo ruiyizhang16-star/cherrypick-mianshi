@@ -2,7 +2,7 @@
 # 用法: start.sh <coach-worker 目录>   起假 AI(9999) + 本地 worker(8787)
 set -e
 SRC=$(cd $1 && pwd); W=/tmp/ypw; rm -rf $W; mkdir -p $W/src
-cp $SRC/src/*.js $SRC/src/*.html $SRC/src/*.css $SRC/src/*.json $SRC/src/build.py $W/src/
+cp $SRC/src/*.js $SRC/src/*.html $SRC/src/*.css $SRC/src/*.json $SRC/src/build.py $W/src/ && cp -r $SRC/src/brand $W/src/
 python3 -I $W/src/build.py $W/src
 sed -i 's#https://generativelanguage.googleapis.com#http://127.0.0.1:9999#g; s#https://afdian.com/api/open#http://127.0.0.1:9999/api/open#g; s#https://api.resend.com#http://127.0.0.1:9999#g; s#https://oauth2.googleapis.com/token#http://127.0.0.1:9999/gtoken#g' $W/src/worker.js
 cp $SRC/wrangler.toml.example $W/wrangler.toml

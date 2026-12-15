@@ -18,4 +18,9 @@ w=w.replace('__SCENARIOS__',json.dumps(json.load(open(d+'/scenarios.json')),ensu
 ypcss=open(d+'/yp.css').read()
 w=w.replace('__YP_CSS__',json.dumps(ypcss,ensure_ascii=False))
 w=w.replace('__YP_APP_HTML__',json.dumps(open(d+'/yp_app.html').read().replace('/*__YP_CSS__*/',ypcss),ensure_ascii=False))
+import base64,os
+def _b(n): return base64.b64encode(open(d+'/brand/'+n,'rb').read()).decode()
+def _t(n): return open(d+'/brand/'+n).read()
+BR={s:{'mark':_t(s+'-mark.svg'),'svg':_t(s+'-favicon.svg'),'ico':_b(s+'-favicon.ico'),'png':{k:_b(f'{s}-{k}.png') for k in ('180','192','512')}} for s in ('yd','ys')}
+w=w.replace('// __BRAND__\n','const BRAND = '+json.dumps(BR,ensure_ascii=False)+';\n')
 open(d+'/worker.js','w').write(w)
