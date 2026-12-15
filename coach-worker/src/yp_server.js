@@ -427,7 +427,7 @@ function ypNav(active) {
 <a class="btn btn-ink btn-sm" href="/app">登录 / 开始练习</a></div></header>`;
 }
 const ypFoot = () => `<footer class="foot"><div class="wrap footin"><div><b>樱答</b> by Cherry Pick<p>只陪练，不陪考：不代写申请材料，不提供面试中的实时辅助。题库按公开面经的题型规律改写，不是学校或公司的原题。</p></div>
-<nav aria-label="页脚"><a href="/liuxue">留学面题库</a><a href="/qiuzhi">求职面题库</a><a href="/pricing">会员价格</a><a href="/faq">常见问题</a><a href="/classic">老学员兑换码入口</a><a href="/llms.txt">llms.txt</a></nav></div></footer>`;
+<nav aria-label="页脚"><a href="/liuxue">留学面题库</a><a href="/qiuzhi">求职面题库</a><a href="/pricing">会员价格</a><a href="/faq">常见问题</a><a href="/classic">老学员兑换码入口</a><a href="/privacy">隐私政策</a><a href="/terms">服务条款</a><a href="/llms.txt">llms.txt</a></nav></div></footer>`;
 function ypPage(url, { title, desc, path, body, active, ld }) {
   const canon = "https://" + url.host + path;
   return new Response(`<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -564,7 +564,7 @@ const YP_FAQ = [
   ["题目是学校的原题吗？", "不是。题库是根据小红书博主分享的面经、留学机构汇总和学校官网说明里反复出现的题型规律改写的，用来练思路和表达。具体形式以学校或公司的邮件为准。"],
   ["国内手机能用吗？微信里能打开吗？", "能。网页语音识别用不了的手机（很多安卓和微信内置浏览器）会自动改成录音模式：录完由服务器转成文字；也可以用输入法键盘上的语音键，或者直接打字。"],
   ["一个账号能在几台设备上用？", `最多 ${YP_MAX_DEV} 台，比如手机、电脑和平板，同一时间最多 ${YP_ON_DEV} 台在练习。满了可以在登录页或「我的」里自己移除旧设备，每 7 天最多 ${YP_RM_PER_WEEK} 次。`],
-  ["会自动续费吗？", "不会。会员是一次性买天数，到期就停，不会扣款。到期前再兑换，天数会接着往后加。"],
+  ["会自动续费吗？", "默认不会。会员按月买天数，到期就停。只有你在爱发电付款时自己开了自动续费才会续，随时可以在爱发电取消。到期前再买，天数会接着往后加。"],
   ["以前买的兑换码还能用吗？", "能。在「我的」里兑换到账号，剩余天数和以前的练习记录、目标岗位、错句本会一起搬过来。"],
   ["会帮我写文书或在面试时提示答案吗？", "不会。樱答只陪练，不陪考：不代写申请材料，不提供面试中的实时辅助。练习提纲只给思路，不是背诵稿。"],
   ["我的简历和录音会被保存吗？", "简历原文不保存，只保存 AI 提炼的几条背景要点，用来写练习提纲。录音只用来转文字，不保存。上传前请删掉电话和证件号。"],
@@ -572,6 +572,34 @@ const YP_FAQ = [
 function ypFaq(url) {
   const body = `<section class="wrap pagehead"><p class="crumb"><a href="/">樱答</a> / 常见问题</p><h1>常见问题</h1></section><section class="wrap band"><dl class="faq">${YP_FAQ.map(([q, a]) => `<dt>${H(q)}</dt><dd>${H(a)}</dd>`).join("")}</dl></section>`;
   return ypPage(url, { title: "常见问题 | 樱答 AI 面试陪练", desc: "樱答是什么、能练哪些专业、国内手机能不能用、几台设备、会不会自动续费。", path: "/faq", body, active: "faq", ld: [ORG_LD(url), { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: YP_FAQ.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }] });
+}
+// 隐私政策 / 服务条款（Google 登录上架需要；不出现个人真名和邮箱，联系渠道用小红书 / 抖音私信）
+const YP_LEGAL = {
+  privacy: { t: "隐私政策", d: "樱答收集哪些信息、怎么用、交给谁处理、怎么删除。", upd: "2026-12-16", s: [
+    ["我们是谁", "樱答（Yingda）是 Cherry Pick 做的英文面试 AI 陪练网站（mianshi.cherrypick.cc），同一团队还运营英语口语陪练樱说（kouyu.cherrypick.cc）。有任何问题，请在小红书或抖音私信「Cherry Pick」。"],
+    ["我们收集的信息", "注册邮箱；密码只保存加密后的摘要，看不到原文。用 Google 登录时，只向 Google 申请你的邮箱和账号标识（openid、email 两项权限），不读取通讯录、云盘等其他任何数据。登录过的设备：浏览器随机生成的设备编号和设备类型（例如 iPhone · Safari），用来执行一个账号最多 3 台设备的规则。练习内容：你作答的文字、AI 给的分数和批改、你填写的申请项目或岗位描述和简历摘要，用来出题、评分和显示练习记录。会员和付款：到期日、兑换码、爱发电订单号和金额。"],
+    ["录音怎么处理", "录音只在你点「提交」时上传，用来转成文字；转写完成后我们不保存录音文件，只保存转出来的文字。浏览器自带的实时语音识别由你的浏览器厂商处理。"],
+    ["交给谁处理", "Cloudflare：网站托管和数据库。Google Gemini：把录音转成文字、给回答评分和出题，只发送完成这些需要的内容。爱发电：处理付款，我们只从爱发电取回订单号、金额、方案和付款状态，拿不到你的支付账户信息。Resend：发送找回密码的验证码邮件。我们不出售个人信息，也不用来投放广告。"],
+    ["本地保存", "登录状态、设备编号、界面设置保存在你自己的浏览器里。樱说的 Presentation 讲稿只保存在你的浏览器，不上传。"],
+    ["保存多久、怎么删除", "账号存在期间保存上面的信息。想删除账号和全部练习记录，请用注册邮箱在小红书或抖音私信「Cherry Pick」，我们核实后 7 天内删除。付款记录可能按法律要求保留更久。"],
+    ["未成年人", "樱答面向准备留学或求职的学生和职场人。未满 14 周岁请在监护人同意下使用。"],
+    ["政策变化", "政策有改动时会更新本页并修改上面的更新日期。"],
+  ] },
+  terms: { t: "服务条款", d: "使用樱答前请读一下：服务内容、会员和付款、使用规则。", upd: "2026-12-16", s: [
+    ["服务内容", "樱答提供英文面试的模拟练习：题库、限时作答、AI 评分和修改建议。AI 的评分和建议仅供练习参考，不代表任何学校或公司的真实评价，也不保证录取或拿到 offer。"],
+    ["只陪练，不陪考", "请不要在真实面试或考试过程中使用樱答获取实时帮助，也不要用它代写申请材料。题库按公开面经的题型规律改写，不是学校或公司的原题。"],
+    ["账号", "一个账号最多登录 3 台设备，同一时间最多 2 台在练习。请保管好你的密码，不要把账号转借或转卖给他人。发现账号被他人使用，请尽快改密码或联系我们。"],
+    ["会员和付款", "会员按月计算天数，从付款或兑换成功时开始算，到期前再买会接着往后加。网页付款经爱发电完成；默认不自动续费，只有你在爱发电自己开了自动续费才会续，可随时在爱发电取消。兑换码一经兑换不能转让。虚拟服务开通后一般不退款；如果因为我们的故障导致无法使用，请私信我们处理，我们会补天数或退款。"],
+    ["邀请奖励", "好友用你的邀请链接注册并第一次付费后，双方各加 14 天，每人每月最多奖励 10 次。刷单、批量注册等行为获得的奖励会被收回。"],
+    ["使用规则", "请不要上传违法、侵权或他人隐私的内容，不要输入公司机密、证件号等敏感信息，不要用程序批量调用或攻击网站。违反规则的账号可能被暂停。"],
+    ["服务变化", "我们会持续改进功能，可能调整题库、功能和价格；涉及已付费会员权益的变化会提前在网站说明，已买的天数不受影响。"],
+    ["联系我们", "在小红书或抖音私信「Cherry Pick」。隐私相关请看《隐私政策》。"],
+  ] },
+};
+function ypLegal(url, k) {
+  const L = YP_LEGAL[k];
+  const body = `<section class="wrap pagehead"><p class="crumb"><a href="/">樱答</a> / ${H(L.t)}</p><h1>${H(L.t)}</h1><p class="lead">更新日期：${H(L.upd)}</p></section><section class="wrap band"><dl class="faq">${L.s.map(([q, a]) => `<dt>${H(q)}</dt><dd>${H(a)}</dd>`).join("")}</dl>${k === "privacy" ? `<p class="sub">另见 <a href="/terms">服务条款</a>。</p>` : `<p class="sub">另见 <a href="/privacy">隐私政策</a>。</p>`}</section>`;
+  return ypPage(url, { title: L.t + " | 樱答", desc: L.d, path: "/" + k, body, active: "", ld: [ORG_LD(url)] });
 }
 function ypLlms(url) {
   const o = "https://" + url.host;
@@ -609,6 +637,7 @@ async function ypRoute(req, env, url) {
     if (P === "/qiuzhi") return ypLine(url, "job");
     if (P === "/pricing") return ypPricing(url, env);
     if (P === "/faq") return ypFaq(url);
+    if (P === "/privacy" || P === "/terms") return ypLegal(url, P.slice(1));
     { const m = P.match(/^\/bank\/([a-z-]{3,20})$/); if (m) { const F = ypField(m[1]); if (F) return ypFieldPage(url, F); } }
     if (P === "/app") return new Response(YP_APP_HTML.replace("/*__YP_DATA__*/", "window.YP=" + JSON.stringify(ypAppData(env)).replace(/</g, "\\u003c") + ";"), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache", "x-robots-tag": "noindex" } });
     if (P === "/classic") return new Response(IV_HTML, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache", "x-robots-tag": "noindex" } });
