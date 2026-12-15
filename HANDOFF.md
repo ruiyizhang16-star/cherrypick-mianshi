@@ -78,6 +78,7 @@
 - 部署前比对：线上旧版与 main 只差 ICONS 行和 BUILTIN 的 JSON 排版（内容相同），没有仓库外的改动。
 - 回滚：Cloudflare 后台 liuzi-coach → Deployments 选上一版 fd803bdd 即可。
 - 线上检查通过：mianshi / qiuzhi / liuxue / llms.txt / sitemap / robots、kouyu 首页与 Presentation 入口。
+
 ## 樱聘（分支 feat/yingpin，2026-12-15，未部署）
 面试站改成「樱聘 by Cherry Pick」：一个账号，留学面 + 求职面两条线。mianshi.* 和 yingpin.* 都走这里。
 - 新文件：`yp_bank.js`（细分题库：留学面 19 个方向 126 题、求职面 9 类 58 题，每类有面经规律和常见坑，自写）、`yp_server.js`（账号、兑换、邀请、设备、官网页面、llms.txt/sitemap/Schema）、`yp_app.html`（练习 App，/app）、`yp.css`（官网和 App 共用样式）。

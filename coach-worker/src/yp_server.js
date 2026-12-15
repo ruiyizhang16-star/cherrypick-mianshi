@@ -201,7 +201,7 @@ function ypNav(active) {
 <a class="btn btn-ink btn-sm" href="/app">登录 / 开始练习</a></div></header>`;
 }
 const ypFoot = () => `<footer class="foot"><div class="wrap footin"><div><b>樱聘</b> by Cherry Pick<p>只陪练，不陪考：不代写申请材料，不提供面试中的实时辅助。题库按公开面经的题型规律改写，不是学校或公司的原题。</p></div>
-<nav aria-label="页脚"><a href="/liuxue">留学面题库</a><a href="/qiuzhi">求职面题库</a><a href="/pricing">会员价格</a><a href="/faq">常见问题</a><a href="/llms.txt">llms.txt</a></nav></div></footer>`;
+<nav aria-label="页脚"><a href="/liuxue">留学面题库</a><a href="/qiuzhi">求职面题库</a><a href="/pricing">会员价格</a><a href="/faq">常见问题</a><a href="/classic">老学员兑换码入口</a><a href="/llms.txt">llms.txt</a></nav></div></footer>`;
 function ypPage(url, { title, desc, path, body, active, ld }) {
   const canon = "https://" + url.host + path;
   return new Response(`<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -209,8 +209,10 @@ function ypPage(url, { title, desc, path, body, active, ld }) {
 <meta property="og:title" content="${H(title)}"><meta property="og:description" content="${H(desc)}"><meta property="og:type" content="website"><meta property="og:url" content="${H(canon)}">
 <meta name="theme-color" content="#18213A"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icon-180.png">
 ${(ld || []).map((x) => `<script type="application/ld+json">${JSON.stringify(x).replace(/</g, "\\u003c")}</script>`).join("")}
-<style>${YP_CSS}</style></head><body class="pub">${ypNav(active)}<main id="main">${body}</main>${ypFoot()}</body></html>`, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=600" } });
+<style>${YP_CSS}</style></head><body class="pub">${ypNav(active)}<main id="main">${body}</main>${ypFoot()}<script>${OLD_JS}</script></body></html>`, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=600" } });
 }
+// 以前用兑换码练过、还没注册账号的学员：首页顶部提示可以继续用旧版，或注册后把码兑换进来
+const OLD_JS = `(()=>{try{const L=localStorage;if(L.getItem("yp_tok"))return;if(!Object.keys(L).some(k=>k==="code"||/^code_/.test(k)&&L.getItem(k)))return;const d=document.createElement("div");d.className="oldbar";d.innerHTML='<div class="wrap">你之前用兑换码练过。可以<a href="/classic">继续用旧版</a>，或<a href="/app#/signup">注册账号</a>后在「我的」里兑换，练习记录会一起转过来。</div>';document.body.prepend(d)}catch(e){}})()`;
 const ORG_LD = (url) => ({ "@context": "https://schema.org", "@type": "Organization", name: "Cherry Pick", alternateName: "樱聘", url: "https://" + url.host + "/", description: "樱聘是 Cherry Pick 出品的 AI 英文面试陪练：留学面（港新英美加硕士申请面试）和求职面（海外实习和全职英文面试）。" });
 
 // 首页的「试题卡」和示范批改稿

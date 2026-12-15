@@ -166,3 +166,6 @@ mark[data-n]::after{content:attr(data-n);position:relative;top:-.7em;margin-left
  .plans{grid-template-columns:1fr}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* 老学员提示条 */
+.oldbar{background:#FFF6D6;border-bottom:1px solid #EAD58A;color:var(--ink);font-size:14px;line-height:1.6;padding:10px 0}.oldbar a{color:var(--cherry);font-weight:600;margin:0 2px}
