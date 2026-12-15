@@ -10,7 +10,7 @@ const setMode=m=>fs.writeFileSync('/tmp/mock_mode.json',JSON.stringify(m));
   userAgent:'Mozilla/5.0 (Linux; Android 12; NOH-AN00 Build/HUAWEINOH-AN00) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/99.0 Mobile Safari/537.36 HuaweiBrowser/14.0'});
  const p=await ctx.newPage();const logs=[];p.on('console',m=>logs.push(m.type()+': '+m.text()));p.on('pageerror',e=>logs.push('PAGEERROR: '+e.message));
  await p.goto('http://mianshi.cherrypick.cc/');
- await p.evaluate(()=>{localStorage.setItem('nosr','1');localStorage.setItem('lang','zh')});await p.reload();
+ await p.evaluate(()=>{localStorage.setItem('nosr',String(Date.now()));localStorage.setItem('lang','zh')});await p.reload();
  await p.evaluate(c=>EV(`login('${c}')`),CODE);await p.waitForTimeout(800);
  const st=async tag=>{const s=await p.evaluate(()=>EV(`({view:current,phase:iv&&iv.phase,hist:D.hist.length,runs:D.runs,status:document.querySelector('#ivSt').innerText,inpShown:!document.querySelector('#ivInp').classList.contains('hide'),inp:document.querySelector('#ivInp').value,live:document.querySelector('#ivLive').innerText,done:document.querySelector('#ivDone').innerText,alt:document.querySelector('#ivAlt')?[...document.querySelectorAll('#ivAlt button')].filter(b=>!b.classList.contains('hide')).map(b=>b.innerText).join(' | '):'n/a',q:document.querySelector('#ivQ').innerText,rep:current==='ivr'?document.querySelector('#v-ivr').innerText.slice(0,400):''})`));
   const srv=await p.evaluate(async()=>{const r=await fetch('/api/login',{method:'POST',headers:{'content-type':'application/json'},body:EV('JSON.stringify({code,device,lang})')});const j=await r.json();return {srvRuns:j.runs,srvHist:j.hist.length}});

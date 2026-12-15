@@ -405,34 +405,10 @@ Q5: ...` }], 0.4, IV_MODEL, true);
     const audio = String(p.audio || "");
     if (!audio) return err(L(lang, "没有录到声音", "No audio received"));
     if (audio.length > 6e6) return err(L(lang, "录音太长了，请控制在 2 分钟内", "Recording is too long (keep it under 2 minutes)"));
-    let mime = String(p.mime || "audio/webm").split(";")[0].toLowerCase();
-    if (/mp4|m4a|aac/.test(mime)) mime = "audio/aac";
-    else if (!/^audio\/(webm|ogg|wav|mpeg|mp3|opus|flac)$/.test(mime)) mime = "audio/webm";
-    if (!env.GEMINI_API_KEY) return err("GEMINI_API_KEY missing");
-    const body = JSON.stringify({
-      contents: [{ role: "user", parts: [
-        { inline_data: { mime_type: mime, data: audio } },
-        { text: "Transcribe the speech in this audio clip, word for word, in English. The speaker is a non-native English speaker. Keep filler words (um, uh, like, you know) and repetitions; do not fix grammar. If they said a few words in Chinese, write them in pinyin. Only write words you can actually hear. Never guess, complete or invent content. If the clip is silent, only noise, or unintelligible, output exactly: [silence]. Output only the transcript." },
-      ] }],
-      generationConfig: { temperature: 0 },
-    });
-    let text = "", last = 0;
-    for (const m of [IV_MODEL, "gemini-flash-lite-latest"]) {
-      try {
-        const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {
-          method: "POST", headers: { "x-goog-api-key": env.GEMINI_API_KEY, "content-type": "application/json" }, body, signal: AbortSignal.timeout(25000),
-        });
-        last = r.status;
-        if (!r.ok) continue;
-        const j = await r.json();
-        text = (j.candidates?.[0]?.content?.parts || []).map((x) => x.text || "").join("").trim();
-        break;
-      } catch (e) { last = last || 1; }
-    }
-    if (last === 429 && !text) return err(L(lang, "今天大家练得太多，AI 免费额度暂时用完了，可以先用输入法语音键或打字作答", "The free AI quota is used up for now. Use your keyboard's mic key or type instead."));
-    if (!text && last !== 200) return err(L(lang, "录音转文字失败了（" + last + "），点「再提交一次」，或用输入法语音键作答", "Couldn't transcribe the recording (" + last + "). Tap resubmit, or use your keyboard's mic key."));
-    if (/^\[silence\]$/i.test(text)) text = "";
-    return json({ text });
+    const r = await transcribe(env, audio, p.mime);
+    if (r.ok) return json({ text: r.text });
+    if (r.last === 429) return err(L(lang, "今天大家练得太多，AI 免费额度暂时用完了，可以先打字作答，或用输入法语音键", "The free AI quota is used up for now. Type your answer, or use your keyboard's mic key."), 503);
+    return err(L(lang, "转文字服务这会儿很忙（" + r.last + "），录音还在，点「再提交一次」就行；也可以改为打字", "The transcription service is busy (" + r.last + "). Your recording is kept: tap Submit again, or type instead."), 503);
   }
 
   // 申请面试：给任意一道题生成个性化练习提纲（用申请项目的背景要点），不是背诵稿
