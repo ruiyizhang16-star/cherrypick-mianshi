@@ -107,6 +107,24 @@ html[lang=en] header h1{letter-spacing:.06em}
 .rdot{width:10px;height:10px;border-radius:50%;background:#c0392b;display:inline-block;animation:rp 1.2s ease-in-out infinite}
 @keyframes rp{50%{opacity:.25}}
 .rlv{flex:1;height:6px;border-radius:3px;background:var(--line);overflow:hidden}.rlv b{display:block;height:100%;width:0;background:var(--gold,#c9a46a);transition:width .15s}
+/* ===== 作答页按键 + 结果页（2026-12 优化） ===== */
+.ivst{font-size:14px;color:var(--mute);margin:6px 0 2px;line-height:1.7;min-height:1.7em}
+.ivst.warn{color:var(--warn);background:#fbf1e6;border:1px solid #ecd3b8;border-radius:12px;padding:10px 12px;text-align:start}
+#v-iv .ivbtns .pri{min-height:58px;font-size:17px;letter-spacing:.08em;box-shadow:0 10px 24px -12px rgba(0,0,0,.5)}
+#v-iv .ivbtns .talk{margin-top:4px}
+.ivalt{display:flex;gap:8px}.ivalt button{flex:1;min-height:50px;font-size:15px;background:var(--panel);padding:0 10px}
+.ivlive .recon{font-size:16px}.ivlive .rdot{width:14px;height:14px;box-shadow:0 0 0 4px rgba(192,57,43,.15)}.ivlive .rlv{height:10px;border-radius:5px}
+#ivInp{width:100%;box-sizing:border-box;font-size:16px;line-height:1.6;margin:8px 0}
+.lvbar{height:6px;border-radius:3px;background:rgba(255,255,255,.12);margin:8px auto 10px;max-width:220px;overflow:hidden}.lvbar i{display:block;height:100%;background:var(--gold2);border-radius:3px}
+.lvtag{display:inline-block;font-size:12.5px;border-radius:999px;padding:2px 12px;border:1px solid rgba(201,164,106,.55);color:var(--gold2);letter-spacing:.08em}
+.lvtag.lvLow{color:#e9b9a0;border-color:rgba(233,185,160,.5)}
+.nextc{background:#fbf6ee;border:1px solid #e8d6b6;border-inline-start:4px solid var(--gold2);border-radius:14px;padding:12px 14px;margin:0 0 6px;text-align:start}
+.nextc b{font:600 14px var(--serif);color:var(--gold);letter-spacing:.06em}.nextc p{margin:4px 0 0;font-size:15px;color:var(--ink2);line-height:1.65}
+.cnt{font:500 13px var(--sans);color:var(--gold);margin-inline-start:6px;letter-spacing:.04em}
+.fx .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.fx .row button{min-height:46px;font-size:14.5px;padding:0 10px}.fx .row input{grid-column:1/-1;width:100%;box-sizing:border-box}
+.rbar{position:sticky;bottom:0;z-index:5;background:linear-gradient(to top,var(--bg) 78%,rgba(245,241,234,0));padding:14px 0 calc(8px + env(safe-area-inset-bottom));margin-top:4px}
+.rbar .talk{margin-top:0;min-height:56px}
+.rbar2{display:flex;gap:8px}.rbar2 button{flex:1;min-height:42px;background:var(--panel);padding:0 8px;font-size:14.5px}
 /* ===== 申请面试 ===== */
 .site{display:flex;gap:4px;background:rgba(255,255,255,.07);border:1px solid rgba(201,164,106,.35);border-radius:999px;padding:4px;margin:0 0 22px;width:max-content;max-width:100%}
 .site button{background:transparent;color:#cfc6b6;min-height:38px;padding:0 16px;font-size:14px;letter-spacing:.06em;border-radius:999px}
@@ -246,8 +264,9 @@ html[lang=en] header h1{letter-spacing:.06em}
   <div class="ring" id="ivRing"><svg viewBox="0 0 120 120"><circle class="rb" cx="60" cy="60" r="54"/><circle class="rf" id="ivArc" cx="60" cy="60" r="54"/></svg><div class="rt"><b id="ivSec"></b><span id="ivSecL"></span></div></div>
   <div class="ivlive" id="ivLive"></div>
   <textarea id="ivInp" class="hide" rows="5"></textarea>
-  <div class="ivbtns"><button class="talk" id="ivGo"></button><button class="sec hide" id="ivSkip" data-t="skipPrep"></button><button class="pri hide" id="ivDone" data-t="submit"></button></div>
-  <p class="note" id="ivSt" aria-live="polite"></p>
+  <p class="ivst" id="ivSt" aria-live="polite"></p>
+  <div class="ivbtns"><button class="talk" id="ivGo"></button><button class="sec hide" id="ivSkip" data-t="skipPrep"></button><button class="pri hide" id="ivDone" data-t="submit"></button>
+   <div class="ivalt hide" id="ivAlt"><button class="sec" id="ivReRec" data-t="reRec"></button><button class="sec" id="ivType" data-t="toType"></button></div></div>
   <p class="note hide nomic"></p>
   <div id="ivOnce"></div>
  </section>
@@ -307,7 +326,7 @@ const T={zh:{
  goPrep:"开始准备（会读出题目）",goPrep2:"开始第 2 次（先准备）",tapMic:"🎤 点这里开始说",prep:"准备",answer:"作答",listening:"在听…说完可以直接点「提交」",
  inpPh:"点这里，用键盘上的🎤说英语，或者打字",textModeSt:"这台手机用键盘的 🎤 语音键作答：作答开始后点输入框说英语。",
  noSR:"这个浏览器不支持网页语音识别（国内安卓手机很常见）。<br><b>请点输入框，按输入法键盘上的 🎤 语音键说英语</b>（记得切到英文）。",retryMic:"再试一次网页语音",recMode:"网页语音识别在这台手机上用不了，<b>已自动改成「录音模式」</b>：作答时直接对着手机说，提交后 AI 把录音转成文字（几秒钟）。",toKbd:"改用键盘🎤/打字",toRec:"改回录音模式",recModeSt:"录音模式：开始作答后直接说英语，说完点「提交」。第一次会弹出麦克风权限，请点允许。",recording:"正在录音…",recHint:"直接说就行，说完点「提交」",transcribing:"正在把录音转成文字…",noVoice:"没听到你的声音，已重新开始录音，请再说一遍后提交",recStop:"■ 说完了",srSlow:"说了几秒还没出字？可能是网络连不上语音识别。",toRecNow:"改用录音模式",srFail:"这台手机的浏览器连不上语音识别服务。",switched:"已切换成键盘语音：点输入框，用键盘上的 🎤 继续说。",micDenied:"麦克风权限被拒绝了，可以在浏览器设置里打开，或者点输入框打字",
- scoring:"AI 面试官正在打分…约 5–10 秒",resubmit:"再提交一次",
+ scoring:"AI 面试官正在打分…约 5–10 秒",resubmit:"再提交一次",reRec:"🎙 重新录音",toType:"⌨️ 改为打字",scoreLater:"评分暂未完成，可重试。你的回答已保留，可以直接再提交，或修改后提交。",sttFail:"录音没能转成文字。题目和计时已保留：可以重新录音，或改为打字作答。",noVoice2:"没听清你的回答（转写结果是空的）。可以点「重新录音」再说一遍，或改为打字作答。",tooShort:"回答太短了（不到 4 个英文单词），AI 没法评分，这次不计次数。请补充后再提交。",typeHint:"在框里打字作答（也可以用输入法键盘上的 🎤），写好点「提交」。",lvTop:"很强",lvGood:"不错",lvOk:"合格",lvLow:"需加强",nextH:"下一次的重点",
  first:"第 1 次得分",compare:"两次对比",up:d=>`+${d} 分`,noUp:"这次没有涨分，看看下面还差哪一块",
  skillsH:"JD 看重的能力，讲到了吗？",metricsH:"表达数据",wpm:"语速 · 词/分钟",fill:"填充词",pause:"长停顿 > 3 秒",wpmRef:"参考 120–160",fillRef:f=>f||"um / like / you know",pauseRef:"越少越好",
  metricsNote:"只给参考，不计入总分。语音识别有时会自动去掉 um / uh，所以真实次数可能更多；打字作答时语速不准。",
@@ -364,7 +383,7 @@ const T={zh:{
  goPrep:"Start prep (question is read aloud)",goPrep2:"Start second try",tapMic:"🎤 Tap to start speaking",prep:"PREP",answer:"ANSWER",listening:"Listening… tap Submit when you're done",
  inpPh:"Tap here and use your keyboard 🎤 to speak, or type",textModeSt:"Use your keyboard's 🎤 key: when the answer timer starts, tap the box and speak.",
  noSR:"This browser can't do web speech recognition (common on Android phones in China).<br><b>Tap the text box and use the 🎤 key on your keyboard</b> (switch it to English).",retryMic:"Try web speech again",recMode:"Web speech recognition doesn't work on this phone, <b>so we switched to Recording mode</b>: just speak when the answer timer starts. After you submit, AI turns the recording into text (a few seconds).",toKbd:"Use keyboard 🎤 / typing",toRec:"Back to recording mode",recModeSt:"Recording mode: speak when the answer timer starts, then tap Submit. Allow microphone access the first time.",recording:"Recording…",recHint:"Just talk, then tap Submit",transcribing:"Turning your recording into text…",noVoice:"We didn't hear anything, so recording restarted. Say it again, then submit.",recStop:"■ Done",srSlow:"No words showing up? The speech service may be blocked on this network.",toRecNow:"Switch to recording mode",srFail:"This browser can't reach the speech service.",switched:"Switched to keyboard voice: tap the box and keep talking with 🎤.",micDenied:"Microphone permission was denied. Allow it in browser settings, or type in the box.",
- scoring:"The AI interviewer is scoring… about 5–10 seconds",resubmit:"Submit again",
+ scoring:"The AI interviewer is scoring… about 5–10 seconds",resubmit:"Submit again",reRec:"🎙 Record again",toType:"⌨️ Type instead",scoreLater:"Scoring isn't finished yet. Please try again. Your answer is kept: submit it again as is, or edit it first.",sttFail:"We couldn't turn the recording into text. Your question and time are kept: record again, or type your answer.",noVoice2:"We didn't catch your answer (the transcript was empty). Tap “Record again”, or type your answer instead.",tooShort:"That answer is too short (under 4 English words) for the AI to score. This attempt isn't counted. Add more, then submit.",typeHint:"Type your answer in the box (or use the 🎤 key on your keyboard), then tap Submit.",lvTop:"Excellent",lvGood:"Good",lvOk:"OK",lvLow:"Needs work",nextH:"Focus for next time",
  first:"First try",compare:"Before → after",up:d=>`+${d}`,noUp:"No gain this time. See what's still missing below.",
  skillsH:"Did you show what the JD asks for?",metricsH:"Delivery",wpm:"Pace · words/min",fill:"Filler words",pause:"Pauses > 3s",wpmRef:"Aim for 120–160",fillRef:f=>f||"um / like / you know",pauseRef:"Fewer is better",
  metricsNote:"For reference only, not part of your score. Speech recognition sometimes drops um / uh, so the real count may be higher. Pace isn't accurate if you typed.",
@@ -661,7 +680,7 @@ function ivScreen(keep){
  if(keep&&iv.phase!=="ready")return;
  $("#ivLive").textContent="";$("#ivInp").value="";$("#ivInp").classList.add("hide");$("#ivLive").classList.toggle("hide",isText()&&!useRec());
  $("#ivGo").textContent=round===2?t("goPrep2"):t("goPrep");$("#ivGo").classList.remove("hide");
- $("#ivSkip").classList.add("hide");$("#ivDone").classList.add("hide");$("#ivDone").textContent=t("submit");$("#ivSt").textContent=useRec()?t("recModeSt"):isText()?t("textModeSt"):"";
+ $("#ivSkip").classList.add("hide");$("#ivDone").classList.add("hide");$("#ivDone").textContent=t("submit");$("#ivAlt").classList.add("hide");$("#ivSt").classList.remove("warn");$("#ivSt").textContent=useRec()?t("recModeSt"):isText()?t("textModeSt"):"";
  ring(it.prep,it.prep,it.mode==="live"?t("listenQ"):t("prep"));$("#ivRing").className="ring";
 }
 function ring(left,total,label){$("#ivSec").textContent=left;$("#ivSecL").textContent=label;$("#ivArc").style.strokeDashoffset=339.3*(1-left/total)}
@@ -673,9 +692,10 @@ function ivAnswer(){
  iv.phase="answer";iv.t0=Date.now();iv.lastAct=0;iv.pauses=0;if(SS)SS.cancel();
  $("#ivSkip").classList.add("hide");$("#ivDone").classList.remove("hide");$("#ivRing").className="ring ans";
  tick(iv.it.secs,t("answer"),ivSubmit);
- if(useRec()){recBegin();return}
- if(isText()){$("#ivInp").classList.remove("hide");$("#ivInp").focus();return}
+ if(useRec()){recBegin().then(()=>{if(iv.phase==="answer")altShow()});altShow();return}
+ if(isText()){$("#ivInp").classList.remove("hide");$("#ivInp").focus();altShow();return}
  if(!recStart()){$("#ivGo").textContent=t("tapMic");$("#ivGo").classList.remove("hide")}
+ altShow();
 }
 // 长停顿：说话（或输入）之间超过 3 秒算一次
 function activity(){const n=Date.now();if(iv.lastAct&&n-iv.lastAct>3000)iv.pauses++;iv.lastAct=n}
@@ -712,26 +732,61 @@ function fillers(text){
   else if(x==="basically")add("basically")}
  return c;
 }
+// 作答中/出错后的两个备选按钮：重新录音、改为打字
+function altShow(){const typing=!$("#ivInp").classList.contains("hide");$("#ivAlt").classList.remove("hide");$("#ivReRec").classList.toggle("hide",!(useRec()||!isText()));$("#ivType").classList.toggle("hide",typing)}
+// 录音/转写/评分失败：留在这道题，不扣次数；keep=要保留的回答（放进可编辑的输入框）
+function ivRecover(msg,keep){
+ clearInterval(ivTimer);recStop();iv.phase="answer";
+ const L=$("#ivLive");if(L.querySelector(".recon"))L.textContent=iv.text.trim();
+ if(keep!=null&&keep!==""){const i=$("#ivInp");i.value=keep;i.classList.remove("hide");$("#ivLive").classList.add("hide")}
+ $("#ivGo").classList.add("hide");$("#ivSkip").classList.add("hide");$("#ivDone").classList.remove("hide");$("#ivDone").textContent=t("resubmit");
+ const st=$("#ivSt");st.textContent=msg;st.classList.add("warn");altShow();
+}
+$("#ivReRec").onclick=()=>{if(!iv||iv.phase!=="answer")return;recKill();recStop();iv.blob=null;iv.heard=null;iv.text="";
+ const i=$("#ivInp");i.value="";i.classList.add("hide");$("#ivSt").classList.remove("warn");$("#ivDone").textContent=t("submit");
+ if(useRec())recBegin();else{$("#ivLive").textContent="";$("#ivLive").classList.remove("hide");recStart()}altShow()};
+$("#ivType").onclick=()=>{if(!iv||iv.phase!=="answer")return;recKill();recStop();iv.blob=null;
+ $("#ivLive").classList.add("hide");const i=$("#ivInp");i.value=i.value.trim()||iv.text.trim();i.classList.remove("hide");i.focus();
+ const st=$("#ivSt");st.classList.remove("warn");st.textContent=t("typeHint");altShow()};
+// 评分结果必须带齐报告要用的字段，才算「评分完成」
+function reportGap(j){
+ if(!j||typeof j!=="object")return"empty";
+ if(typeof j.score!=="number"||!Number.isFinite(j.score)||j.score<0||j.score>10)return"score";
+ if(!Array.isArray(j.fix))return"fix";
+ if(!j.rubric||typeof j.rubric!=="object")return"rubric";
+ if(!j.notes||typeof j.notes!=="object")return"notes";
+ if(j.skills!=null&&!Array.isArray(j.skills))return"skills";
+ if(!j.fix.length&&!j.next_zh&&!j.good_zh)return"feedback";
+ return"";
+}
 async function ivSubmit(){
- if(iv.phase!=="answer")return;iv.phase="scoring";clearInterval(ivTimer);recStop();
+ if(iv.phase!=="answer")return;iv.phase="scoring";clearInterval(ivTimer);recStop();$("#ivSt").classList.remove("warn");$("#ivAlt").classList.add("hide");
  await new Promise(r=>setTimeout(r,600));
  if(iv.mr){const m=iv.mr;iv.mr=null;iv.blob=await m.finish()}
  if(iv.blob&&!iv.heard){$("#ivDone").classList.add("hide");$("#ivSt").textContent=t("transcribing");
-  try{const h=await stt(iv.blob);if(!h){iv.blob=null;iv.phase="answer";$("#ivDone").classList.remove("hide");$("#ivDone").textContent=t("resubmit");const nd=RD.err==="NoData";recBegin().then(()=>{$("#ivSt").textContent=t("noVoice");if(nd)recFail($("#ivSt"),{name:"NoData"})});return}
-   iv.heard=h;iv.text=(iv.text+" "+h).trim();$("#ivLive").textContent=iv.text}
-  catch(e){$("#ivSt").textContent=e.message;iv.phase="answer";$("#ivDone").classList.remove("hide");$("#ivDone").textContent=t("resubmit");return}}
+  let h;
+  try{h=await stt(iv.blob)}
+  catch(e){return ivRecover(t("sttFail")+(e&&e.message?"（"+e.message+"）":""),iv.text.trim())} // 保留录音：直接「再提交一次」会重新转写
+  if(!h){iv.blob=null;const nd=RD.err==="NoData";ivRecover(t("noVoice2"),iv.text.trim());if(nd)recFail($("#ivSt"),{name:"NoData"});return}
+  iv.heard=h;iv.text=(iv.text+" "+h).trim();$("#ivLive").textContent=iv.text}
  const answer=(!$("#ivInp").classList.contains("hide")?$("#ivInp").value:iv.text).trim()||iv.text.trim();
- if(!answer){iv.phase="answer";$("#ivDone").classList.remove("hide");$("#ivDone").textContent=t("resubmit");$("#ivInp").classList.remove("hide");const mb=$("#ivSt .mtbox");$("#ivSt").textContent=lang==="en"?"No answer yet. Speak or type it in the box, then submit.":"还没有回答内容：请录音或在输入框里写下回答，再提交。";if(mb)$("#ivSt").append(mb);return}
- const secs=Math.max(5,Math.min(iv.it.secs,(Date.now()-iv.t0)/1000)),nw=answer.split(/\s+/).filter(Boolean).length,fc=fillers(answer);
+ if(!answer)return ivRecover(lang==="en"?"No answer yet. Record again, or type it in the box, then submit.":"还没有回答内容：请重新录音，或改为打字作答，再提交。");
+ const nw=answer.split(/\s+/).filter(Boolean).length;
+ if(nw<4)return ivRecover(t("tooShort"),answer);
+ const secs=Math.max(5,Math.min(iv.it.secs,(Date.now()-iv.t0)/1000)),fc=fillers(answer);
  iv.metrics={wpm:Math.round(nw/secs*60),fill:Object.values(fc).reduce((a,b)=>a+b,0),fillList:Object.entries(fc).map(([k,v])=>`${k} ×${v}`).join(" · "),pauses:iv.pauses||0,typed:isText()&&!iv.recUsed};
  $("#ivDone").classList.add("hide");$("#ivGo").classList.add("hide");
  if(iv.mock){iv.phase="done";return mockNext(answer,iv.metrics)}
  $("#ivSt").textContent=t("scoring");
- try{const it=iv.it;
+ const it=iv.it,key=iv.round===1?"r1":"r2",old=iv[key];
+ try{
   const j=await scoreCall(it,iv.round,answer,iv.round===2&&iv.r1?{answer:iv.r1.answer,score:iv.r1.score}:null);
-  j.answer=answer;j.metrics=iv.metrics;D.hist.unshift({key:it.key,title:it.title,round:iv.round,score:j.score,at:Date.now()});
-  if(iv.round===1){iv.r1=j;D.runs++}else iv.r2=j;ivReport();
- }catch(e){$("#ivSt").textContent=e.message;iv.phase="answer";$("#ivDone").classList.remove("hide");$("#ivDone").textContent=t("resubmit")}
+  j.answer=answer;j.metrics=iv.metrics;
+  iv[key]=j;ivReport(); // 先确认报告能完整生成
+ }catch(e){iv[key]=old;if(current!=="iv")show("iv");const why=e&&!e.incomplete&&e.message&&!/评分暂未完成|Scoring isn't finished/.test(e.message)?"（"+e.message+"）":"";return ivRecover(t("scoreLater")+why,answer)}
+ // 报告已生成，再记历史、加完成次数
+ D.hist.unshift({key:it.key,title:it.title,round:iv.round,score:iv[key].score,at:Date.now()});
+ if(iv.round===1)D.runs++;
 }
 
 // ===== 结果页 =====
@@ -739,26 +794,28 @@ function tiles(cls,items){return`<div class="${cls}">${items.map(x=>`<div class=
 function fixHtml(f,i){return`<div class="fx" data-i="${i}"><span class="no">0${i+1}</span><div class="q">${esc(f.quote)}</div><div class="h">${t("hint")}${esc(f.hint_zh)}</div>
  <div class="row">${isText()&&!useRec()?`<input placeholder="${t("redoIn")}" data-in><button class="sec" data-send>${t("send")}</button>`:`<button class="pri" data-mic>${t("redo")}</button>`}<button class="sec" data-peek>${t("peek")}</button></div><div class="res"></div></div>`}
 function ivReport(){
- const two=iv.round===2,r=two?iv.r2:iv.r1,d=two?iv.r2.score-iv.r1.score:0,R=D.rubs[iv.it.rub],m=r.metrics||{};
+ const two=iv.round===2,r=two?iv.r2:iv.r1,d=two?iv.r2.score-iv.r1.score:0,R=D.rubs[iv.it.rub],m=r.metrics||{},fix=Array.isArray(r.fix)?r.fix:[];
  const rub=R.items.map(x=>({y:r.rubric&&r.rubric[x.k],l:lang==="en"?x.le:x.l,d:lang==="en"?x.de:x.d,note:(r.notes&&r.notes[x.k])||""}));
- const sk=(r.skills||[]).map(x=>({y:x.y,l:lang==="en"?x.en:(x.zh||x.en),d:lang==="zh"&&x.zh?x.en:"",note:x.note}));
+ const sk=(Array.isArray(r.skills)?r.skills:[]).map(x=>({y:x.y,l:lang==="en"?x.en:(x.zh||x.en),d:lang==="zh"&&x.zh?x.en:"",note:x.note}));
+ const sc=r.score,lv=sc>=9?"lvTop":sc>=7?"lvGood":sc>=5?"lvOk":"lvLow",got=rub.filter(x=>x.y).length;
  $("#v-ivr").innerHTML=`<div class="ivhero"><div class="lab">${esc(tt(iv.it.title))} · ${two?t("compare"):t("first")}</div>
-  <div class="big2">${two?`${iv.r1.score}<span class="arrow">→</span>${iv.r2.score}`:r.score}<small> /10</small></div>${two?(d>0?`<span class="up">${t("up",d)}</span>`:`<p>${t("noUp")}</p>`):""}
+  <div class="big2">${two?`${iv.r1.score}<span class="arrow">→</span>${iv.r2.score}`:sc}<small> /10</small></div>
+  <div class="lvbar" aria-hidden="true"><i style="width:${sc*10}%"></i></div><span class="lvtag ${lv}">${t(lv)}</span>${two?(d>0?` <span class="up">${t("up",d)}</span>`:`<p>${t("noUp")}</p>`):""}
   ${r.good_zh?`<p>${esc(r.good_zh)}</p>`:""}</div>
+  ${r.next_zh?`<div class="nextc"><b>${t("nextH")}</b><p>${esc(r.next_zh)}</p></div>`:""}
+  ${fix.length?`<h3>${two?t("fixH2"):t("fixH")}</h3>${fix.map(fixHtml).join("")}`:""}
+  <h3>${t("rubH")} <span class="cnt">${got}/${rub.length}</span></h3><p class="src">${esc(tt(R.src))}</p>${tiles("rub",rub)}
   ${sk.length?`<h3>${t("skillsH")}</h3>${tiles("skr",sk)}`:""}
   <h3>${t("metricsH")}</h3><div class="mt"><div><b>${m.wpm??"–"}</b><span>${t("wpm")}</span><em>${t("wpmRef")}</em></div><div><b>${m.fill??"–"}</b><span>${t("fill")}</span><em>${esc(t("fillRef",m.fillList))}</em></div><div><b>${m.pauses??"–"}</b><span>${t("pause")}</span><em>${t("pauseRef")}</em></div></div>
   <p class="note" style="margin:4px 0 0">${t("metricsNote")}</p>
-  <h3>${t("rubH")}</h3><p class="src">${esc(tt(R.src))}</p>${tiles("rub",rub)}
-  ${r.fix.length?`<h3>${two?t("fixH2"):t("fixH")}</h3>${r.fix.map(fixHtml).join("")}`:""}
-  ${r.next_zh?`<p class="note">${t("nextL")}${esc(r.next_zh)}</p>`:""}
   ${r.fu?`<div class="fu"><div class="lab">${t("fuLab")}</div><h3>${esc(r.fu.en)}</h3>${lang==="zh"&&r.fu.zh?`<p>${esc(r.fu.zh)}</p>`:`<p>${t("fuP")}</p>`}${lang==="zh"?`<p>${t("fuP")}</p>`:""}<button class="pri" id="ivFu">${t("fuBtn")}</button></div>`:""}
   ${iv.it.mode?`<h3>${t("olS")}</h3><div id="ivOl">${iv.it.ol?olHtml(iv.it.ol):`<button class="sec" id="ivOlGo">${t("olGen")}</button>`}</div>`:""}
-  <div class="ivbtns" style="margin-top:14px">${two?`<button class="talk" id="ivShare">${t("share")}</button>`:`<button class="talk" id="ivAgain">${t("again",iv.it.secs)}</button>`}
-  <div class="row" style="justify-content:center">${iv.from==="mock"?`<button class="sec" id="ivMock">${t("mockBack")}</button>`:`<button class="sec" id="ivNew">${t("newQ")}</button>`}${iv.from==="job"?`<button class="sec" id="ivList">${t("backList")}</button>`:""}<button class="sec" id="ivHome">${t("home")}</button></div></div>
-  <p class="note" style="text-align:center">${t("savedBook")}</p>`;
+  <p class="note" style="text-align:center;margin-top:18px">${t("savedBook")}</p>
+  <div class="ivbtns rbar">${two?`<button class="talk" id="ivShare">${t("share")}</button>`:`<button class="talk" id="ivAgain">${t("again",iv.it.secs)}</button>`}
+  <div class="rbar2">${iv.from==="mock"?`<button class="sec" id="ivMock">${t("mockBack")}</button>`:`<button class="sec" id="ivNew">${t("newQ")}</button>`}${iv.from==="job"?`<button class="sec" id="ivList">${t("backList")}</button>`:""}<button class="sec" id="ivHome">${t("home")}</button></div></div>`;
  show("ivr");iv.phase="report";$("#v-iv").classList.remove("kira");
  $("#v-ivr").querySelectorAll(".rub div,.skr div").forEach(d=>{const tg=()=>{d.classList.toggle("open");d.setAttribute("aria-expanded",d.classList.contains("open"))};d.onclick=tg;d.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();tg()}}});
- $("#v-ivr").querySelectorAll(".fx").forEach(el=>{const f=r.fix[+el.dataset.i],res=el.querySelector(".res");
+ $("#v-ivr").querySelectorAll(".fx").forEach(el=>{const f=fix[+el.dataset.i],res=el.querySelector(".res");
   const send=async x=>{res.textContent=t("checkFix");try{const j=await api("/api/iv/fix",{title:tt(iv.it.title),quote:f.quote,hint_zh:f.hint_zh,better:f.better,meaning_zh:f.meaning_zh,text:x});
    res.innerHTML=(x?(j.fixed?`<span class="ok">${t("fixedOk")}</span> `:t("tryAgain")):"")+esc(j.comment_zh)+`<div style="margin-top:4px">${t("ref")}<b>${esc(j.better)}</b></div>`;if(j.fixed)el.classList.add("ok");say(j.better)}catch(e){res.textContent=e.message}};
   el.querySelector("[data-peek]").onclick=()=>send("");
@@ -893,7 +950,7 @@ function kiraMock(){
 }
 function mockNext(answer,metrics){
  const M=iv.mock,it=iv.it,r={it,answer,metrics,score:null,err:""};M.res.push(r);
- const run=()=>{r.err="";r.p=scoreCall(it,1,answer,null).then(j=>{j.answer=answer;j.metrics=metrics;r.score=j.score;r.j=j;D.hist.unshift({key:it.key,title:it.title,round:1,score:j.score,at:Date.now()});D.runs++}).catch(e=>{r.err=e.message}).finally(()=>{if(current==="ivr"&&iv&&iv.phase==="msum")mockSummary()})};
+ const run=()=>{r.err="";r.p=scoreCall(it,1,answer,null).then(j=>{j.answer=answer;j.metrics=metrics;r.j=j;r.score=j.score;D.hist.unshift({key:it.key,title:it.title,round:1,score:j.score,at:Date.now()});D.runs++}).catch(e=>{r.err=e.incomplete?t("scoreLater"):e.message}).finally(()=>{if(current==="ivr"&&iv&&iv.phase==="msum")mockSummary()})};
  r.run=run;run();M.i++;
  if(M.i<M.list.length){ivOpen(M.list[M.i],false,M)}else{iv={mock:M,phase:"msum",it};mockSummary()}
 }
@@ -950,7 +1007,11 @@ function drawApAha(desc){
  ${desc?`<div class="jdq">${shown}</div>`:""}`;
 }
 $("#aDone").onclick=async()=>{const j=apNew.job,d=$("#aDate").value;if(d){try{const r=await api("/api/iv/job",{op:"date",id:j.id,date:d});j.date=r.job.date}catch(e){}}openProg(j)};
-function scoreCall(it,round,answer,prev){return api("/api/iv/score",{sc:it.sc,track:it.track,job:it.job,field:it.field,qi:it.qi,mode:it.mode,reg:it.reg,en:it.sc==="fu"?it.en:undefined,zh:it.sc==="fu"?it.zh:undefined,round,answer,prev})}
+async function scoreCall(it,round,answer,prev){
+ const j=await api("/api/iv/score",{sc:it.sc,track:it.track,job:it.job,field:it.field,qi:it.qi,mode:it.mode,reg:it.reg,en:it.sc==="fu"?it.en:undefined,zh:it.sc==="fu"?it.zh:undefined,round,answer,prev});
+ const gap=reportGap(j);if(gap){const e=new Error(t("scoreLater"));e.incomplete=gap;throw e}
+ return j;
+}
 
 // ===== 我的 =====
 function me(){

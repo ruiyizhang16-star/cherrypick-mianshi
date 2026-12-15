@@ -470,10 +470,10 @@ O: <point 1>; <point 2>; <point 3> | <reminder>` }], 0.4);
     const R = ALLRUB[Q.rub].items, SK = Q.skills || [];
     const answer = s(p.answer, 3000).trim();
     const words = answer.split(/\s+/).filter(Boolean).length;
+    // 空转写 / 太短：不打分、不记历史、不扣次数，让学员留在这道题重录或打字
+    if (words < 4) return err(L(lang, "回答太短了（不到 4 个英文单词），AI 没法评分，这次不计次数。请重新录音或改为打字后再提交。", "That answer is too short (under 4 English words) to score. This attempt isn't counted. Record again or type your answer, then submit."));
     let r;
-    if (words < 4) {
-      r = { score: words ? 1 : 0, rubric: {}, notes: {}, skills: {}, snotes: {}, good_zh: "", fix: [], next_zh: L(lang, "这次几乎没有说出内容。先用中文想好 3 个要点，再用英文一句一句说出来。", "You barely said anything this time. Jot down 3 points first, then say them one sentence at a time.") };
-    } else {
+    {
       const prev = round === 2 && p.prev ? `\nTheir FIRST attempt (scored ${+p.prev.score || 0}/10) was: "${s(p.prev.answer, 2000)}"\nScore the new attempt on exactly the same scale, independently and honestly. If it really is better, the score should show it; if not, do not inflate it.` : "";
       const skl = SK.length ? `\nThe ${Q.ap ? "program" : "job description"} stresses these ${Q.ap ? "qualities" : "abilities"}: ${SK.map((x, i) => `${i + 1}. ${x.en}`).join("; ")}. Check whether the answer gives concrete evidence of each.` : "";
       const RG = Q.ap ? (AP_REG[Q.reg] || AP_REG.hk) : null, fu = Q.ap && Q.mode === "live";
@@ -518,7 +518,6 @@ NEXT: <one short sentence: the single most important thing to do in the next att
         snotes: Object.fromEntries(SK.map((x, i) => ["s" + (i + 1), o["SNOTE" + (i + 1)] || ""])),
         fix: [1, 2, 3].map((i) => ({ quote: (o["Q" + i] || "").replace(/^["“]|["”]$/g, ""), hint_zh: o["HINT" + i], better: o["BETTER" + i], meaning_zh: o["MEANING" + i] })),
         fu: fu && o.FOLLOWUP ? (([en, z]) => ({ en: s(en, 300), zh: zh(z, 200) }))(String(o.FOLLOWUP).split("|").map((y) => y.trim())) : null };
-      await addTurn(env, code);
     }
     const score = Math.max(0, Math.min(10, Math.round(+r.score || 0)));
     const fix = (Array.isArray(r.fix) ? r.fix : []).slice(0, 3).map((f) => ({ quote: s(f.quote, 300), hint_zh: zh(f.hint_zh, 200) || L(lang, "先自己想想这句哪里可以说得更地道，再点「看参考说法」", "Think about how to say this more naturally, then tap “Show a better version”."), better: s(f.better, 400), meaning_zh: zh(f.meaning_zh, 200) })).filter((f) => f.quote && f.better);
@@ -527,6 +526,9 @@ NEXT: <one short sentence: the single most important thing to do in the next att
       ? L(lang, `讲到了「${d}」。想更好：说得更具体，比如 ${e}`, `You covered ${de}. To make it stronger, be more specific, e.g. "${e}"`)
       : L(lang, `这一块还没讲到：${d}。可以这样说：${e}`, `Missing: ${de}. You could say: "${e}"`))]));
     const skills = SK.map((x, i) => { const k = "s" + (i + 1), y = !!(r.skills && r.skills[k]); return { en: x.en, zh: x.zh, y, note: zh(r.snotes && r.snotes[k], 260) || (y ? L(lang, `体现了「${x.zh || x.en}」，再加一个数字会更有说服力。`, `You showed ${x.en}. Add a number to make it more convincing.`) : L(lang, `还没体现${Q.ap ? "项目" : " JD "}看重的「${x.zh || x.en}」。挑一段最能证明它的经历，用一句话讲清你做了什么、结果如何。`, `You haven't shown "${x.en}" yet. Pick one experience that proves it and say what you did and the result in one sentence.`)) }; });
+    // 报告要用的字段（分数、改句、点评）不齐 = 评分没完成：不记历史、不扣次数，让学员重试
+    if (!Number.isFinite(+r.score) || !fix.length || !(r.good_zh || r.next_zh)) return err(L(lang, "评分暂未完成，可重试。你的回答已保留。", "Scoring isn't finished yet. Please try again. Your answer is kept."), 502);
+    await addTurn(env, code);
     await env.DB.prepare("INSERT INTO iv_runs (code, sc, round, score, at, data) VALUES (?,?,?,?,?,?)").bind(code, s(p.sc, 10), round, score, now, JSON.stringify({ key: Q.key, title: Q.title, qi: +p.qi || 0, words })).run();
     const fu = r.fu && r.fu.en && r.fu.en.length > 8 ? r.fu : null;
     return json({ score, rubric, notes, skills, good_zh: zh(r.good_zh, 240), fix, next_zh: zh(r.next_zh, 240), fu, m: r._m || "" });
