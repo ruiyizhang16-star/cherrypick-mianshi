@@ -59,6 +59,7 @@ Q4: How would you design an A/B test for our onboarding flow? | 你会怎样为�
 Q5: What would you do if the test result was flat? | 如果实验结果没有差异，你会怎么做？`;
 http.createServer((req,res)=>{let b='';req.on('data',d=>b+=d);req.on('end',()=>{
  const m=mode();fs.appendFileSync('/tmp/mock_log.txt',req.url+' '+b.length+'\n');
+ if(req.url.startsWith('/emails')){fs.writeFileSync('/tmp/last_mail.json',b);res.writeHead(m.mail_fail?500:200,{'content-type':'application/json'});return res.end('{"id":"m1"}')}
  const send=t=>{res.writeHead(200,{'content-type':'application/json'});res.end(JSON.stringify(req.url.includes(':generateContent')?{candidates:[{content:{parts:[{text:t}]}}]}:{choices:[{message:{content:t}}]}))};
  if(b.includes('Seven questions'))return send(PROG);
  if(b.includes('Pick the 3 abilities'))return send(JD);
