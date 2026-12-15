@@ -305,7 +305,7 @@ const AP_FMAP={biz:"biz",eng:"stem",soc:"media",edu:"edu"};
 // 项目搜索的别名：学校中英文简称、常见专业缩写
 const SCH={HKU:"香港大学 港大 hku",CUHK:"香港中文大学 港中文 中大 cuhk",HKUST:"香港科技大学 港科大 科大 hkust ust",PolyU:"香港理工大学 理大 polyu",NUS:"新加坡国立大学 新国大 国大 nus",NTU:"南洋理工大学 南洋理工 南大 ntu",Imperial:"帝国理工 帝国理工学院 imperial ic"};
 const PAL={cs:["computer","计算机"],ds:["data science","数据科学"],ba:["business analytics","商业分析"],fin:["finance","金融"],mkt:["marketing","营销"],acc:["accounting","accountancy","会计"],ee:["electrical","电子","电机"],econ:["economics","经济"],tesol:["tesol","linguistics","语言学","英语教学"],law:["laws","法学"],mpa:["public administration","公共行政"],psy:["psychology","心理"],mim:["management","管理"],mgmt:["management","管理"],design:["design","设计"],civil:["civil","土木"],media:["media","传播","新媒体"],comm:["communication","传播"]};
-const JOB_TMAP={"job-ib":"fin","job-big4":"fin","job-da":"data","job-swe":"swe","job-pm":"data","job-mkt":"mkt"};
+const JOB_TMAP={"job-ib":"fin","job-big4":"fin","job-bank":"fin","job-fpa":"fin","job-da":"data","job-ds":"data","job-swe":"swe","job-pm":"data","job-mkt":"mkt","job-ops":"mkt","job-mt":"mkt","job-sales":"mkt"};
 function bankItem(F,qi,mode,reg){
  const q=F.qs[qi],ap=F.line==="ap",ty=Y.ty[F.line][q[2]]||Y.ty[F.line][ap?"o":"g"];mode=ap?(mode||apMode()):"";reg=reg||apReg();
  const sc=ap?"bka":"bkj";
@@ -468,7 +468,7 @@ function fieldView(F){
  LIST=[];const ap=F.line==="ap",seen=LS.get("yp_seen_"+F.id);LS.set("yp_seen_"+F.id,"1");
  const by={};F.qs.forEach((q,i)=>(by[q[2]]=by[q[2]]||[]).push(i));
  let h=`<p class="kick"><a href="#/home/${F.line}">${LN[F.line]}</a> / ${esc(Y.cats[F.line].find(c=>c[0]===F.cat)[1])}</p><div class="vh"><h1>${esc(F.name)}</h1></div><p class="note">${esc(F.who)}</p>
- <details class="law" ${seen?"":"open"}><summary>面经规律和常见坑</summary><p class="note" style="margin-top:0">${esc(F.fmt)}</p><ul>${F.laws.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><ul class="tr" style="margin-top:12px">${F.traps.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></details>`;
+ ${F.co?`<details class="law" open><summary>面试流程（官方和公开报道，${esc(Y.coChk||"")} 核对）</summary><ol class="costep-app">${F.steps.map(x=>`<li>${esc(x)}</li>`).join("")}</ol><ul class="cosrc">${F.src.map(([t,u,k])=>`<li><span class="srck">${esc(k)}</span><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join("")}</ul></details>`:""}<details class="law" ${seen||F.co?"":"open"}><summary>${F.co?"考察重点和常见坑":"面经规律和常见坑"}</summary><p class="note" style="margin-top:0">${esc(F.fmt)}</p><ul>${F.laws.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><ul class="tr" style="margin-top:12px">${F.traps.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></details>`;
  if(ap){const R=REG(apReg());h+=`<p class="note" style="margin:14px 0 0">当前模式：${apMode()==="kira"?`Kira 机面 · ${esc(R.t[0])} · 准备 ${R.kp} 秒、作答 ${R.ks} 秒`:"真人面 · 答完会追问"}（在「练习」首页切换）</p>`}
  if(ap){const ps=Y.progs.filter(P=>P.fid===F.id);if(ps.length)h+=`<details class="law"><summary>这个方向的热门项目（${ps.length} 个）：选一个出定制题</summary><div class="hits" style="margin:10px 0 0">${ps.map(P=>`<a class="hit" href="#/new/ap/${P.id}"><b>${esc(P.sz)} · ${esc(P.zh)}</b><span lang="en">${esc(P.name)} · ${esc(P.dur)}</span></a>`).join("")}</div></details>`}
  h+=Object.entries(by).map(([ty,is])=>`<p class="qty">${esc(Y.tyn[ty]||ty)}</p><div>${is.map(i=>qRow(bankItem(F,i))).join("")}</div>`).join("");
@@ -526,7 +526,7 @@ function newProg(pre){
   catch(er){msgIn($("#pMsg"),er.message);$("#pGo").disabled=false;$("#pLoad").classList.add("hide")}};
 }
 function newJD(){
- const fs=Y.bank.filter(f=>f.line==="job"&&f.cat!=="core");
+ const fs=Y.bank.filter(f=>f.line==="job"&&f.cat!=="core"&&!f.co);
  setView(`<p class="kick"><a href="#/home/job">求职面</a> / 添加目标岗位</p><div class="vh"><h1>添加目标岗位</h1></div><p class="note">从 LinkedIn、Handshake 或公司官网复制整段 JD（职责和要求都要），AI 标出这个岗位最看重的 3 个能力，并出 5 道定制题。JD 原文不保存。</p>
  <form class="form" id="jf" style="margin-top:16px">
   <label>岗位方向<select class="inp" id="jField">${fs.map(f=>`<option value="${f.id}">${esc(f.name)}</option>`).join("")}</select></label>

@@ -179,3 +179,8 @@ mark[data-n]::after{content:attr(data-n);position:relative;top:-.7em;margin-left
 @media (max-width:640px){.progs li{flex-direction:column;align-items:flex-start;gap:8px}}
 
 .pubback{padding-top:14px}.pubback a{font-size:15px;font-weight:600;color:var(--ink);text-decoration:none;display:inline-block;padding:6px 0}.pubback a:hover{color:var(--cherry)}
+/* 企业专题：流程和来源 */
+.flow.costeps{grid-template-columns:1fr}.flow.costeps li{flex-direction:row;gap:16px;border-bottom:1px solid var(--rule2);padding:14px 0}.flow.costeps li::before{font-size:26px;min-width:28px}.flow.costeps li span{padding-left:0;flex-basis:auto}
+.cosrc{list-style:none;padding:0;margin:12px 0 0}.cosrc li{padding:10px 0;border-bottom:1px solid var(--rule2);display:flex;gap:12px;align-items:baseline;font-size:14.5px}.cosrc a{color:inherit;text-underline-offset:3px}
+.srck{font-size:12px;border:1px solid var(--rule2);padding:1px 8px;border-radius:99px;color:var(--ink2);white-space:nowrap}
+.costep-app{margin:8px 0 0;padding-left:20px}.costep-app li{margin:6px 0}

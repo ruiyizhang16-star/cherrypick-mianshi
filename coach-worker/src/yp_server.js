@@ -437,6 +437,9 @@ function ypPage(url, { title, desc, path, body, active, ld }) {
 ${(ld || []).map((x) => `<script type="application/ld+json">${JSON.stringify(x).replace(/</g, "\\u003c")}</script>`).join("")}
 <style>${YP_CSS}</style></head><body class="pub">${ypNav(active)}<main id="main">${path && path !== "/" ? `<div class="wrap pubback"><a href="/" data-back>‹ 返回</a></div>` : ""}${body}</main>${ypFoot()}<script>${OLD_JS}</script></body></html>`, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=600" } });
 }
+// 企业专题：官方流程 + 来源（steps 只写能查到出处的内容）
+const coBlock = (F) => F.co ? `<section class="wrap band"><h2 class="h2">面试流程（官方和公开报道）</h2><ol class="flow small costeps">${F.steps.map((x) => `<li><span>${H(x)}</span></li>`).join("")}</ol><p class="sub">整理自下方来源，${YP_CO_CHK} 核对。公司每年会调整流程，以官网和邮件通知为准。</p></section>` : "";
+const coSrc = (F) => F.co ? `<section class="wrap band"><h2 class="h2">来源</h2><ul class="cosrc">${F.src.map(([t, u, k]) => `<li><span class="srck">${H(k)}</span><a href="${H(u)}" rel="nofollow noopener" target="_blank">${H(t)}</a></li>`).join("")}</ul><p class="sub">「面经」是个人分享，只代表当时某个岗位的经历；标了年份的旧面经仅供参考。</p></section>` : "";
 // 以前用兑换码练过、还没注册账号的学员：首页顶部提示可以继续用旧版，或注册后把码兑换进来
 const OLD_JS = `document.addEventListener("click",e=>{const a=e.target.closest("[data-back]");if(a&&document.referrer.indexOf(location.origin)===0&&history.length>1){e.preventDefault();history.back()}});(()=>{try{const L=localStorage;if(L.getItem("yp_tok"))return;if(!Object.keys(L).some(k=>k==="code"||/^code_/.test(k)&&L.getItem(k)))return;const d=document.createElement("div");d.className="oldbar";d.innerHTML='<div class="wrap">你之前用兑换码练过。可以<a href="/classic">继续用旧版</a>，或<a href="/app#/signup">注册账号</a>后在「我的」里兑换，练习记录会一起转过来。</div>';document.body.prepend(d)}catch(e){}})()`;
 const ORG_LD = (url) => ({ "@context": "https://schema.org", "@type": "Organization", name: "Cherry Pick", alternateName: "樱答", url: "https://" + url.host + "/", description: "樱答是 Cherry Pick 出品的 AI 英文面试陪练：留学面（港新英美加硕士申请面试）和求职面（海外实习和全职英文面试）。" });
@@ -455,7 +458,7 @@ function ypHome(url) {
     <p class="lead">樱答是给中国学生用的 AI 面试陪练。申请港新英美加硕士，练<b>留学面</b>；找海外实习和全职，练<b>求职面</b>。按真实面经出题，限时开口作答，像老师批改作文一样逐句改你的回答。</p>
     <div class="entry">
       <a class="entry-a" href="/liuxue"><span class="entry-k">我要申请硕士</span><span class="entry-n">留学面</span><span class="entry-d">商科、工科、传媒、教育、法学 ${ypCount("ap")} 道高频题型 · Kira 机面 / 真人面</span></a>
-      <a class="entry-a" href="/qiuzhi"><span class="entry-k">我要找工作</span><span class="entry-n">求职面</span><span class="entry-d">投行、四大、咨询、数据、软件、产品 ${ypCount("job")} 道 · 贴 JD 出定制题</span></a>
+      <a class="entry-a" href="/qiuzhi"><span class="entry-k">我要找工作</span><span class="entry-n">求职面</span><span class="entry-d">投行、咨询、数据、产品、运营、工程、医药 + 14 家大厂专题 ${ypCount("job")} 道 · 贴 JD 出定制题</span></a>
     </div>
   </div>
   <figure class="slip" aria-label="面试题示例" data-hero='${H(JSON.stringify(HERO_QS))}'>
@@ -513,12 +516,12 @@ function ypLine(url, line) {
   const isAp = line === "ap", cats = ypCats(line);
   const intro = isAp
     ? `<p class="lead">香港、新加坡、英国、美国、加拿大的授课型硕士面试，常见三种：<b>Kira 机面</b>（准备约 30 秒、作答 60–90 秒，只能录一次）、<b>录屏视频</b>（一次录完几道题），和 <b>Zoom 真人面</b>（先问简历，再问动机和专业）。樱答按专业整理了高频题型，可以切换 Kira 或真人面模式练习，也可以上传简历和项目介绍，生成只属于你的 7 道题。</p>`
-    : `<p class="lead">给在海外找实习和全职的中国留学生。HireVue 录屏、电话面、Superday、Case 面的高频题按岗位整理好了；贴上 JD，AI 面试官会标出这个岗位最看重的 3 个能力，并出 5 道定制题。还有 Career Fair 30 秒自我介绍和「sponsorship 怎么讲」的专项练习。</p>`;
+    : `<p class="lead">给在海外找实习和全职的中国留学生。HireVue 录屏、电话面、Superday、Case 面、国内秋招群面的高频题按岗位整理好了，还有字节、腾讯、阿里、美团、华为、Google、Amazon、Microsoft、Meta、麦肯锡、高盛、摩根大通、四大、宝洁的企业专题（面试流程整理自官方招聘页，附来源）；贴上 JD，AI 面试官会标出这个岗位最看重的 3 个能力，并出 5 道定制题。还有 Career Fair 30 秒自我介绍和「sponsorship 怎么讲」的专项练习。</p>`;
   const body = `<section class="wrap pagehead"><p class="crumb"><a href="/">樱答</a> / ${LINE_N[line]}</p><h1>${isAp ? "留学面：硕士申请面试题库" : "求职面：海外英文面试题库"}</h1>${intro}
 <a class="btn btn-cherry" href="/app#/home/${line}">开始练${LINE_N[line]}</a></section>
-${cats.map((c) => `<section class="wrap band"><h2 class="h2">${H(c.n)}</h2><div class="fields">${c.fs.map((f) => `<a class="field" href="/bank/${f.id}"><span class="field-n">${H(f.name)}</span><span class="field-en">${H(f.en)}</span><span class="field-who">${H(f.who)}</span><span class="field-c">${f.qs.length} 道题 · 面经规律 ${f.laws.length} 条</span></a>`).join("")}</div></section>`).join("")}`;
+${cats.map((c) => `<section class="wrap band"><h2 class="h2">${H(c.n)}</h2><div class="fields">${c.fs.map((f) => `<a class="field" href="/bank/${f.id}"><span class="field-n">${H(f.name)}</span><span class="field-en">${H(f.en)}</span><span class="field-who">${H(f.who)}</span><span class="field-c">${f.qs.length} 道题 · ${f.co ? "流程 " + f.steps.length + " 步 · 附来源" : "面经规律 " + f.laws.length + " 条"}</span></a>`).join("")}</div></section>`).join("")}`;
   return ypPage(url, { title: isAp ? "留学面题库：港新英美加硕士申请面试高频题（按专业）| 樱答" : "求职面题库：海外实习和全职英文面试高频题（按岗位）| 樱答",
-    desc: isAp ? "按商科（金融、会计、市场营销、管理、商业分析、经济）、工科、传媒社科、教育、法学细分的硕士申请面试高频题和面经规律，支持 Kira 机面和真人面模拟。" : "投行、四大、咨询、数据分析、软件工程、产品经理、市场营销的英文面试高频题和面经规律，含 Career Fair 和 sponsorship 专项。",
+    desc: isAp ? "按商科（金融、会计、市场营销、管理、商业分析、经济）、工科、传媒社科、教育、法学细分的硕士申请面试高频题和面经规律，支持 Kira 机面和真人面模拟。" : "投行、银行、四大、咨询、数据分析与数据科学、软件、硬件、机械与供应链、产品、运营、快消管培、销售、人力、UX 设计、医药的面试高频题，外加字节、腾讯、Google、Amazon、麦肯锡、高盛等 14 家企业的面试流程专题。",
     path: isAp ? "/liuxue" : "/qiuzhi", body, active: line, ld: [ORG_LD(url)] });
 }
 
@@ -534,15 +537,15 @@ function ypFieldPage(url, F) {
   const isAp = F.line === "ap", lp = isAp ? "/liuxue" : "/qiuzhi";
   const byTy = {}; F.qs.forEach((q, i) => (byTy[q[2]] = byTy[q[2]] || []).push([q, i]));
   const body = `<section class="wrap pagehead"><p class="crumb"><a href="/">樱答</a> / <a href="${lp}">${LINE_N[F.line]}</a> / ${H(F.name)}</p>
-<h1>${H(F.name)}${isAp ? "硕士申请面试" : "英文面试"}：高频题和面经规律</h1><p class="lead">${H(F.who)}。${H(F.fmt)}</p></section>
-<section class="wrap band two-col"><div><h2 class="h2">面经规律</h2><ul class="laws">${F.laws.map((x) => `<li>${H(x)}</li>`).join("")}</ul></div>
+<h1>${F.co ? H(F.name) + " 面试流程、考察重点和高频题" : H(F.name) + (isAp ? "硕士申请面试" : "英文面试") + "：高频题和面经规律"}</h1><p class="lead">${H(F.who)}。${H(F.fmt)}</p></section>
+${coBlock(F)}<section class="wrap band two-col"><div><h2 class="h2">${F.co ? "考察重点和题型规律" : "面经规律"}</h2><ul class="laws">${F.laws.map((x) => `<li>${H(x)}</li>`).join("")}</ul></div>
 <div><h2 class="h2">常见坑</h2><ul class="traps">${F.traps.map((x) => `<li>${H(x)}</li>`).join("")}</ul></div></section>
 ${progBlock(F)}<section class="wrap band"><h2 class="h2">高频题（${F.qs.length} 道）</h2>
 ${Object.entries(byTy).map(([ty, arr]) => `<h3 class="tyh">${H(YP_TYN[ty] || ty)}</h3><ol class="qlist">${arr.map(([q, i]) => `<li class="qrow"><p class="qen" lang="en">${H(q[0])}</p><p class="qzh">${H(q[1])}</p><p class="want"><span>面试官想听</span>${H(q[3])}</p><a class="btn btn-line btn-sm" href="/app#/q/${F.id}/${i}">练这道题</a></li>`).join("")}</ol>`).join("")}
 </section>
-<section class="wrap band cta-end"><p class="sub">题目按公开面经的题型规律改写，不是学校或公司原题，以学校和公司邮件为准。</p><a class="btn btn-cherry" href="/app#/field/${F.id}">在樱答里限时练这 ${F.qs.length} 道</a></section>`;
+${coSrc(F)}<section class="wrap band cta-end"><p class="sub">题目按公开面经的题型规律改写，不是学校或公司原题，以学校和公司邮件为准。</p><a class="btn btn-cherry" href="/app#/field/${F.id}">在樱答里限时练这 ${F.qs.length} 道</a></section>`;
   const ld = [ORG_LD(url), { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: F.qs.map((q) => ({ "@type": "Question", name: q[0] + "（" + q[1] + "）", acceptedAnswer: { "@type": "Answer", text: "面试官想听：" + q[3] } })) }];
-  return ypPage(url, { title: `${F.name}${isAp ? "硕士面试" : "面试"}高频题和面经规律（${F.en}）| 樱答`, desc: `${F.name}（${F.who}）${isAp ? "申请面试" : "求职面试"}的 ${F.qs.length} 道高频英文题、面经规律和常见坑，每道题都写了面试官想听什么。`, path: "/bank/" + F.id, body, active: F.line, ld });
+  return ypPage(url, { title: F.co ? `${F.name}面试流程和高频题（${F.en} interview process）| 樱答` : `${F.name}${isAp ? "硕士面试" : "面试"}高频题和面经规律（${F.en}）| 樱答`, desc: F.co ? `${F.name}校招和实习面试流程（整理自官方招聘页和公开报道，附来源）、考察重点和 ${F.qs.length} 道高频题，每道题都写了面试官想听什么。` : `${F.name}（${F.who}）${isAp ? "申请面试" : "求职面试"}的 ${F.qs.length} 道高频英文题、面经规律和常见坑，每道题都写了面试官想听什么。`, path: "/bank/" + F.id, body, active: F.line, ld });
 }
 
 function ypPricing(url, env) {
@@ -560,7 +563,7 @@ ${YP_PLANS.map((p) => `<div class="plan${p.hot ? " plan-hot" : ""}"><h2>${H(p.na
 const YP_FAQ = [
   ["樱答是什么？", "樱答是 Cherry Pick 出品的 AI 英文面试陪练，有两条线：留学面（港新英美加硕士申请面试）和求职面（海外实习和全职英文面试）。一个账号两条线都能用。"],
   ["和直接问 ChatGPT 有什么不同？", "樱答按真实面试的形式计时（Kira 准备 30 秒、作答 60 秒、只能录一次），用语音作答；题库按专业和岗位整理了面经规律；反馈会引用你说的原话逐句批改，并用你自己的经历改写一版回答，不编造经历。"],
-  ["能练哪些专业？", "留学面：商科（金融、会计、市场营销、管理学、商业分析、经济学）、工科与计算机（计算机、数据科学与 AI、电子电气、机械、土木环境）、传媒社科（新闻传播、公共政策与国际关系、心理学）、教育（教育学、TESOL）、法学、建筑与城规。求职面：投行、四大、咨询、数据分析、软件工程、产品经理、市场营销，加上 Career Fair 和 sponsorship 专项。"],
+  ["能练哪些专业？", "留学面：商科（金融、会计、市场营销、管理学、商业分析、经济学）、工科与计算机（计算机、数据科学与 AI、电子电气、机械、土木环境）、传媒社科（新闻传播、公共政策与国际关系、心理学）、教育（教育学、TESOL）、法学、建筑与城规。求职面：投行、银行与风控、企业财务、四大、咨询、数据分析、数据科学、软件、硬件、机械制造与供应链、产品经理、运营、市场品牌、快消管培生、销售、人力资源、UX 设计、医药生物，加上 Career Fair、sponsorship 和国内秋招群面专项；另有字节跳动、腾讯、阿里巴巴、美团、华为、Google、Amazon、Microsoft、Meta、麦肯锡、高盛、摩根大通、四大、宝洁的企业专题，面试流程整理自官方招聘页并附来源。"],
   ["题目是学校的原题吗？", "不是。题库是根据小红书博主分享的面经、留学机构汇总和学校官网说明里反复出现的题型规律改写的，用来练思路和表达。具体形式以学校或公司的邮件为准。"],
   ["国内手机能用吗？微信里能打开吗？", "能。网页语音识别用不了的手机（很多安卓和微信内置浏览器）会自动改成录音模式：录完由服务器转成文字；也可以用输入法键盘上的语音键，或者直接打字。"],
   ["一个账号能在几台设备上用？", `最多 ${YP_MAX_DEV} 台，比如手机、电脑和平板，同一时间最多 ${YP_ON_DEV} 台在练习。满了可以在登录页或「我的」里自己移除旧设备，每 7 天最多 ${YP_RM_PER_WEEK} 次。`],
@@ -609,7 +612,7 @@ function ypLlms(url) {
 
 ## 主要页面
 - [留学面题库](${o}/liuxue): 商科、工科、传媒社科、教育、法学、设计的硕士申请面试高频题和面经规律
-- [求职面题库](${o}/qiuzhi): 投行、四大、咨询、数据、软件、产品、市场的英文面试高频题
+- [求职面题库](${o}/qiuzhi): 投行、银行、四大、咨询、数据、软件、硬件、制造与供应链、产品、运营、市场、快消管培、销售、人力、UX、医药的面试高频题，以及字节、腾讯、阿里、美团、华为、Google、Amazon、Microsoft、Meta、麦肯锡、高盛、摩根大通、四大、宝洁的面试流程专题（附官方来源）
 - [会员价格](${o}/pricing): 免费体验；${YP_PLANS.map((p) => p.name + " " + p.price + " 元 / 月（" + p.note + "）").join("；")}
 - [常见问题](${o}/faq)
 
@@ -624,7 +627,7 @@ function ypSitemap(url) {
 }
 // 练习 App 用到的静态数据（题库、题型、地区、评分要点），注入到 /app 页面里，省一次请求
 function ypAppData(env) {
-  return { bank: YP_BANK, progs: YP_PROGS, progsChecked: YP_PROGS_CHECKED, cats: YP_CATS, ty: YP_TY, tyn: YP_TYN, plans: YP_PLANS, buy: YP_BUY, maxDev: YP_MAX_DEV, invDays: YP_INV_DAYS,
+  return { bank: YP_BANK, progs: YP_PROGS, progsChecked: YP_PROGS_CHECKED, coChk: YP_CO_CHK, cats: YP_CATS, ty: YP_TY, tyn: YP_TYN, plans: YP_PLANS, buy: YP_BUY, maxDev: YP_MAX_DEV, invDays: YP_INV_DAYS,
     regs: Object.entries(AP_REG).map(([id, r]) => ({ id, t: r.t, place: r.place, kp: r.kp, ks: r.ks, f: r.f })), rubs: Object.fromEntries(Object.keys(ALLRUB).map((k) => [k, rubOut(k)])),
     scn: Object.entries(SCN).map(([id, c]) => ({ id, t: c.t, secs: c.secs, prep: c.prep, rub: c.rub, questions: c.questions })), afd: afdOn(env), afdPlans: afdOn(env) ? afdList(env) : [], google: googleOn(env) };
 }
@@ -638,7 +641,7 @@ async function ypRoute(req, env, url) {
     if (P === "/pricing") return ypPricing(url, env);
     if (P === "/faq") return ypFaq(url);
     if (P === "/privacy" || P === "/terms") return ypLegal(url, P.slice(1));
-    { const m = P.match(/^\/bank\/([a-z-]{3,20})$/); if (m) { const F = ypField(m[1]); if (F) return ypFieldPage(url, F); } }
+    { const m = P.match(/^\/bank\/([a-z0-9-]{3,24})$/); if (m) { const F = ypField(m[1]); if (F) return ypFieldPage(url, F); } }
     if (P === "/app") return new Response(YP_APP_HTML.replace("/*__YP_DATA__*/", "window.YP=" + JSON.stringify(ypAppData(env)).replace(/</g, "\\u003c") + ";"), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache", "x-robots-tag": "noindex" } });
     if (P === "/classic") return new Response(IV_HTML, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache", "x-robots-tag": "noindex" } });
     if (P === "/auth/google" || P === "/auth/google/cb") return await googleRoute(req, env, url);
