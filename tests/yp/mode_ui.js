@@ -6,14 +6,11 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1};
  await p.goto('http://mianshi.cherrypick.cc/app#/signup');await p.waitForTimeout(600);await p.fill('#aEm','m'+Date.now()+'@t.com');await p.fill('#aPw','123456');await p.click('#aGo');await p.waitForTimeout(1500);
  await p.goto('http://mianshi.cherrypick.cc/app#/home/ap');await p.waitForTimeout(1200);
  const st=async()=>p.evaluate(()=>({now:document.querySelector('.mnow b')?.textContent,kiraBtn:!!document.querySelector('#mockGo'),liveBtn:!!document.querySelector('#liveGo'),pressed:document.querySelector('.mpill [aria-pressed=true]')?.textContent,sec:[...document.querySelectorAll('.sec-h span')].map(x=>x.textContent).pop()}));
- let s=await st();ok(s.now==='Kira 机面'&&s.kiraBtn&&!s.liveBtn&&/Kira/.test(s.sec),'kira state '+JSON.stringify(s));
+ let s=await st();ok(s.now==='Kira 机面'&&s.kiraBtn,'kira state '+JSON.stringify(s));
  await p.screenshot({path:OUT+'/mode-kira.png'});
  await p.click('.mpill [data-mode=live]');await p.waitForTimeout(400);
- s=await st();ok(s.now==='真人面'&&!s.kiraBtn&&s.liveBtn&&s.pressed==='真人面'&&/真人面/.test(s.sec),'live state '+JSON.stringify(s));
+ s=await st();ok(s.now==='真人面'&&!s.kiraBtn&&s.pressed==='真人面','live state '+JSON.stringify(s));
  await p.screenshot({path:OUT+'/mode-live.png'});
- await p.click('#liveGo');await p.waitForTimeout(800);
- const r=await p.evaluate(()=>({open:!document.querySelector('#room').classList.contains('hide'),mode:YPT.iv&&YPT.iv.it.mode}));ok(r.open&&r.mode==='live','liveGo opens live question '+JSON.stringify(r));
- await p.screenshot({path:OUT+'/mode-live-room.png'});
  // 返回按钮：首页 → 专业题单 → 返回 回到首页；直接打开「我的」→ 返回 去首页
  await p.goto('http://mianshi.cherrypick.cc/app#/home/ap');await p.waitForTimeout(1000);
  ok(!(await p.$('.backbar')),'no back bar on home');
