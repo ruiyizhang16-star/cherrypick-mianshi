@@ -1,7 +1,7 @@
 // ===== 樱聘（mianshi.cherrypick.cc）：账号 + 公开页面 =====
 // 一个账号两条线：留学面（ap）和求职面（job）。兑换码充值到账号，最多 3 台设备，邀请好友双方各 +7 天。
 // 练习接口沿用 handleIV：账号在练习数据里的身份是 "U<id>"（兑换码都带短横线，不会撞）。
-const YP_MAX_DEV = 3, YP_RM_PER_WEEK = 2, YP_INV_DAYS = 7, YP_INV_MONTH = 10;
+const YP_MAX_DEV = 3, YP_ON_DEV = 2, YP_ON_MS = 10 * 60 * 1000, YP_RM_PER_WEEK = 2, YP_INV_DAYS = 7, YP_INV_MONTH = 10;
 const YP_FREE_CAP = 40, YP_PAID_CAP = 600; // 每月 AI 次数：免费 / 会员
 // 码的类型 → 给哪条线加多少天（days 为空 = 用码自己的 days）
 const YP_GRANT = { interview: ["job"], ivseason: ["job"], apply: ["ap"], ypap30: ["ap"], ypjob30: ["job"], ypap90: ["ap"], ypjob90: ["job"], ypall90: ["ap", "job"] };
@@ -15,13 +15,16 @@ const YP_PLANS = [
 ];
 const YP_BUY = "小红书搜索「Cherry Pick 樱聘」进店下单，自动发兑换码；登录后在「我的」里兑换。";
 
+let YP_READY = false; // 每个 Worker 实例只建一次表
 async function ypInit(env) {
+  if (YP_READY) return;
   await env.DB.batch([
     env.DB.prepare("CREATE TABLE IF NOT EXISTS yp_users (id INTEGER PRIMARY KEY AUTOINCREMENT, email TEXT UNIQUE, pw TEXT, created INTEGER, inv TEXT UNIQUE, ref INTEGER, ap_exp INTEGER DEFAULT 0, iv_exp INTEGER DEFAULT 0, paid INTEGER DEFAULT 0, devices TEXT DEFAULT '[]', rmlog TEXT DEFAULT '[]', invlog TEXT DEFAULT '[]', fails INTEGER DEFAULT 0, lock INTEGER DEFAULT 0, note TEXT)"),
     env.DB.prepare("CREATE TABLE IF NOT EXISTS yp_sess (tok TEXT PRIMARY KEY, uid INTEGER, dev TEXT, at INTEGER)"),
     env.DB.prepare("CREATE INDEX IF NOT EXISTS yp_sess_uid ON yp_sess (uid)"),
   ]);
   try { await env.DB.prepare("ALTER TABLE codes ADD COLUMN used_by TEXT").run(); } catch (e) {}
+  YP_READY = true;
 }
 const hex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
 const rnd = (n) => hex(crypto.getRandomValues(new Uint8Array(n)));
@@ -156,6 +159,11 @@ async function ypAccount(req, env, path, p, now) {
     const nu = await env.DB.prepare("SELECT * FROM yp_users WHERE id=?").bind(u.id).first();
     return json({ me: userOut(nu, now), added: { lines, days, bonus } });
   }
+  // ===== 练习：同一时间最多 2 台设备在练（10 分钟内有练习算在用），和兑换码规则一致 =====
+  { const list = JSON.parse(u.devices || "[]"), me = list.find((d) => d.id === dev);
+    const busy = list.filter((d) => d.id !== dev && d.seen && now - d.seen < YP_ON_MS);
+    if (busy.length >= YP_ON_DEV) return json({ error: `这个账号现在已经有 ${YP_ON_DEV} 台设备在练习了（同一时间最多 ${YP_ON_DEV} 台）。在其中一台上停一会儿，10 分钟没有操作就会自动让出位置。`, busy: true }, 409);
+    if (me && (!me.seen || now - me.seen > 60 * 1000)) { me.seen = now; await env.DB.prepare("UPDATE yp_users SET devices=? WHERE id=?").bind(JSON.stringify(list), u.id).run(); } }
   // ===== 练习：交给面试站逻辑 =====
   const line = p.line === "ap" ? "ap" : "job", exp = line === "ap" ? u.ap_exp : u.iv_exp, paid = exp > now, code = "U" + u.id;
   const kind = line === "ap" ? (paid ? "apply" : "aptrial") : paid ? (exp - now > 45 * DAY ? "ivseason" : "interview") : "ivtrial";
@@ -307,7 +315,7 @@ function ypPricing(url) {
 <div class="plan"><h2>免费体验</h2><p class="price">0<small>元</small></p><ul><li>留学面 5 次打分，正好一套 Kira 全真模拟</li><li>求职面 3 次打分</li><li>上传简历出题 1 次，贴 JD 出题 1 次</li><li>全部题库和面经规律都能看</li></ul><a class="btn btn-line" href="/app#/signup">免费注册</a></div>
 ${YP_PLANS.map((p) => `<div class="plan${p.hot ? " plan-hot" : ""}"><h2>${H(p.name)}</h2><p class="price">${H(p.price)}<small>元 / ${p.days} 天</small></p><ul><li>${p.lines === 2 ? "留学面和求职面都能用" : "留学面或求职面任选一条"}</li><li>${H(p.note)}</li><li>每月 ${YP_PAID_CAP} 次 AI 打分和出题</li><li>${p.lines === 2 ? "两条线各存 3 个申请项目 / 目标岗位" : "最多同时存 3 个申请项目或目标岗位"}</li></ul><span class="plan-code">兑换码前缀 ${H(p.prefix)}</span></div>`).join("")}
 </div>
-<div class="rules"><h2 class="h2">怎么买、怎么用</h2><ol class="flow small"><li><b>下单</b><span>${H(YP_BUY)}</span></li><li><b>兑换</b><span>登录后打开「我的」，粘贴兑换码，天数立刻加到账号上。</span></li><li><b>多设备</b><span>一个账号最多登录 ${YP_MAX_DEV} 台设备（比如手机、电脑、平板），满了可以自己移除旧设备，每 7 天最多 ${YP_RM_PER_WEEK} 次。</span></li></ol>
+<div class="rules"><h2 class="h2">怎么买、怎么用</h2><ol class="flow small"><li><b>下单</b><span>${H(YP_BUY)}</span></li><li><b>兑换</b><span>登录后打开「我的」，粘贴兑换码，天数立刻加到账号上。</span></li><li><b>多设备</b><span>一个账号最多登录 ${YP_MAX_DEV} 台设备（比如手机、电脑、平板），同一时间最多 ${YP_ON_DEV} 台在练习，满了可以自己移除旧设备，每 7 天最多 ${YP_RM_PER_WEEK} 次。</span></li></ol>
 <h2 class="h2">邀请好友</h2><p class="sub">在「我的」里复制你的邀请链接。好友用它注册，并第一次兑换付费码后，你们俩各加 ${YP_INV_DAYS} 天（每人每月最多奖励 ${YP_INV_MONTH} 次）。</p>
 <p class="sub">以前买的 IV- / IVS- / AP- 兑换码也能兑换到账号里，剩余天数和练习记录会一起搬过来。</p></div></section>`;
   return ypPage(url, { title: "会员价格 | 樱聘 AI 面试陪练", desc: `樱聘会员：冲刺卡 ${YP_PLANS[0].price} 元 / 14 天，月卡 ${YP_PLANS[1].price} 元，季卡 ${YP_PLANS[2].price} 元，全家桶 ${YP_PLANS[3].price} 元。注册免费体验，一个账号 ${YP_MAX_DEV} 台设备，邀请好友各得 ${YP_INV_DAYS} 天。`, path: "/pricing", body, active: "price", ld: [ORG_LD(url), { "@context": "https://schema.org", "@type": "Product", name: "樱聘 AI 面试陪练会员", brand: "Cherry Pick", offers: YP_PLANS.map((p) => ({ "@type": "Offer", name: p.name, price: p.price, priceCurrency: "CNY" })) }] });
@@ -318,7 +326,7 @@ const YP_FAQ = [
   ["能练哪些专业？", "留学面：商科（金融、会计、市场营销、管理学、商业分析、经济学）、工科与计算机（计算机、数据科学与 AI、电子电气、机械、土木环境）、传媒社科（新闻传播、公共政策与国际关系、心理学）、教育（教育学、TESOL）、法学、建筑与城规。求职面：投行、四大、咨询、数据分析、软件工程、产品经理、市场营销，加上 Career Fair 和 sponsorship 专项。"],
   ["题目是学校的原题吗？", "不是。题库是根据小红书博主分享的面经、留学机构汇总和学校官网说明里反复出现的题型规律改写的，用来练思路和表达。具体形式以学校或公司的邮件为准。"],
   ["国内手机能用吗？微信里能打开吗？", "能。网页语音识别用不了的手机（很多安卓和微信内置浏览器）会自动改成录音模式：录完由服务器转成文字；也可以用输入法键盘上的语音键，或者直接打字。"],
-  ["一个账号能在几台设备上用？", `最多 ${YP_MAX_DEV} 台，比如手机、电脑和平板。满了可以在登录页或「我的」里自己移除旧设备，每 7 天最多 ${YP_RM_PER_WEEK} 次。`],
+  ["一个账号能在几台设备上用？", `最多 ${YP_MAX_DEV} 台，比如手机、电脑和平板，同一时间最多 ${YP_ON_DEV} 台在练习。满了可以在登录页或「我的」里自己移除旧设备，每 7 天最多 ${YP_RM_PER_WEEK} 次。`],
   ["会自动续费吗？", "不会。会员是一次性买天数，到期就停，不会扣款。到期前再兑换，天数会接着往后加。"],
   ["以前买的兑换码还能用吗？", "能。在「我的」里兑换到账号，剩余天数和以前的练习记录、目标岗位、错句本会一起搬过来。"],
   ["会帮我写文书或在面试时提示答案吗？", "不会。樱聘只陪练，不陪考：不代写申请材料，不提供面试中的实时辅助。练习提纲只给思路，不是背诵稿。"],

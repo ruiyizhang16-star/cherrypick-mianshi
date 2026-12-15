@@ -222,6 +222,7 @@ async function handleApi(req, env, path, iv) {
   const p = await req.json();
   const code = normCode(p.code);
   if (iv) { // 樱聘会员码和已兑换到账号的码，不能在旧版页面直接登录
+    await ypInit(env);
     const pk = await env.DB.prepare("SELECT kind, used_by FROM codes WHERE code=?").bind(code).first();
     if (pk && (pk.used_by || /^yp/.test(pk.kind))) return err(pk.used_by ? "这个兑换码已经兑换到樱聘账号里了：请打开 mianshi.cherrypick.cc/app 用邮箱登录" : "这是樱聘会员兑换码：请打开 mianshi.cherrypick.cc/app 注册登录后，在「我的」里兑换");
   }
