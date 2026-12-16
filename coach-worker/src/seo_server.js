@@ -56,7 +56,7 @@ const SEO = {
 // 口语站的搜索词专题页（品牌词 + AI 口语、英语口语练习、English）
 Object.assign(SEO, {
   "kouyu:/ai-kouyu": {
-    title: "樱说 AI 口语陪练：和 AI 练英语口语、纠错和复习 | Yingshuo by Cherry Pick", kw: "AI口语,AI口语陪练,AI英语口语,AI陪练口语,AI对话练口语,樱说",
+    title: "樱说 AI 英语口语陪练：和 AI 练英语口语、纠错和复习 | Yingshuo by Cherry Pick", kw: "英语口语陪练,英语陪练,AI口语,AI口语陪练,AI英语口语,AI陪练口语,AI对话练口语,樱说",
     desc: "樱说（Yingshuo）是 Cherry Pick 出品的 AI 英语口语陪练：AI 扮演同学、教授、房东、医生先开口，你说错了只给中文提示让你自己改，错题按 1/3/7/21 天复习；还有 Presentation 陪练。网页直接用，国内外都能打开。",
     h1: "樱说：AI 英语口语陪练",
     intro: ["樱说（英文名 Yingshuo）是 Cherry Pick 给中国留学生做的 AI 口语陪练，打开网页就能练，不用下载 App。", "和一般「AI 聊天」不同：樱说按留学真实场景出题（seminar 讨论、office hour、租房、看病、点餐、打电话），AI 先开口，你说错了它不直接给答案，只给中文提示让你自己改，再判断改对没有。", "每次练完出 3 道小题，错题按 1、3、7、21 天间隔复习，真正记住。", "Presentation 陪练：贴讲稿或上传 PPT，AI 改成好开口的口语版，一页一页计时练讲，再模拟台下提问。"],
@@ -74,6 +74,14 @@ Object.assign(SEO, {
     intro: ["俚语最难的不是意思，而是语气：同一个「好的」，对朋友说 bet，对教授说 sounds good。下面每条都标了能在什么场合用。", "看懂之后最好马上用它说一句自己的话。登录樱说后，在「地道俚语」里每天学 5 个，说出你的句子，AI 会告诉你用得地不地道。"],
     faq: [["俚语可以在论文或邮件里用吗？", "不建议。标「中性」的职场说法可以用在工作消息里，其他的只适合口语和朋友聊天。"], ["怎么记得住？", "每个俚语用它说一句跟自己有关的话，隔几天再复习一次，比背列表有效得多。"]],
     extra: () => SLANG_GROUPS.map(([g, n]) => `<h3>${seoEsc(n)}</h3><dl>${SLANG.filter((x) => x[1] === g).map((x) => `<dt lang="en">${seoEsc(x[2])}：${seoEsc(x[3])}</dt><dd><span lang="en">${seoEsc(x[5])}</span> ${seoEsc(x[6])}（${seoEsc(SLANG_TONE[x[4]].split("：")[0])}。${seoEsc(x[7])}）</dd>`).join("")}</dl>`).join("") },
+  "kouyu:/presentation": {
+    title: "英文 Presentation 怎么准备和练习？讲稿改口语、分页计时练讲、模拟 Q&A | 樱说", kw: "Presentation练习,英文Presentation,英文演讲练习,presentation怎么准备,留学生presentation,英文汇报,课堂展示,pre",
+    q: "英文 Presentation 怎么准备和练习？",
+    ans: "先把讲稿改成口语版（短句、每页一个重点、加过渡句）；再按页计时练讲，每页讲 1–2 遍、录下来听有没有超时和卡顿；然后准备 Q&A，预想 5 个最可能被问的问题并练回答；上台前只再过一遍开场和结尾。不要逐字背稿，背要点和每页第一句。",
+    desc: "英文 Presentation 怎么准备：讲稿改口语版、分页计时练讲、预演 Q&A、上台前 5 分钟速练。樱说（Yingshuo）的 Presentation 陪练可以上传 PPTX/PDF 或粘贴讲稿，AI 帮你改稿、计时并模拟提问。",
+    h1: "英文 Presentation 怎么准备和练习",
+    intro: ["留学生的 Presentation 难点通常不是英语，而是照着稿子念、超时、以及被提问时接不住。下面是樱说整理的四步练法。", "1. 讲稿改成口语版：一句话不超过 20 个词，每页只讲一个重点，页与页之间加一句过渡（Now that we've seen …, let's look at …）。", "2. 分页计时练讲：按每页给的时间讲，录下来听，超时就删内容而不是加快语速。", "3. 预演 Q&A：想好 5 个最可能被问的问题，用「先直接回答，再补一句理由或例子」的方式练；听不清就说 Could you rephrase that?。", "4. 上台前 5 分钟：只过一遍开场和结尾，深呼吸，开场第一句要背熟。", "在樱说里：上传 PPTX、PDF、图片或粘贴讲稿，AI 生成口语版讲稿，按页计时练讲并给反馈，再扮演老师和同学模拟提问。讲稿只存在你自己的浏览器里。"],
+    faq: [["小组 Presentation 怎么分工练？", "每人只练自己那几页，但要练好交接句（I'll now hand over to …），整组至少完整计时过一遍。"], ["紧张忘词怎么办？", "每页只记第一句和关键词，看着幻灯片上的要点说；忘了就停一秒、看下一条要点，比硬背更稳。"], ["讲稿会被保存到服务器吗？", "不会长期保存。樱说的讲稿只存在你自己的浏览器里。"]] },
   "kouyu:/en": {
     title: "Yingshuo (樱说) — AI English speaking practice for Chinese students | Cherry Pick", kw: "Yingshuo,AI speaking practice,English speaking,presentation practice,Chinese students",
     desc: "Yingshuo (樱说) by Cherry Pick is an AI English speaking coach for Chinese students abroad: role-play real campus scenarios, fix your own mistakes with hints, spaced review, and presentation rehearsal.",
@@ -83,6 +91,17 @@ Object.assign(SEO, {
 });
 // 百度站长平台验证（按域名分开，上线后不要删）
 const BAIDU_V = { mianshi: "codeva-XnlgJ0cDUx", kouyu: "codeva-pWlOvAxOEv" };
+// 其他搜索引擎验证 meta 从 Cloudflare 普通变量 SITE_VERIFY_META 读取（JSON，按域名）：
+// {"mianshi.cherrypick.cc":[{"name":"sogou_site_verification","content":"xxx"}],"kouyu.cherrypick.cc":[...]}
+// 只在首页输出；变量缺失或格式错时照旧只输出上面的百度验证；列表里没写百度时自动补上。
+let SITE_VERIFY_ENV = "";
+function verifyMeta(url) {
+  const site = isIV(url) ? "mianshi" : "kouyu";
+  let list = [];
+  try { const j = JSON.parse(SITE_VERIFY_ENV || "null"); if (j && Array.isArray(j[url.hostname])) list = j[url.hostname].filter((m) => m && typeof m.name === "string" && typeof m.content === "string" && m.name && m.content); } catch (e) { list = []; }
+  if (!list.some((m) => m.name === "baidu-site-verification")) list.unshift({ name: "baidu-site-verification", content: BAIDU_V[site] });
+  return list.map((m) => `\n<meta name="${seoEsc(m.name)}" content="${seoEsc(m.content)}" />`).join("");
+}
 const seoEsc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 function seoKey(url) { const site = isIV(url) ? "mianshi" : "kouyu"; const p = url.pathname.replace(/\/+$/, "") || "/"; return SEO[site + ":" + p] ? site + ":" + p : site + ":/"; }
 // 把标题、描述、JSON-LD 和静态介绍写进页面
@@ -90,12 +109,12 @@ function seoPage(html, url) {
   const k = seoKey(url), d = SEO[k], origin = "https://" + url.host, path = k.split(":")[1], canon = origin + (path === "/" ? "/" : path);
   const ld = [
     { "@context": "https://schema.org", "@type": "SoftwareApplication", name: d.h1.split("：")[0], alternateName: k.startsWith("mianshi") ? [SEO_BRAND.iv, "Yingda", "Cherry Pick 面试"] : [SEO_BRAND.ko, "Yingshuo", "樱说 AI 口语", "留子口语陪练", "Cherry Pick 口语"], applicationCategory: "EducationalApplication", operatingSystem: "Web", url: canon, description: d.desc, inLanguage: ["zh-CN", "en"], publisher: { "@type": "Organization", name: SEO_BRAND.org } },
-    { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: d.faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) },
+    { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: (d.ans ? [[d.q || d.h1, d.ans], ...d.faq] : d.faq).map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) },
   ];
   const kw = (k.startsWith("mianshi") ? "樱答,Yingda,AI英文面试" : "樱说,Yingshuo,AI口语,AI口语陪练,英语口语,AI英语陪练,Presentation练习") + ",Cherry Pick" + (d.kw ? "," + d.kw : "");
   const head = `<title>${seoEsc(d.title)}</title>\n<meta name="description" content="${seoEsc(d.desc)}">\n<meta name="keywords" content="${seoEsc(kw)}">\n<meta property="og:site_name" content="${k.startsWith("mianshi") ? "樱答 Yingda" : "樱说 Yingshuo"}">${path === "/en" ? '\n<meta http-equiv="content-language" content="en">' : ""}\n<link rel="canonical" href="${seoEsc(canon)}">\n<meta property="og:title" content="${seoEsc(d.title)}">\n<meta property="og:description" content="${seoEsc(d.desc)}">\n<meta property="og:type" content="website">\n<meta property="og:url" content="${seoEsc(canon)}">\n<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>`;
-  const body = `<section class="seo" id="seo" aria-label="介绍"><h2>${seoEsc(d.h1)}</h2>${d.intro.map((x) => `<p>${seoEsc(x)}</p>`).join("")}${d.extra ? d.extra() : ""}<h3>常见问题</h3><dl>${d.faq.map(([q, a]) => `<dt>${seoEsc(q)}</dt><dd>${seoEsc(a)}</dd>`).join("")}</dl><p>${Object.keys(SEO).filter((x) => x.split(":")[0] === k.split(":")[0] && x !== k).map((x) => `<a href="${x.split(":")[1]}">${seoEsc(SEO[x].h1)}</a>`).join(" · ")} · ${k.startsWith("mianshi") ? `<a href="https://kouyu.cherrypick.cc/">樱说：AI 英语口语陪练</a>` : `<a href="https://mianshi.cherrypick.cc/">樱答：AI 英文面试陪练</a>`}</p></section>`;
-  const bv = path === "/" ? `\n<meta name="baidu-site-verification" content="${BAIDU_V[k.split(":")[0]]}" />` : "";
+  const body = `<section class="seo" id="seo" aria-label="介绍"><h2>${seoEsc(d.h1)}</h2>${d.ans ? `<p><strong>${seoEsc(d.q || d.h1)}</strong> ${seoEsc(d.ans)}</p>` : ""}${d.intro.map((x) => `<p>${seoEsc(x)}</p>`).join("")}${d.extra ? d.extra() : ""}<h3>常见问题</h3><dl>${d.faq.map(([q, a]) => `<dt>${seoEsc(q)}</dt><dd>${seoEsc(a)}</dd>`).join("")}</dl><p>${Object.keys(SEO).filter((x) => x.split(":")[0] === k.split(":")[0] && x !== k).map((x) => `<a href="${x.split(":")[1]}">${seoEsc(SEO[x].h1)}</a>`).join(" · ")} · ${k.startsWith("mianshi") ? `<a href="https://kouyu.cherrypick.cc/">樱说：AI 英语口语陪练</a>` : `<a href="https://mianshi.cherrypick.cc/">樱答：AI 英文面试陪练</a>`}</p></section>`;
+  const bv = path === "/" ? verifyMeta(url) : "";
   return html.replace(/<title>[^<]*<\/title>/, head + bv).replace("<!--SEO-->", body);
 }
 function seoFiles(url) {
@@ -103,6 +122,6 @@ function seoFiles(url) {
   const keys = Object.keys(SEO).filter((k) => k.startsWith(iv ? "mianshi" : "kouyu"));
   if (url.pathname === "/robots.txt") return [`User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nSitemap: ${o}/sitemap.xml\n`, "text/plain"];
   if (url.pathname === "/sitemap.xml") return [`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${keys.map((k) => `<url><loc>${o}${k.split(":")[1]}</loc></url>`).join("\n")}\n</urlset>\n`, "application/xml"];
-  if (url.pathname === "/llms.txt") return [`# ${iv ? "樱答 by Cherry Pick" : "樱说 by Cherry Pick"}\n\n> ${SEO[keys[0]].desc}\n\n` + keys.map((k) => { const d = SEO[k]; return `## ${d.h1}\n\nURL: ${o}${k.split(":")[1]}\n\n${d.intro.map((x) => "- " + x).join("\n")}\n\n### 常见问题\n\n${d.faq.map(([q, a]) => `- ${q} ${a}`).join("\n")}\n`; }).join("\n") + `\n## 相关\n\n- ${iv ? "英语口语与 Presentation 陪练（樱说）：https://kouyu.cherrypick.cc/" : "英文面试陪练（樱答）：https://mianshi.cherrypick.cc/"}\n`, "text/plain"];
+  if (url.pathname === "/llms.txt") return [`# ${iv ? "樱答 by Cherry Pick" : "樱说 by Cherry Pick"}\n\n> ${SEO[keys[0]].desc}\n\n` + keys.map((k) => { const d = SEO[k]; return `## ${d.h1}\n\nURL: ${o}${k.split(":")[1]}\n\n${d.ans ? `**${d.q || d.h1}** ${d.ans}\n\n` : ""}${d.intro.map((x) => "- " + x).join("\n")}\n\n### 常见问题\n\n${d.faq.map(([q, a]) => `- ${q} ${a}`).join("\n")}\n`; }).join("\n") + `\n## 相关\n\n- ${iv ? "英语口语与 Presentation 陪练（樱说）：https://kouyu.cherrypick.cc/" : "英文面试陪练（樱答）：https://mianshi.cherrypick.cc/"}\n`, "text/plain"];
   return null;
 }

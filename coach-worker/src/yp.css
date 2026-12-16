@@ -188,3 +188,4 @@ mark[data-n]::after{content:attr(data-n);position:relative;top:-.7em;margin-left
 .cosrc{list-style:none;padding:0;margin:12px 0 0}.cosrc li{padding:10px 0;border-bottom:1px solid var(--rule2);display:flex;gap:12px;align-items:baseline;font-size:14.5px}.cosrc a{color:inherit;text-underline-offset:3px}
 .srck{font-size:12px;border:1px solid var(--rule2);padding:1px 8px;border-radius:99px;color:var(--ink2);white-space:nowrap}
 .costep-app{margin:8px 0 0;padding-left:20px}.costep-app li{margin:6px 0}
+.ans{max-width:40em;margin:18px 0 4px;padding:14px 18px;border-left:3px solid var(--cherry,#b3263a);background:var(--sheet);border-radius:0 8px 8px 0}.ans p{margin:0;line-height:1.75;color:var(--ink)}.ans .ans-q{font-weight:600;margin-bottom:6px}

@@ -117,3 +117,9 @@
 - 页面：/bank/co-xxx 显示「面试流程」「考察重点」「来源」；App 题单里企业专题多一个流程和来源折叠块；贴 JD 的岗位方向下拉不含企业专题。
 - 修了 /bank/<id> 路由不认数字的问题（以前 /bank/job-big4 打不开）。
 - 测试：`tests/yp/jobs_co.js`（公开页、App 题单、新岗位题完整评分出报告）。
+
+## 搜索引擎验证 meta（12-17）
+- 百度验证写死在 seo_server.js 的 BAIDU_V（不要删，作为兜底）。
+- 其他搜索引擎（搜狗、360、神马等）用 Cloudflare 普通变量 SITE_VERIFY_META（JSON，按域名），只在两站首页 <head> 输出，name/content 已转义：
+  `{"mianshi.cherrypick.cc":[{"name":"sogou_site_verification","content":"..."}],"kouyu.cherrypick.cc":[{"name":"...","content":"..."}]}`
+- 变量缺失或 JSON 写错时只输出百度验证；列表里没写百度时自动补上。改变量在 Cloudflare 后台 Settings → Variables 里加普通文本变量，不影响其他绑定和密钥。
