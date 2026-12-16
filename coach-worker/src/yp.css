@@ -96,11 +96,15 @@ mark[data-n]::after{content:attr(data-n);position:relative;top:-.7em;margin-left
 .notes em{display:block;font:italic 16.5px/1.6 var(--en);color:var(--ink);margin-top:2px}
 
 /* 题库索引 */
-.idx{display:grid;grid-template-columns:1.4fr 1fr;gap:40px;margin-top:24px}
+.idx{display:grid;gap:44px;margin-top:24px}
+.idx-top{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;border-bottom:1.5px solid var(--ink);padding-bottom:8px;margin-bottom:6px}.idx-top .idx-h{border:0;padding:0;margin:0}
+.idx-n{font-size:13.5px;color:var(--mute)}
+.regs{list-style:none;padding:0;margin:14px 0 6px;display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.regs a{display:flex;flex-direction:column;gap:2px;height:100%;box-sizing:border-box;text-decoration:none;background:var(--sheet);border:1px solid var(--rule);border-radius:8px;padding:12px 14px}
+.regs a:hover{border-color:var(--ink)}.regs b{font-size:17px}.regs span{font-size:13px;color:var(--ink2)}.regs small{font-size:12px;color:var(--mute)}
 .idx-h{font-size:20px;border-bottom:1.5px solid var(--ink);padding-bottom:8px;margin-bottom:6px}
 .idx-h a{text-decoration:none}.idx-h a::after{content:" ›";color:var(--cherry)}
-.idx-cats{columns:2;column-gap:28px}
-.idx-line:last-child .idx-cats{columns:1}
+.idx-cats{columns:4;column-gap:32px}
 .idx-cat{break-inside:avoid;padding:10px 0}
 .idx-cat h3{font-size:13px;color:var(--mute);font-weight:600;margin-bottom:4px}
 .idx-cat ul{list-style:none;margin:0;padding:0}
@@ -113,9 +117,9 @@ mark[data-n]::after{content:attr(data-n);position:relative;top:-.7em;margin-left
 .pagehead{padding-top:40px}
 .pagehead h1{font-size:clamp(28px,4vw,40px);font-weight:800;max-width:22em}
 .crumb{font-size:13px;color:var(--mute);margin-bottom:10px}.crumb a{text-decoration:none}.crumb a:hover{text-decoration:underline}
-.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);margin-top:14px}
-.field{background:var(--sheet);padding:18px 20px;text-decoration:none;display:flex;flex-direction:column;gap:2px;min-height:150px}
-.field:hover{background:#FAFBFC}.field:hover .field-n{text-decoration:underline;text-underline-offset:4px}
+.fields{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px}
+.field{flex:1 1 250px;box-sizing:border-box;background:var(--sheet);border:1px solid var(--rule);border-radius:8px;padding:18px 20px;text-decoration:none;display:flex;flex-direction:column;gap:2px;min-height:150px}
+.field:hover{border-color:var(--ink)}.field:hover .field-n{text-decoration:underline;text-underline-offset:4px}
 .field-n{font-size:20px;font-weight:800}.field-en{font:italic 14px var(--en);color:var(--mute)}
 .field-who{font-size:13.5px;color:var(--ink2);margin-top:6px;flex:1}.field-c{font-size:12.5px;color:var(--mute)}
 .two-col{display:grid;grid-template-columns:1.3fr 1fr;gap:40px}
@@ -152,7 +156,7 @@ mark[data-n]::after{content:attr(data-n);position:relative;top:-.7em;margin-left
  .hero{grid-template-columns:1fr;gap:36px;padding-top:36px}
  .slip{transform:none}
  .flow{grid-template-columns:1fr 1fr}.flow.small{grid-template-columns:1fr}
- .idx{grid-template-columns:1fr}.two-col{grid-template-columns:1fr;gap:28px}
+ .idx-cats{columns:2}.regs{grid-template-columns:repeat(3,1fr)}.two-col{grid-template-columns:1fr;gap:28px}
  .plans{grid-template-columns:1fr 1fr}.plan{border-left:0!important;border-top:1px solid var(--rule)}
 }
 @media (max-width:640px){
@@ -160,7 +164,7 @@ mark[data-n]::after{content:attr(data-n);position:relative;top:-.7em;margin-left
  .mainnav{display:none}.top .btn-sm{margin-left:auto}
  .entry{grid-template-columns:1fr}.entry-a+.entry-a{border-left:0;border-top:1.5px solid var(--ink)}
  .flow{grid-template-columns:1fr}.flow li{flex-direction:row;flex-wrap:wrap;gap:4px 14px;border-bottom:1px solid var(--rule2);padding:14px 0}.flow li::before{font-size:28px;width:24px}.flow li span{flex-basis:100%;padding-left:38px}
- .idx-cats{columns:1}
+ .idx-cats{columns:1}.regs{grid-template-columns:1fr 1fr}
  .paper{padding:18px 16px 18px 34px}.paper::before{left:22px}.grade{width:66px;height:66px;font-size:34px}
  .answer{font-size:17px}
  .qrow{grid-template-columns:1fr}.qrow .btn{grid-column:1;grid-row:auto;justify-self:start;margin-top:10px}

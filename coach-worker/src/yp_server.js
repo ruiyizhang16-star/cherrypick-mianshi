@@ -450,6 +450,15 @@ const HERO_QS = [["港大 · 金融 · Kira 机面", "Pick a recent market event
   ["港中文 · 市场营销 · 录屏", "How will digital marketing change in the next three years?", 30],
   ["新加坡国立 · 计算机 · Zoom 单面", "What was the hardest bug or problem in your project, and how did you solve it?", 20],
   ["北美 · 数据分析 · 电话面", "Daily active users dropped 10% yesterday. How would you investigate?", 30]];
+// 首页「按地区找项目」：每个地区的学校数、项目数和几所代表学校
+function regStats() {
+  return ["us", "uk", "hk", "sg", "ca"].map((r) => {
+    const ps = YP_PROGS.filter((p) => p.reg === r), cnt = {};
+    ps.forEach((p) => (cnt[p.sz] = (cnt[p.sz] || 0) + 1));
+    const top = Object.entries(cnt).sort((a, b) => b[1] - a[1]).slice(0, 4).map((x) => x[0]).join("、");
+    return { n: REG_ZH[r], s: Object.keys(cnt).length, p: ps.length, top };
+  }).filter((r) => r.p);
+}
 function ypHome(url) {
   const cat = (line) => ypCats(line).map((c) => `<div class="idx-cat"><h3>${H(c.n)}</h3><ul>${c.fs.map((f) => `<li><a href="/bank/${f.id}">${H(f.name)}</a><span>${f.qs.length} 题</span></li>`).join("")}</ul></div>`).join("");
   const body = `
@@ -459,7 +468,7 @@ function ypHome(url) {
     <p class="lead">樱答是给中国学生用的 AI 面试陪练。申请港新英美加硕士，练<b>留学面</b>；找海外实习和全职，练<b>求职面</b>。按真实面经出题，限时开口作答，像老师批改作文一样逐句改你的回答。</p>
     <div class="entry">
       <a class="entry-a" href="/liuxue"><span class="entry-k">我要申请硕士</span><span class="entry-n">留学面</span><span class="entry-d">商科、工科、传媒、教育、法学 ${ypCount("ap")} 道高频题型 · Kira 机面 / 真人面</span></a>
-      <a class="entry-a" href="/qiuzhi"><span class="entry-k">我要找工作</span><span class="entry-n">求职面</span><span class="entry-d">投行、咨询、数据、产品、运营、工程、医药 + 14 家大厂专题 ${ypCount("job")} 道 · 贴 JD 出定制题</span></a>
+      <a class="entry-a" href="/qiuzhi"><span class="entry-k">我要找工作</span><span class="entry-n">求职面</span><span class="entry-d">投行、咨询、数据、产品、运营、工程、医药 + ${YP_BANK.filter((f) => f.co).length} 家企业专题 ${ypCount("job")} 道 · 贴 JD 出定制题</span></a>
     </div>
   </div>
   <figure class="slip" aria-label="面试题示例" data-hero='${H(JSON.stringify(HERO_QS))}'>
@@ -497,8 +506,12 @@ function ypHome(url) {
 <section class="wrap band" id="bank">
   <h2 class="h2">题库</h2>
   <p class="sub">整理自小红书、留学论坛和学校官网说明里反复出现的面试题型，按专业和岗位细分。每个方向都写了「面经规律」「常见坑」和每道题「面试官想听什么」。题目为改写，不是原题。</p>
-  <div class="idx"><div class="idx-line"><h3 class="idx-h"><a href="/liuxue">留学面</a></h3><div class="idx-cats">${cat("ap")}</div></div>
-  <div class="idx-line"><h3 class="idx-h"><a href="/qiuzhi">求职面</a></h3><div class="idx-cats">${cat("job")}</div></div></div>
+  <div class="idx">
+  <div class="idx-line"><div class="idx-top"><h3 class="idx-h"><a href="/liuxue">留学面</a></h3><span class="idx-n">${ypCats("ap").reduce((a, c) => a + c.fs.length, 0)} 个专业方向 · ${ypCount("ap")} 道题 · ${YP_PROGS.length} 个硕士项目</span></div>
+  <ul class="regs">${regStats().map((r) => `<li><a href="/app#/home/ap"><b>${H(r.n)}</b><span>${r.s} 所学校 · ${r.p} 个项目</span><small>${H(r.top)}</small></a></li>`).join("")}</ul>
+  <div class="idx-cats">${cat("ap")}</div></div>
+  <div class="idx-line"><div class="idx-top"><h3 class="idx-h"><a href="/qiuzhi">求职面</a></h3><span class="idx-n">${ypCats("job").reduce((a, c) => a + c.fs.length, 0)} 个岗位方向和企业 · ${ypCount("job")} 道题</span></div>
+  <div class="idx-cats">${cat("job")}</div></div></div>
 </section>
 
 <section class="wrap band cta-end">
@@ -519,12 +532,13 @@ function ypLine(url, line) {
   const isAp = line === "ap", cats = ypCats(line);
   const intro = isAp
     ? `<p class="lead">香港、新加坡、英国、美国、加拿大的授课型硕士面试，常见三种：<b>Kira 机面</b>（准备约 30 秒、作答 60–90 秒，只能录一次）、<b>录屏视频</b>（一次录完几道题），和 <b>Zoom 真人面</b>（先问简历，再问动机和专业）。樱答按专业整理了高频题型，可以切换 Kira 或真人面模式练习，也可以上传简历和项目介绍，生成只属于你的 7 道题。</p>`
-    : `<p class="lead">给在海外找实习和全职的中国留学生。HireVue 录屏、电话面、Superday、Case 面、国内秋招群面的高频题按岗位整理好了，还有字节、腾讯、阿里、美团、华为、Google、Amazon、Microsoft、Meta、麦肯锡、高盛、摩根大通、四大、宝洁的企业专题（面试流程整理自官方招聘页，附来源）；贴上 JD，AI 面试官会标出这个岗位最看重的 3 个能力，并出 5 道定制题。还有 Career Fair 30 秒自我介绍和「sponsorship 怎么讲」的专项练习。</p>`;
+    : `<p class="lead">给在海外找实习和全职的中国留学生。HireVue 录屏、电话面、Superday、Case 面、国内秋招群面的高频题按岗位整理好了，还有字节、腾讯、阿里、美团、华为、京东、百度、比亚迪、小米、蚂蚁、B 站，以及 Google、Amazon、Microsoft、Meta、Apple、NVIDIA、麦肯锡、贝恩、埃森哲、高盛、摩根大通、摩根士丹利、四大、宝洁等 ${YP_BANK.filter((f) => f.co).length} 家企业的专题，大部分按职位细分（面试流程整理自官方招聘页和公开报道，附来源）；贴上 JD，AI 面试官会标出这个岗位最看重的 3 个能力，并出 5 道定制题。还有 Career Fair 30 秒自我介绍和「sponsorship 怎么讲」的专项练习。</p>`;
   const body = `<section class="wrap pagehead"><p class="crumb"><a href="/">樱答</a> / ${LINE_N[line]}</p><h1>${isAp ? "留学面：硕士申请面试题库" : "求职面：海外英文面试题库"}</h1>${intro}
 <a class="btn btn-cherry" href="/app#/home/${line}">开始练${LINE_N[line]}</a></section>
+${isAp ? `<section class="wrap band"><h2 class="h2">按地区找项目</h2><p class="sub">共 ${YP_PROGS.length} 个硕士项目，整理自各校官网。登录后搜项目名，或按地区、学校、学科一步步找。</p><ul class="regs">${regStats().map((r) => `<li><a href="/app#/home/ap"><b>${H(r.n)}</b><span>${r.s} 所学校 · ${r.p} 个项目</span><small>${H(r.top)}</small></a></li>`).join("")}</ul></section>` : ""}
 ${cats.map((c) => `<section class="wrap band"><h2 class="h2">${H(c.n)}</h2><div class="fields">${c.fs.map((f) => `<a class="field" href="/bank/${f.id}"><span class="field-n">${H(f.name)}</span><span class="field-en">${H(f.en)}</span><span class="field-who">${H(f.who)}</span><span class="field-c">${f.qs.length} 道题 · ${f.co ? "流程 " + f.steps.length + " 步 · 附来源" : "面经规律 " + f.laws.length + " 条"}</span></a>`).join("")}</div></section>`).join("")}`;
   return ypPage(url, { title: isAp ? "留学面题库：港新英美加硕士申请面试高频题（按专业）| 樱答" : "求职面题库：海外实习和全职英文面试高频题（按岗位）| 樱答",
-    desc: isAp ? "按商科（金融、会计、市场营销、管理、商业分析、经济）、工科、传媒社科、教育、法学细分的硕士申请面试高频题和面经规律，支持 Kira 机面和真人面模拟。" : "投行、银行、四大、咨询、数据分析与数据科学、软件、硬件、机械与供应链、产品、运营、快消管培、销售、人力、UX 设计、医药的面试高频题，外加字节、腾讯、Google、Amazon、麦肯锡、高盛等 14 家企业的面试流程专题。",
+    desc: isAp ? "按商科（金融、会计、市场营销、管理、商业分析、经济）、工科、传媒社科、教育、法学细分的硕士申请面试高频题和面经规律，支持 Kira 机面和真人面模拟。" : "投行、银行、四大、咨询、数据分析与数据科学、软件、硬件、机械与供应链、产品、运营、快消管培、销售、人力、UX 设计、医药的面试高频题，外加字节、腾讯、Google、Amazon、麦肯锡、高盛等 " + YP_BANK.filter((f) => f.co).length + " 家企业的面试流程专题。",
     path: isAp ? "/liuxue" : "/qiuzhi", body, active: line, ld: [ORG_LD(url)] });
 }
 

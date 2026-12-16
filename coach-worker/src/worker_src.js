@@ -273,6 +273,7 @@ async function handleApi(req, env, path, iv) {
   if (q.left <= 0) return err("本月次数已用完，下个月 1 号自动恢复");
   if (path === "/api/stt") return await sttRoute(env, p);
   if (path.startsWith("/api/pres/")) return await handlePres(env, path, p, code, q);
+  if (path === "/api/slang") return await slangCheck(env, p, code);
 
   // 复习 / 小测
   if (path === "/api/quiz") {
@@ -475,7 +476,8 @@ export default {
       if (isIV(url) && req.method === "GET") { const r = await ypRoute(req, env, url); if (r) return r; }
       if (req.method === "GET" && isIV(url) && /^\/(qiuzhi|liuxue)\/?$/.test(url.pathname)) return new Response(seoPage(IV_HTML, url), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache" } });
       if (req.method === "GET") { const f = seoFiles(url); if (f) return new Response(f[0], { headers: { "content-type": f[1] + "; charset=utf-8", "cache-control": "public, max-age=3600" } }); }
-      if (req.method === "GET" && !isIV(url) && /^\/(ai-kouyu|yingyu-kouyu|en)\/?$/.test(url.pathname)) return new Response(seoPage(APP_HTML, url), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache" } });
+      if (req.method === "GET" && !isIV(url) && url.pathname === "/slang.json") return new Response(JSON.stringify({ groups: SLANG_GROUPS, tone: SLANG_TONE, items: SLANG }), { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "public, max-age=3600" } });
+      if (req.method === "GET" && !isIV(url) && /^\/(ai-kouyu|yingyu-kouyu|liyu|en)\/?$/.test(url.pathname)) return new Response(seoPage(APP_HTML, url), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache" } });
       if (req.method === "GET" && url.pathname === "/") return new Response(seoPage(isIV(url) ? IV_HTML : APP_HTML, url), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache" } });
       if (req.method === "GET" && url.pathname === "/manifest.webmanifest") return new Response(JSON.stringify(isIV(url) ? { ...MANIFEST, name: "樱答 · Cherry Pick", short_name: "樱答", start_url: "/app", background_color: "#F1F3F6", theme_color: "#18213A" } : MANIFEST), { headers: { "content-type": "application/manifest+json", "cache-control": "public, max-age=86400" } });
       if (req.method === "GET") { // 标志和图标：樱答用「答」，樱说用「说」

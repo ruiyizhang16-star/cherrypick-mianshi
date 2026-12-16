@@ -67,6 +67,13 @@ Object.assign(SEO, {
     h1: "英语口语怎么练",
     intro: ["1. 按场景练，而不是背单词表：先想你下周真的要说的话，比如 seminar 发言、问教授问题、和房东沟通。", "2. 先说再改：自己先说一遍，再看哪里说得不自然，改完重说一遍，比直接看标准答案记得牢。", "3. 间隔复习：说错过的句子在 1 天、3 天、7 天、21 天后再练一次。", "4. Presentation 分页练：每页讲 1–2 遍并计时，开场和结尾单独多练几遍。", "樱说把这几步做成了网页工具：AI 场景对话、错题复习和 Presentation 陪练。"],
     faq: [["每天练多久合适？", "每天 10–15 分钟、连续几周，比周末突击一两个小时更有效。"], ["口音重要吗？", "能听懂最重要。先练清楚和流利，再慢慢改发音。"]] },
+  "kouyu:/liyu": {
+    title: "美国留学生常用英语俚语：意思、语气和例句（校园、社交、实习）| 樱说", kw: "英语俚语,美国俚语,美式口语,留学生俚语,地道英语表达,英语口语俚语,slang",
+    desc: "美国留学生真用得上的英语俚语和地道说法：校园、社交、情绪评价、实习职场、吃喝购物，以及常见中式英语怎么改。每条写了中文意思、能不能对老师说、例句和用法提醒。樱说（Yingshuo）可以用 AI 陪你开口练。",
+    h1: "美国留学生常用英语俚语",
+    intro: ["俚语最难的不是意思，而是语气：同一个「好的」，对朋友说 bet，对教授说 sounds good。下面每条都标了能在什么场合用。", "看懂之后最好马上用它说一句自己的话。登录樱说后，在「地道俚语」里每天学 5 个，说出你的句子，AI 会告诉你用得地不地道。"],
+    faq: [["俚语可以在论文或邮件里用吗？", "不建议。标「中性」的职场说法可以用在工作消息里，其他的只适合口语和朋友聊天。"], ["怎么记得住？", "每个俚语用它说一句跟自己有关的话，隔几天再复习一次，比背列表有效得多。"]],
+    extra: () => SLANG_GROUPS.map(([g, n]) => `<h3>${seoEsc(n)}</h3><dl>${SLANG.filter((x) => x[1] === g).map((x) => `<dt lang="en">${seoEsc(x[2])}：${seoEsc(x[3])}</dt><dd><span lang="en">${seoEsc(x[5])}</span> ${seoEsc(x[6])}（${seoEsc(SLANG_TONE[x[4]].split("：")[0])}。${seoEsc(x[7])}）</dd>`).join("")}</dl>`).join("") },
   "kouyu:/en": {
     title: "Yingshuo (樱说) — AI English speaking practice for Chinese students | Cherry Pick", kw: "Yingshuo,AI speaking practice,English speaking,presentation practice,Chinese students",
     desc: "Yingshuo (樱说) by Cherry Pick is an AI English speaking coach for Chinese students abroad: role-play real campus scenarios, fix your own mistakes with hints, spaced review, and presentation rehearsal.",
@@ -87,7 +94,7 @@ function seoPage(html, url) {
   ];
   const kw = (k.startsWith("mianshi") ? "樱答,Yingda,AI英文面试" : "樱说,Yingshuo,AI口语,AI口语陪练,英语口语,AI英语陪练,Presentation练习") + ",Cherry Pick" + (d.kw ? "," + d.kw : "");
   const head = `<title>${seoEsc(d.title)}</title>\n<meta name="description" content="${seoEsc(d.desc)}">\n<meta name="keywords" content="${seoEsc(kw)}">\n<meta property="og:site_name" content="${k.startsWith("mianshi") ? "樱答 Yingda" : "樱说 Yingshuo"}">${path === "/en" ? '\n<meta http-equiv="content-language" content="en">' : ""}\n<link rel="canonical" href="${seoEsc(canon)}">\n<meta property="og:title" content="${seoEsc(d.title)}">\n<meta property="og:description" content="${seoEsc(d.desc)}">\n<meta property="og:type" content="website">\n<meta property="og:url" content="${seoEsc(canon)}">\n<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>`;
-  const body = `<section class="seo" id="seo" aria-label="介绍"><h2>${seoEsc(d.h1)}</h2>${d.intro.map((x) => `<p>${seoEsc(x)}</p>`).join("")}<h3>常见问题</h3><dl>${d.faq.map(([q, a]) => `<dt>${seoEsc(q)}</dt><dd>${seoEsc(a)}</dd>`).join("")}</dl><p>${Object.keys(SEO).filter((x) => x.split(":")[0] === k.split(":")[0] && x !== k).map((x) => `<a href="${x.split(":")[1]}">${seoEsc(SEO[x].h1)}</a>`).join(" · ")} · ${k.startsWith("mianshi") ? `<a href="https://kouyu.cherrypick.cc/">樱说：AI 英语口语陪练</a>` : `<a href="https://mianshi.cherrypick.cc/">樱答：AI 英文面试陪练</a>`}</p></section>`;
+  const body = `<section class="seo" id="seo" aria-label="介绍"><h2>${seoEsc(d.h1)}</h2>${d.intro.map((x) => `<p>${seoEsc(x)}</p>`).join("")}${d.extra ? d.extra() : ""}<h3>常见问题</h3><dl>${d.faq.map(([q, a]) => `<dt>${seoEsc(q)}</dt><dd>${seoEsc(a)}</dd>`).join("")}</dl><p>${Object.keys(SEO).filter((x) => x.split(":")[0] === k.split(":")[0] && x !== k).map((x) => `<a href="${x.split(":")[1]}">${seoEsc(SEO[x].h1)}</a>`).join(" · ")} · ${k.startsWith("mianshi") ? `<a href="https://kouyu.cherrypick.cc/">樱说：AI 英语口语陪练</a>` : `<a href="https://mianshi.cherrypick.cc/">樱答：AI 英文面试陪练</a>`}</p></section>`;
   const bv = path === "/" ? `\n<meta name="baidu-site-verification" content="${BAIDU_V[k.split(":")[0]]}" />` : "";
   return html.replace(/<title>[^<]*<\/title>/, head + bv).replace("<!--SEO-->", body);
 }

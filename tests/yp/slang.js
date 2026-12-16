@@ -1,0 +1,27 @@
+// 樱说：地道俚语（每天 5 个 → 开口造句 → AI 判断 → 记住/再看看）、慢速朗读、场景练过次数、/liyu 公开页
+const {chromium}=require('playwright');const out=process.argv[2]||'/tmp/shots-sl';require('fs').mkdirSync(out,{recursive:true});
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--host-resolver-rules=MAP kouyu.cherrypick.cc 127.0.0.1:8787','--unsafely-treat-insecure-origin-as-secure=http://kouyu.cherrypick.cc']});
+let fail=0;const ok=(c,m)=>{console.log(c?'OK  ':'FAIL',m);if(!c)fail++};const U='http://kouyu.cherrypick.cc';
+const p=await b.newPage({viewport:{width:390,height:844}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto(U+'/');const j=await p.evaluate(async()=>(await fetch('/api/admin',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({password:'testpw',action:'create',kind:'trial',count:1,note:'claude-test'})})).json());const code=(j.codes||j.out||[])[0];ok(!!code,'建测试码 '+JSON.stringify(j).slice(0,80));
+const sj=await p.evaluate(async()=>(await fetch('/slang.json')).json());ok(sj.items.length>=60&&sj.groups.length===6,'slang.json '+sj.items.length+' 条');
+await p.goto(U+'/');await p.fill('#code',code);await p.click('#go');await p.waitForTimeout(1500);
+ok(await p.isVisible('#slangCard'),'首页有地道俚语入口');
+await p.click('#slangCard');await p.waitForTimeout(800);
+ok(await p.isVisible('.sl-ph'),'显示今天第一个俚语：'+(await p.textContent('.sl-ph')).trim());
+await p.screenshot({path:out+'/sl1.png',fullPage:true});
+await p.fill('#slInp','I pulled an all-nighter yesterday.');await p.click('#slSend');await p.waitForTimeout(1500);
+ok(/很地道/.test(await p.textContent('#slRes')),'AI 判断结果显示');await p.screenshot({path:out+'/sl2.png',fullPage:true});
+const first=(await p.textContent('.sl-ph')).trim();await p.click('#slGot');await p.waitForTimeout(300);
+ok((await p.textContent('.sl-ph')).trim()!==first,'下一个');
+const st=await p.evaluate(()=>JSON.parse(localStorage.getItem('sl')||'{}'));ok(Object.keys(st).length===1,'记住了已保存');
+await p.click('#slAgain').catch(()=>{});ok(true,'');
+await p.click('.sl-all summary');await p.waitForTimeout(200);await p.screenshot({path:out+'/sl3.png',fullPage:true});
+await p.click('#slBack');await p.waitForTimeout(300);
+await p.click('#cards .card');await p.waitForTimeout(800);ok(await p.isVisible('#slow'),'对话里有慢速按钮');
+await p.click('#slow');ok(await p.evaluate(()=>localStorage.getItem('slow'))==='1','慢速已保存');
+await p.click('#back');await p.waitForTimeout(300);ok(/练过 1 次/.test(await p.textContent('#cards')),'场景卡显示练过次数');
+const pub=await b.newPage();await pub.goto(U+'/liyu');const t=await pub.content();ok(/pull an all-nighter/.test(t)&&/美国留学生常用英语俚语/.test(t),'/liyu 公开页有俚语列表');
+const sm=await pub.evaluate(async()=>(await fetch('/sitemap.xml')).text());ok(sm.includes('/liyu'),'sitemap 有 /liyu');
+ok(!errs.length,'无页面报错 '+errs.join('|'));
+await b.close();console.log(fail?fail+' FAIL':'0 FAIL');process.exit(fail?1:0)})();

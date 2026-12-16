@@ -88,6 +88,7 @@ http.createServer((req,res)=>{let b='';req.on('data',d=>b+=d);req.on('end',()=>{
  if(req.url.startsWith('/emails')){fs.writeFileSync('/tmp/last_mail.json',b);res.writeHead(m.mail_fail?500:200,{'content-type':'application/json'});return res.end('{"id":"m1"}')}
  const send=t=>{res.writeHead(200,{'content-type':'application/json'});res.end(JSON.stringify(req.url.includes(':generateContent')?{candidates:[{content:{parts:[{text:t}]}}]}:{choices:[{message:{content:t}}]}))};
  if(b.includes('INTERVIEW CHEAT SHEET'))return send(SHEET);
+ if(b.includes('practising the English expression'))return send(JSON.stringify({used:true,natural:true,comment_zh:'用得很自然。',better:'I pulled an all-nighter before my stats final.'}));
  if(b.includes('Seven questions'))return send(PROG);
  if(b.includes('Pick the 3 abilities'))return send(JD);
  if(b.includes('OUTLINE for practice'))return send('O: open with your internship; link to the Fintech track; end with your goal | 先讲最相关的经历');

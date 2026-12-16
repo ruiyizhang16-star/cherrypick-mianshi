@@ -174,6 +174,15 @@ summary{cursor:pointer;font-family:var(--serif);letter-spacing:.06em}
 .seo{margin:28px 0 8px;padding-top:16px;border-top:1px solid var(--line);color:var(--mute);font-size:13.5px;line-height:1.75}.seo h2{font-size:17px;color:var(--ink2)}.seo h3{font-size:15px;margin:14px 0 6px}.seo p{margin:6px 0}.seo dt{font-weight:600;color:var(--ink2);margin-top:8px}.seo dd{margin:2px 0 0}
 /* ===== Presentation 陪练 ===== */
 .ps-entry{width:100%;display:grid;gap:4px;text-align:start;background:var(--night);color:#F4F6FA;border:1px solid rgba(227,181,189,.45);border-radius:var(--r);padding:18px 20px;margin:0 0 16px;min-height:auto;letter-spacing:.02em}
+.sl-entry{background:#FBF6F7;color:var(--ink,#18213A);border-color:rgba(200,30,60,.35)}.sl-entry b{color:#18213A!important}.sl-entry span{color:#5A6378!important}.sl-entry i,.sl-entry em{color:#B4233F!important}
+.done-n{margin-left:6px;font-size:11.5px;opacity:.75}
+#slow[aria-pressed=true]{background:#18213A;color:#fff}
+.sl-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}.sl-card{background:#fff;border:1px solid #D8DDE6;border-radius:14px;padding:20px;margin:12px 0;color:#18213A}
+.sl-ph{font:600 26px/1.25 Georgia,serif;margin:6px 0 2px}.sl-zh{font-size:16px;margin:0 0 8px}.sl-tone{display:inline-block;font-size:12.5px;border-radius:999px;padding:2px 10px;background:#EEF1F5;color:#465069}.sl-tone.t2{background:#FBE9EC;color:#B4233F}.sl-tone.t0{background:#E6F2EC;color:#1E6B4A}
+.sl-ex{border-left:3px solid #B4233F;padding:6px 0 6px 12px;margin:12px 0}.sl-ex p{margin:0}.sl-ex .en{font:17px/1.5 Georgia,serif}.sl-ex .zh{font-size:13.5px;color:#6E778C}.sl-note{font-size:13.5px;color:#465069;margin:0}
+.sl-spk{border:0;background:none;cursor:pointer;font-size:16px;padding:0 4px}.sl-res{margin-top:10px;font-size:14.5px}.sl-res .ok{color:#1E6B4A;font-weight:700}.sl-res .no{color:#B4233F;font-weight:700}
+.sl-dots{display:flex;gap:6px}.sl-dots i{width:10px;height:10px;border-radius:50%;background:#D8DDE6}.sl-dots i.on{background:#B4233F}.sl-dots i.cur{outline:2px solid #B4233F;outline-offset:2px}
+.sl-all details{background:#fff;border:1px solid #D8DDE6;border-radius:10px;padding:10px 14px;margin:8px 0;color:#18213A}.sl-all summary{cursor:pointer;font-weight:700}.sl-all li{margin:6px 0;font-size:14px}.sl-all li b{font-family:Georgia,serif}
 .ps-entry i{font:500 13.5px var(--latin);color:var(--gold2);letter-spacing:.1em}.ps-entry b{font:600 21px var(--serif);color:#FFFFFF}.ps-entry span{font-size:13.5px;color:#AEB6C8;line-height:1.6}.ps-entry em{font-style:normal;color:var(--gold2);font-size:14px}
 .ps-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}.ps-back{min-height:40px;font-size:14px;padding:0 14px}
 .ps-prog{font-size:13px;color:var(--gold);letter-spacing:.06em;text-align:end}
@@ -262,6 +271,7 @@ summary{cursor:pointer;font-family:var(--serif);letter-spacing:.06em}
   <div class="ivc ivo" id="ivCard"><div class="ivh"><span class="e2">Interview Sprint</span><b>面试冲刺</b><span class="n2">限时作答 → AI 打分 → 改 3 句 → 再答一遍，看分数涨多少</span></div><div class="ivl" id="ivList"></div><p class="ivmsg hide" id="ivMsg"></p><p class="ivn">只陪练，不陪考：不提供面试中的实时辅助，不保 offer。请不要输入公司机密或证件号等隐私信息。</p></div>
   <div class="ivo"><h3>我的成绩</h3><div class="ivhist" id="ivHist"><p class="note">还没有记录。挑一个场景，先答一次。</p></div>
    <h3>错句本</h3><p class="note">改过的句子都在这里。面试前一天，把每句大声说 3 遍。</p><div id="ivBook"><p class="note">还没有错句。</p></div></div>
+  <button class="ps-entry sl-entry ko" id="slangCard"><i>New · Slang Lab</i><b>地道俚语</b><span id="slangSub">每天 5 个留学生真用得上的说法：什么意思、能不能对老师说，然后用它说一句你自己的话，AI 告诉你地不地道</span><em>今天的 5 个 →</em></button>
   <button class="ps-entry ko" id="presCard"><i>New · Presentation Coach</i><b>Presentation 陪练</b><span>贴讲稿或传 PPT → 改成口语版 → 分页计时练讲 → 模拟 Q&amp;A → 上台前 5 分钟速练</span><em>开始准备 →</em></button>
   <div class="ko"><div class="opts"><span>难度</span><span id="lvs"></span></div>
   <div class="opts"><span>纠错</span><span id="modes"></span></div>
@@ -276,7 +286,7 @@ summary{cursor:pointer;font-family:var(--serif);letter-spacing:.06em}
   <div class="log" id="log" aria-live="polite"></div>
   <div class="dock">
   <button class="sec hide" id="sndfix" style="width:100%;margin-bottom:8px">🔊 没听到声音？点这里播放（并检查手机侧边静音键）</button>
-  <div class="tools"><button id="help">💡 求救：怎么接？</button><button id="replay">🔁 再听一遍</button><button id="skip" hidden>跳过，看参考说法</button><span id="st"></span></div>
+  <div class="tools"><button id="help">💡 求救：怎么接？</button><button id="replay">🔁 再听一遍</button><button id="slow" aria-pressed="false">🐢 慢速</button><button id="skip" hidden>跳过，看参考说法</button><span id="st"></span></div>
   <button class="talk" id="talk" style="margin-top:10px">点一下开口说</button>
   <p class="note hide nomic"></p>
   <div class="row" style="margin-top:8px"><textarea id="inp" rows="1" placeholder="或者打字（卡住了直接写中文）"></textarea><button class="sec" id="send">发送</button></div>
@@ -298,6 +308,7 @@ summary{cursor:pointer;font-family:var(--serif);letter-spacing:.06em}
  </section>
 
  <section id="v-prog" class="hide"></section>
+ <section id="v-slang" class="hide"></section>
  <section id="v-pres" class="hide"></section>
 
  <section id="v-iv" class="hide">
@@ -325,7 +336,7 @@ $("#code").placeholder=IVS?"IV- 开头的兑换码":"LX- 开头的兑换码";
 let device=LS.get("dev");if(!device){device=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now());LS.set("dev",device)}
 let code=LS.get("code")||"",lv=LS.get("lv")||"B2",mode=LS.get("mode")||"on",SC=[],sc=null,hist=[],t0=0,busy=false,lastAI="",sid="",pending=null,due=0;
 
-function show(id){for(const v of["login","home","chat","rep","quiz","prog","iv","ivr","pres"])$("#v-"+v).classList.toggle("hide",v!==id);$("#nav").classList.toggle("hide",id==="login");$("#tHome").setAttribute("aria-pressed",id!=="prog");$("#tProg").setAttribute("aria-pressed",id==="prog");window.scrollTo(0,0)}
+function show(id){for(const v of["login","home","chat","rep","quiz","prog","iv","ivr","pres","slang"])$("#v-"+v).classList.toggle("hide",v!==id);$("#nav").classList.toggle("hide",id==="login");$("#tHome").setAttribute("aria-pressed",id!=="prog");$("#tProg").setAttribute("aria-pressed",id==="prog");window.scrollTo(0,0)}
 function st(t){$("#st").textContent=t||"";const ty=$("#typing");if(t&&/对方在想|看看改对|正在想/.test(t)){if(!ty)setTimeout(()=>{if($("#typing")||!/对方在想|看看改对|正在想/.test($("#st").textContent))return;const d=document.createElement("div");d.id="typing";d.className="msg ai typing";d.innerHTML="<span></span><span></span><span></span>";$("#log").append(d);$("#log").scrollTop=1e9},0)}else if(ty)ty.remove()}
 async function api(path,body){
  const r=await fetch(path,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({code,device,...body})});
@@ -353,7 +364,7 @@ function sayList(list){
  if(!SS)return;list=list.filter(Boolean);if(!list.length)return;lastList=list;
  if(SS.speaking||SS.pending)SS.cancel();try{SS.resume()}catch(e){}
  spoke=false;
- for(const t of list){const u=new SpeechSynthesisUtterance(t);u.lang="en-US";if(voice)u.voice=voice;u.rate=lv==="A2"?0.85:lv==="C1"?1.1:1;u.onstart=()=>{spoke=true;$("#sndfix").classList.add("hide")};SS.speak(u)}
+ for(const t of list){const u=new SpeechSynthesisUtterance(t);u.lang="en-US";if(voice)u.voice=voice;u.rate=(lv==="A2"?0.85:lv==="C1"?1.1:1)*(LS.get("slow")?0.8:1);u.onstart=()=>{spoke=true;$("#sndfix").classList.add("hide")};SS.speak(u)}
  clearTimeout(wd);wd=setTimeout(()=>{if(!spoke&&!SS.speaking&&document.visibilityState==="visible")$("#sndfix").classList.remove("hide")},2500);
 }
 function say(text){if(!text)return;lastAI=text;if(!SS){if(!window.__ttsW){window.__ttsW=1;setTimeout(()=>note("tip","这个浏览器不能朗读英文，对方的话会显示成文字；想听声音可以换手机自带浏览器或 Chrome 试试。"),0)}return}sayList([text.replace(/^\w+:\s*/,"")])}
@@ -513,7 +524,7 @@ function home(){
  $("#dueBox").classList.toggle("hide",!due);$("#dueN").textContent=`今日复习 ${Math.min(due,5)} 题`;
  $("#lvs").innerHTML=LV.map(([k,n])=>`<button data-l="${k}" aria-pressed="${k===lv}">${n} ${k}</button>`).join(" ");
  $("#modes").innerHTML=MODES.map(([k,n])=>`<button data-m="${k}" aria-pressed="${k===mode}">${n}</button>`).join(" ");
- $("#cards").innerHTML=SC.map(s=>`<button class="card" data-s="${esc(s.id)}"><span class="tag">${esc(s.tag||"")}${s.isNew?'<span class="new">本周新</span>':""}</span><h4>${esc(s.title)}</h4><span>${esc(s.task)}</span></button>`).join("");
+ $("#cards").innerHTML=SC.map(s=>`<button class="card" data-s="${esc(s.id)}"><span class="tag">${esc(s.tag||"")}${s.isNew?'<span class="new">本周新</span>':""}${+LS.get("sc:"+s.id)?`<span class="done-n">练过 ${+LS.get("sc:"+s.id)} 次</span>`:""}</span><h4>${esc(s.title)}</h4><span>${esc(s.task)}</span></button>`).join("");
  drawToday();drawPlan();drawIv();show("home");
  $("#guide").classList.toggle("hide",!!LS.get("guided"));
  const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
@@ -529,7 +540,7 @@ const talkLabel=()=>pending?"点一下，再说一遍这句":"点一下开口说
 function setRetry(on){$("#talk").classList.toggle("retry",on);$("#talk").textContent=talkLabel();$("#skip").hidden=!on}
 
 function start(id){
- sc=SC.find(s=>s.id===id);hist=[{role:"assistant",content:sc.opener}];t0=Date.now();sid=Math.random().toString(36).slice(2)+Date.now().toString(36);pending=null;setRetry(false);
+ sc=SC.find(s=>s.id===id);LS.set("sc:"+id,String((+LS.get("sc:"+id)||0)+1));hist=[{role:"assistant",content:sc.opener}];t0=Date.now();sid=Math.random().toString(36).slice(2)+Date.now().toString(36);pending=null;setRetry(false);
  $("#ct").textContent=sc.title;$("#task").textContent=sc.task;$("#hints").innerHTML=sc.hints.map(h=>`<li>${esc(h)}</li>`).join("");
  $("#log").innerHTML="";add("ai",sc.opener,"对方");show("chat");say(sc.opener);st("");
 }
@@ -621,7 +632,61 @@ async function progress(){
  }catch(e){$("#v-prog").innerHTML="<p>"+esc(e.message)+"</p>"}
 }
 
+// ===== 地道俚语 =====
+let SL=null,slSet=[],slI=0;
+const slSt=()=>{try{return JSON.parse(LS.get("sl")||"{}")}catch(e){return{}}};
+const slSave=o=>LS.set("sl",JSON.stringify(o));
+const SL_GAP=[1,3,7,21];
+const slDay=(d=new Date())=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+async function slLoad(){if(SL)return SL;const r=await fetch("/slang.json");SL=await r.json();return SL}
+function slToday(){const st=slSt(),d=slDay();const key="slset:"+d;let ids=[];try{ids=JSON.parse(LS.get(key)||"[]")}catch(e){}
+ if(!ids.length){const due=SL.items.filter(x=>st[x[0]]&&!st[x[0]].done&&st[x[0]].due<=d).map(x=>x[0]);const fresh=SL.items.filter(x=>!st[x[0]]).map(x=>x[0]);
+  ids=[...due.slice(0,3),...fresh].slice(0,5);if(ids.length<5)ids=[...ids,...SL.items.map(x=>x[0]).filter(i=>!ids.includes(i))].slice(0,5);LS.set(key,JSON.stringify(ids))}
+ return ids.map(i=>SL.items.find(x=>x[0]===i)).filter(Boolean)}
+async function slangHome(){show("slang");const v=$("#v-slang");v.innerHTML="<p>读取中…</p>";
+ try{await slLoad()}catch(e){v.innerHTML=`<p>${esc(e.message)}</p>`;return}
+ slSet=slToday();const st=slSt();slI=slSet.findIndex(x=>!(st[x[0]]&&st[x[0]].last===slDay()));if(slI<0)slI=slSet.length;slDraw()}
+function slDraw(){const v=$("#v-slang"),st=slSt(),learned=Object.values(st).filter(x=>x.done).length;
+ const dots=`<div class="sl-dots" aria-label="今天进度">${slSet.map((x,i)=>`<i class="${st[x[0]]&&st[x[0]].last===slDay()?"on":""} ${i===slI?"cur":""}"></i>`).join("")}</div>`;
+ let h=`<div class="sl-top"><h2 style="font-size:24px;margin:0">地道俚语</h2><button class="sec" id="slBack">回到练习</button></div><div class="sl-top" style="margin-top:8px"><span class="note">今天 ${Math.min(slI,slSet.length)} / ${slSet.length} · 已掌握 ${learned} / ${SL.items.length}</span>${dots}</div>`;
+ if(slI>=slSet.length){h+=`<div class="sl-card"><p class="sl-ph">今天的 5 个练完了 🎉</p><p class="sl-zh">明天会先复习你点了「再看看」的，再给 5 个新的。想多练可以从下面挑。</p><button class="pri" id="slMore">再来 5 个</button></div>`}
+ else{const x=slSet[slI],G=SL.groups.find(g=>g[0]===x[1]);
+  h+=`<div class="sl-card"><span class="note">${esc(G?G[1]:"")}</span><p class="sl-ph" lang="en">${esc(x[2])} <button class="sl-spk" data-say="${esc(x[2])}" aria-label="朗读">🔊</button></p><p class="sl-zh">${esc(x[3])}</p><span class="sl-tone t${x[4]}">${esc(SL.tone[x[4]])}</span>
+  <div class="sl-ex"><p class="en" lang="en">${esc(x[5])} <button class="sl-spk" data-say="${esc(x[5])}" aria-label="朗读例句">🔊</button></p><p class="zh">${esc(x[6])}</p></div><p class="sl-note">💡 ${esc(x[7])}</p>
+  <h3 style="margin:16px 0 6px;font-size:16px">用它说一句你自己的话</h3><p class="note" style="margin:0 0 8px">比如你这周真的会遇到的场景。说完 AI 会告诉你用得对不对、地不地道。</p>
+  <button class="talk" id="slTalk">点一下开口说</button>
+  <div class="row" style="margin-top:8px"><textarea id="slInp" rows="1" placeholder="或者打字"></textarea><button class="sec" id="slSend">提交</button></div>
+  <div class="sl-res" id="slRes"></div>
+  <div class="row hide" id="slNext" style="margin-top:10px;gap:8px"><button class="pri" id="slGot">记住了，下一个</button><button class="sec" id="slAgain">再看看，过几天再考我</button></div>
+  <p style="margin-top:10px"><button class="sec" id="slSkip" style="font-size:13px">先跳过这个</button></p></div>`}
+ h+=`<div class="sl-all"><h3 style="margin-top:22px">全部俚语（${SL.items.length} 个）</h3>${SL.groups.map(([g,n])=>{const xs=SL.items.filter(x=>x[1]===g);return`<details><summary>${esc(n)} <span class="note">${xs.filter(x=>st[x[0]]&&st[x[0]].done).length} / ${xs.length} 已掌握</span></summary><ul>${xs.map(x=>`<li><b lang="en">${esc(x[2])}</b> ${esc(x[3])} <button class="sl-spk" data-say="${esc(x[5])}" aria-label="朗读例句">🔊</button> <button class="sec" data-slpick="${esc(x[0])}" style="font-size:12px;padding:2px 8px">练这个</button>${st[x[0]]&&st[x[0]].done?" ✓":""}</li>`).join("")}</ul></details>`}).join("")}</div>`;
+ v.innerHTML=h;
+ $("#slBack").onclick=home;
+ v.querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>{unlocked=true;say(b.dataset.say)});
+ v.querySelectorAll("[data-slpick]").forEach(b=>b.onclick=()=>{const x=SL.items.find(y=>y[0]===b.dataset.slpick);slSet=[...slSet.slice(0,slI),x,...slSet.slice(slI)];slDraw();window.scrollTo(0,0)});
+ const more=$("#slMore");if(more)more.onclick=()=>{const st2=slSt();const fresh=SL.items.filter(x=>!st2[x[0]]&&!slSet.includes(x));slSet=[...slSet,...(fresh.length?fresh:SL.items).slice(0,5)];slDraw()};
+ if(slI>=slSet.length)return;
+ const x=slSet[slI];
+ $("#slTalk").onclick=()=>mic($("#slTalk"),()=>"点一下开口说",slAnswer,t=>{$("#slRes").textContent=t});
+ $("#slSend").onclick=()=>slAnswer($("#slInp").value);
+ $("#slSkip").onclick=()=>{slI++;slDraw()};
+ const mark=keep=>{const o=slSt(),c=o[x[0]]||{b:0};if(keep){c.b=0}else c.b=(c.b||0)+1;c.done=c.b>=SL_GAP.length;const n=new Date();n.setDate(n.getDate()+SL_GAP[Math.min(c.b,SL_GAP.length-1)]);c.due=slDay(n);c.last=slDay();o[x[0]]=c;slSave(o);slI++;slDraw();window.scrollTo(0,0)};
+ $("#slGot").onclick=()=>mark(false);$("#slAgain").onclick=()=>mark(true);
+}
+async function slAnswer(text){
+ if(busy)return;text=(text||"").trim();if(!text){$("#slRes").textContent="先说一句或打一句吧。";return}
+ busy=true;$("#slRes").textContent="AI 正在看你用得地不地道…";const x=slSet[slI];
+ try{const j=await api("/api/slang",{id:x[0],text});
+  $("#slRes").innerHTML=`<div>你说：<span lang="en">${esc(text)}</span></div><div class="${j.ok?"ok":"no"}">${j.ok?"✓ 很地道！":"还差一点"}</div><div>${esc(j.comment_zh)}</div><div style="margin-top:4px">可以这样说：<b lang="en">${esc(j.better)}</b> <button class="sl-spk" id="slSay" aria-label="朗读">🔊</button></div>`;
+  $("#slSay").onclick=()=>say(j.better);say(j.better);$("#slNext").classList.remove("hide");$("#slInp").value="";
+ }catch(e){$("#slRes").textContent=e.message}
+ busy=false;
+}
+
 // 事件
+$("#slangCard").onclick=slangHome;
+$("#slow").onclick=()=>{const on=!LS.get("slow");LS.set("slow",on?"1":"");$("#slow").setAttribute("aria-pressed",on);if(lastAI)say(lastAI)};
+$("#slow").setAttribute("aria-pressed",!!LS.get("slow"));
 $("#go").onclick=()=>login($("#code").value);
 $("#code").onkeydown=e=>{if(e.key==="Enter")login($("#code").value)};
 $("#lvs").onclick=e=>{const b=e.target.closest("button");if(b){lv=b.dataset.l;LS.set("lv",lv);home()}};

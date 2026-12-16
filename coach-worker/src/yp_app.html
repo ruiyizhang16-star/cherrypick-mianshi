@@ -124,11 +124,12 @@ details.fmt summary{cursor:pointer;color:var(--ink);font-weight:600;font-size:13
 .rows{border-top:1px solid var(--rule)}
 .rowi{display:grid;grid-template-columns:1fr auto;gap:2px 16px;align-items:center;padding:14px 4px;border-bottom:1px solid var(--rule);text-decoration:none;cursor:pointer;background:none;border-left:0;border-right:0;border-top:0;width:100%;text-align:left}
 .rowi:hover{background:rgba(255,255,255,.7)}
+@media (min-width:900px){.catblock .rows{display:grid;grid-template-columns:1fr 1fr;column-gap:28px}}
 .rowi .t{font-weight:700;font-size:16px}.rowi .s{font-size:13px;color:var(--mute);grid-column:1}
 .rowi .r{grid-column:2;grid-row:1/span 2;font-size:13px;color:var(--mute);text-align:right;white-space:nowrap}
 .rowi .r b{display:block;font:500 22px/1 var(--en);color:var(--ink)}
 .prog{display:inline-block;width:64px;height:4px;background:var(--rule2);border-radius:2px;vertical-align:middle;margin-left:6px;overflow:hidden}.prog i{display:block;height:100%;background:var(--pine)}
-.catblock{margin-top:6px}.catblock h3{font-size:13px;color:var(--mute);font-weight:600;margin:18px 0 2px}
+.catblock{margin-top:6px;scroll-margin-top:130px}.catblock h3{font-size:13px;color:var(--mute);font-weight:600;margin:18px 0 2px}
 .addrow{display:flex;gap:10px;align-items:center;justify-content:space-between;border:1.5px dashed var(--ink2);border-radius:var(--r);padding:16px 18px;margin-top:10px;background:rgba(255,255,255,.6)}
 .addrow p{margin:0;font-size:14px;color:var(--ink2)}.addrow b{display:block;color:var(--ink);font-size:16px}
 .cd{font:500 13px var(--sans);color:var(--cherry)}
@@ -217,6 +218,7 @@ textarea.inp{min-height:150px;line-height:1.6;resize:vertical}
 .csuse{margin:6px 0 0;font-size:12.5px;color:var(--cherry)}
 .csqs{gap:10px!important}.csqs li::marker{font-weight:700}.csq{margin:0;font-weight:600}.csz{margin:0;font-size:12.5px;color:var(--mute)}.cscue{margin:2px 0 0;color:var(--ink2)}.cstip{margin:1px 0 0;font-size:12.5px;color:var(--ink2)}
 .csdont li::marker{content:"× ";color:var(--cherry)}
+.csline{margin:4px 0 0;font-size:12px;color:var(--mute);border-bottom:1px dashed var(--rule);padding-bottom:14px}
 .csfoot{margin:16px 0 0;font-size:12px;color:var(--mute);border-top:1px dashed var(--rule);padding-top:8px}
 @media (max-width:700px){.csgrid,.csst{grid-template-columns:1fr}.cs{padding:16px 14px}}
 @media print{.top,.tabbar,.backbar,.noprint,.paytip,footer{display:none!important}body{background:#fff}.view{padding:0!important;max-width:none}.cs{border:0;padding:0;max-width:none;font-size:10.5pt}.cs h2{margin-top:10px}.csstory,.csqs li{break-inside:avoid}@page{margin:12mm}}
@@ -430,6 +432,7 @@ async function route(){
   if(r==="field"){const F=FIELD(h[1]);if(!F)return go("#/home");LINE=F.line;LS.set("yp_line",LINE);setView(loadingHTML(),"home");await load(LINE);return fieldView(F,h[2])}
   if(r==="q"){const F=FIELD(h[1]);if(!F)return go("#/home");LINE=F.line;LS.set("yp_line",LINE);setView(loadingHTML(),"home");await load(LINE);fieldView(F);return ivOpen(bankItem(F,Math.min(+h[2]||0,F.qs.length-1)),false,null,"#/field/"+F.id)}
   if(r==="prog"||r==="jd"){LINE=r==="prog"?"ap":"job";setView(loadingHTML(),"home");await load(LINE);if(LINE==="ap")await progs();const j=D[LINE].jobs.find(x=>x.id==h[1]);if(!j)return go("#/home");return jobView(j)}
+  if(r==="bsheet"){const F=FIELD(h[1]);if(!F)return go("#/home");LINE=F.line;setView(loadingHTML(),"home");await load(LINE);return bankSheet(F,h[2])}
   if(r==="sheet"){const line=h[1]==="job"?"job":"ap";setView(loadingHTML(),"home");if(line==="ap")await progs();return sheetView(line,h[2])}
   if(r==="new"){LINE=h[1]==="job"?"job":"ap";await load(LINE);if(LINE==="ap")await progs();return LINE==="ap"?newProg(h[2]):newJD()}
   if(r==="mock"){LINE="ap";await load("ap");return kiraMock(h[1]&&FIELD(h[1])?h[1]:undefined)}
@@ -524,7 +527,7 @@ function statusBar(){
 }
 function catList(line){
  return Y.cats[line].map(([cid,cn])=>{const fs=Y.bank.filter(f=>f.line===line&&f.cat===cid);if(!fs.length)return"";
-  return`<div class="catblock"><h3>${esc(cn)}</h3><div class="rows">${fs.map(F=>{const d=doneIn(F);return`<a class="rowi" href="#/field/${F.id}"><span class="t">${esc(F.name)}</span><span class="s">${esc(F.who)}</span><span class="r">${d?`练过 ${d}/${F.qs.length}<span class="prog"><i style="width:${d/F.qs.length*100}%"></i></span>`:`${F.qs.length} 题`}</span></a>`}).join("")}</div></div>`}).join("");
+  return`<div class="catblock" id="c-${cid}"><h3>${esc(cn)}</h3><div class="rows">${fs.map(F=>{const d=doneIn(F);return`<a class="rowi" href="#/field/${F.id}"><span class="t">${esc(F.name)}</span><span class="s">${esc(F.who)}</span><span class="r">${d?`练过 ${d}/${F.qs.length}<span class="prog"><i style="width:${d/F.qs.length*100}%"></i></span>`:`${F.qs.length} 题`}</span></a>`}).join("")}</div></div>`}).join("");
 }
 function home(){
  const L=D[LINE],ap=LINE==="ap",mine=L.jobs.filter(j=>!!j.ap===ap),lim=L.jobLimit;
@@ -533,8 +536,8 @@ function home(){
   const jf=Y.bank.filter(f=>f.line==="job");
   h+=`<div class="findbox"><label for="jobFind">搜你要面的岗位或公司</label><input id="jobFind" type="search" autocomplete="off" placeholder="如：数据分析、量化、CRA 临床、平面设计、Google 产品、字节运营" value="${esc(LS.get("yp_jq")||"")}"><div id="jobHits" aria-live="polite"></div></div>`;
   h+=myJobs(mine,lim);
-  h+=`<div class="sec-h"><h2>按岗位练</h2><span>${jf.length} 个方向和企业 · ${jf.reduce((a,f)=>a+f.qs.length,0)} 道题</span></div>${catList(LINE)}`;
-  setView(h,"home");wireJobFind();wireMine();return;
+  h+=`<div class="sec-h"><h2>按岗位练</h2><span>${jf.length} 个方向和企业 · ${jf.reduce((a,f)=>a+f.qs.length,0)} 道题</span></div><nav class="catnav" aria-label="岗位分类">${Y.cats.job.map(([cid,cn])=>{const n=jf.filter(f=>f.cat===cid).length;return n?`<a href="#c-${cid}">${esc(cn)} <small>${n}</small></a>`:""}).join("")}</nav>${catList(LINE)}`;
+  setView(h,"home");wireJobFind();wireMine();$$(".catnav a").forEach(a=>a.onclick=e=>{e.preventDefault();const t=document.getElementById(a.getAttribute("href").slice(1));if(t)t.scrollIntoView({behavior:"smooth",block:"start"})});return;
  }
  const reg=apReg(),R=REG(reg),mode=apMode(),kira=mode==="kira";
  h+=findBox();
@@ -603,7 +606,7 @@ const ROLE_KW={swe:"研发 软件 工程师 开发 技术 程序员 后端 engin
 function jobHits(q){const t=q.toLowerCase().split(/\s+/).filter(Boolean);if(!t.length)return[];const out=[];
  for(const F of Y.bank.filter(f=>f.line==="job")){const hay=[F.name,F.en,F.who,F.kw||"",(F.roles||[]).map(r=>r.n).join(" ")].join(" ").toLowerCase();
   if(F.roles)for(const r of F.roles){const rh=(F.name+" "+F.en+" "+r.n+" "+r.id+" "+(ROLE_KW[r.id]||"")).toLowerCase();if(t.every(w=>rh.includes(w)))out.push({F,r,s:3})}
-  if(t.every(w=>hay.includes(w)))out.push({F,s:F.co?2:1})}
+  if(t.every(w=>hay.includes(w))){const kws=(F.kw||"").toLowerCase().split(/\s+/),nm=(F.name+" "+F.en).toLowerCase();out.push({F,s:(F.co?2:1)+(t.every(w=>kws.includes(w)||nm.includes(w))?2.5:0)})}}
  return out.sort((a,b)=>b.s-a.s).slice(0,14)}
 function wireJobFind(){const inp=$("#jobFind");if(!inp)return;const run=()=>{const q=inp.value.trim();LS.set("yp_jq",q);const box=$("#jobHits");if(!q){box.innerHTML="";return}
  const hs=jobHits(q),my=D.job.jobs.filter(j=>!j.ap&&(j.role+" "+(j.company||"")).toLowerCase().includes(q.toLowerCase()));
@@ -682,7 +685,7 @@ function wireList(back){BACK=back;$$("[data-q]").forEach(b=>b.onclick=()=>ivOpen
 function fieldView(F,role){
  LIST=[];const ap=F.line==="ap",seen=LS.get("yp_seen_"+F.id);LS.set("yp_seen_"+F.id,"1");
  const by={};F.qs.forEach((q,i)=>(by[q[2]]=by[q[2]]||[]).push(i));
- let h=`<p class="kick"><a href="#/home/${F.line}">${LN[F.line]}</a> / ${esc(Y.cats[F.line].find(c=>c[0]===F.cat)[1])}</p><div class="vh"><h1>${esc(F.name)}</h1></div><p class="note">${esc(F.who)}</p>
+ let h=`<p class="kick"><a href="#/home/${F.line}">${LN[F.line]}</a> / ${esc(Y.cats[F.line].find(c=>c[0]===F.cat)[1])}</p><div class="vh"><h1>${esc(F.name)}</h1><a class="btn btn-line btn-sm" href="#/bsheet/${F.id}${role&&F.roles&&F.roles.some(r=>r.id===role)?"/"+role:""}">打印小抄</a></div><p class="note">${esc(F.who)}</p>
  ${F.roles?`<div class="chips rtabs" role="tablist" aria-label="按职位练">${[["","全部职位"],...F.roles.map(r=>[r.id,r.n])].map(([id,n])=>`<a class="chip" role="tab" href="#/field/${F.id}${id?"/"+id:""}" aria-pressed="${id===(F.roles.some(r=>r.id===role)?role:"")}">${esc(n)}</a>`).join("")}</div>`:""}
  ${F.co?`<details class="law" ${role?"":"open"}><summary>面试流程（官方和公开报道，${esc(Y.coChk||"")} 核对）</summary><ol class="costep-app">${F.steps.map(x=>`<li>${esc(x)}</li>`).join("")}</ol><ul class="cosrc">${F.src.map(([t,u,k])=>`<li><span class="srck">${esc(k)}</span><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join("")}</ul></details>`:""}<details class="law" ${seen||F.co?"":"open"}><summary>${F.co?"考察重点和常见坑":"面经规律和常见坑"}</summary><p class="note" style="margin-top:0">${esc(F.fmt)}</p><ul>${F.laws.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><ul class="tr" style="margin-top:12px">${F.traps.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></details>`;
  if(ap)h+=`<div id="fProgs"></div>`;
@@ -729,6 +732,24 @@ function wireCv(p,msg){const st={file:null},inp=$("#"+p+"File"),drop=$("#"+p+"Dr
 // ---------- 面试小抄 ----------
 function sheetCard(j,line){const has=!!j.sheet,noCv=!j.cv&&!(j.bg&&j.bg.length);
  return`<section class="cscard"><div><h2>面试小抄</h2><p>把自我介绍要点、${j.ap?"为什么选这个项目":"为什么想要这个岗位"}、3 个经历故事、每道题的提示词和要问面试官的问题整理成一页，面试前看一遍，也能打印或存成 PDF。${noCv?"<br><b>还没有简历：</b>小抄里的经历会留空，建议删掉这个项目重新添加时上传简历。":""}</p></div><a class="btn ${has?"btn-line":"btn-cherry"}" href="#/sheet/${line}/${j.id}">${has?"打开面试小抄":"生成面试小抄"}</a></section>`}
+// 题库小抄：不用 AI、不扣次数。把这个方向（或某个职位）的题、面试官想听什么、规律和坑排成一页，可打印
+function bankSheet(F,role){
+ const ap=F.line==="ap",kira=ap&&apMode()==="kira",R=F.roles&&F.roles.find(r=>r.id===role);
+ let qs=kira&&F.kq&&F.kq.length?F.kq:F.qs;if(R)qs=qs.filter(q=>!q[4]||q[4]===R.id);
+ const back=`#/field/${F.id}${R?"/"+R.id:""}`,title=F.name+(R?" · "+R.n:"");
+ const ul=a=>`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;
+ setView(`<p class="kick noprint"><a href="${back}">${esc(title)}</a> / 打印小抄</p>
+ <div class="cstools noprint"><button class="btn btn-ink btn-sm" id="sPrint">打印 / 存为 PDF</button><button class="btn btn-line btn-sm" id="sCopy">复制文字</button><span class="note" id="sMsg">不扣次数。想要按你简历写的小抄，到「${ap?"我的申请项目":"我定制的岗位"}」里生成。</span></div>
+ <article class="cs" id="cs">
+  <header class="csh"><p class="cskick">面试小抄 · 樱答</p><h1>${esc(title)}</h1><p>${esc(F.who)}${ap?` · ${kira?"Kira 机面题":"真人面题"}`:""} · ${qs.length} 道题</p></header>
+  ${F.co&&F.steps?`<section><h2>面试流程（官方和公开报道）</h2><ol>${F.steps.map(x=>`<li>${esc(x)}</li>`).join("")}</ol></section>`:""}
+  <div class="csgrid"><section><h2>${F.co?"考察重点":"面经规律"}</h2>${ul(F.laws||[])}</section><section><h2>别踩的坑</h2><ul class="csdont">${(F.traps||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></section></div>
+  <section><h2>高频题速记</h2><ol class="csqs">${qs.map(q=>`<li><p class="csq" lang="en">${esc(q[0])}</p><p class="csz">${esc(q[1])}</p><p class="cstip">面试官想听：${esc(q[3])}</p><p class="csline">我的要点：</p></li>`).join("")}</ol></section>
+  <p class="csfoot">题目按公开面经的题型规律改写，不是学校或公司原题。看关键词，用自己的话说；在「我的要点」后面写下你要讲的经历。</p>
+ </article>`,"home");
+ $("#sPrint").onclick=()=>window.print();
+ $("#sCopy").onclick=async()=>{try{await navigator.clipboard.writeText($("#cs").innerText);msgIn($("#sMsg"),"已复制",true)}catch(e){msgIn($("#sMsg"),"复制失败，可以用「打印 / 存为 PDF」")}};
+}
 async function sheetView(line,id){
  LINE=line;await load(line);const j=D[line].jobs.find(x=>x.id==id);if(!j)return go("#/home/"+line);
  const back=`#/${j.ap?"prog":"jd"}/${j.id}`,name=j.ap?((j.school?j.school+" · ":"")+j.program):((j.company?j.company+" · ":"")+j.role);
