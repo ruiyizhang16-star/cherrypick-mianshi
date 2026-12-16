@@ -798,7 +798,7 @@ const SEO = {
     ],
   },
   "kouyu:/": {
-    title: "樱说 by Cherry Pick｜留学生英语口语 AI 陪练 + Presentation 陪练",
+    title: "樱说 Yingshuo｜AI 英语口语陪练：留学生口语和 Presentation 陪练 | Cherry Pick", kw: "樱说官网,樱说口语,AI口语,AI口语陪练,英语口语练习",
     desc: "留学生英语口语 AI 陪练：12 个留学真实场景（seminar、教授 office hour、租房、看病），我先说它后改，错题按 1/3/7/21 天复习；新增 Presentation 陪练：讲稿改成口语版、分页计时练讲、模拟 Q&A、上台前 5 分钟速练。",
     h1: "樱说：留学生英语口语和 Presentation AI 陪练",
     intro: ["场景对话：12 个留学真实场景，AI 扮演 seminar 同学、教授、室友、GP 等先开口；你说错了它只给中文提示不给答案，你重说，它判改对没有。结束出 3 道题，错题按 1、3、7、21 天间隔复习。", "Presentation 陪练：贴讲稿或上传 PPT，AI 把它改成好开口的口语版并标出难读的词；一页一页计时练讲，看语速、填充词和可能读不清的词；AI 扮演教授和同学模拟 Q&A；上台前还有只练开场和结尾的 5 分钟速练。", "讲稿只保存在你自己的手机上，服务器不保存原文。只用 AI 练口语，不代写任何作业。"],
@@ -810,17 +810,39 @@ const SEO = {
     ],
   },
 };
+// 口语站的搜索词专题页（品牌词 + AI 口语、英语口语练习、English）
+Object.assign(SEO, {
+  "kouyu:/ai-kouyu": {
+    title: "樱说 AI 口语陪练：和 AI 练英语口语、纠错和复习 | Yingshuo by Cherry Pick", kw: "AI口语,AI口语陪练,AI英语口语,AI陪练口语,AI对话练口语,樱说",
+    desc: "樱说（Yingshuo）是 Cherry Pick 出品的 AI 英语口语陪练：AI 扮演同学、教授、房东、医生先开口，你说错了只给中文提示让你自己改，错题按 1/3/7/21 天复习；还有 Presentation 陪练。网页直接用，国内外都能打开。",
+    h1: "樱说：AI 英语口语陪练",
+    intro: ["樱说（英文名 Yingshuo）是 Cherry Pick 给中国留学生做的 AI 口语陪练，打开网页就能练，不用下载 App。", "和一般「AI 聊天」不同：樱说按留学真实场景出题（seminar 讨论、office hour、租房、看病、点餐、打电话），AI 先开口，你说错了它不直接给答案，只给中文提示让你自己改，再判断改对没有。", "每次练完出 3 道小题，错题按 1、3、7、21 天间隔复习，真正记住。", "Presentation 陪练：贴讲稿或上传 PPT，AI 改成好开口的口语版，一页一页计时练讲，再模拟台下提问。"],
+    faq: [["AI 口语陪练和真人外教比怎么样？", "AI 随时能练、不怕说错、可以反复重来；它更适合高频练习和准备具体场景。需要系统课程时可以和外教一起用。"], ["樱说收费吗？", "可以先试用；会员价格见网页里的「会员」说明。"], ["国内能用吗？", "能。国内手机浏览器不支持语音识别时会自动改成录音模式，也可以打字。"]] },
+  "kouyu:/yingyu-kouyu": {
+    title: "英语口语怎么练：留学生英语口语练习方法和场景 | 樱说", kw: "英语口语,英语口语练习,英语口语怎么练,留学生口语,口语提升,英语对话练习",
+    desc: "英语口语怎么练：按真实场景练、先说再改、间隔复习、讲 Presentation 前分页练讲。樱说（Yingshuo）提供留学场景 AI 对话和 Presentation 陪练。",
+    h1: "英语口语怎么练",
+    intro: ["1. 按场景练，而不是背单词表：先想你下周真的要说的话，比如 seminar 发言、问教授问题、和房东沟通。", "2. 先说再改：自己先说一遍，再看哪里说得不自然，改完重说一遍，比直接看标准答案记得牢。", "3. 间隔复习：说错过的句子在 1 天、3 天、7 天、21 天后再练一次。", "4. Presentation 分页练：每页讲 1–2 遍并计时，开场和结尾单独多练几遍。", "樱说把这几步做成了网页工具：AI 场景对话、错题复习和 Presentation 陪练。"],
+    faq: [["每天练多久合适？", "每天 10–15 分钟、连续几周，比周末突击一两个小时更有效。"], ["口音重要吗？", "能听懂最重要。先练清楚和流利，再慢慢改发音。"]] },
+  "kouyu:/en": {
+    title: "Yingshuo (樱说) — AI English speaking practice for Chinese students | Cherry Pick", kw: "Yingshuo,AI speaking practice,English speaking,presentation practice,Chinese students",
+    desc: "Yingshuo (樱说) by Cherry Pick is an AI English speaking coach for Chinese students abroad: role-play real campus scenarios, fix your own mistakes with hints, spaced review, and presentation rehearsal.",
+    h1: "Yingshuo: AI English speaking practice",
+    intro: ["Yingshuo (Chinese name 樱说) is made by Cherry Pick for Chinese students studying abroad. The interface is in Chinese; you speak in English.", "Scenario practice: the AI plays a classmate, professor, landlord or doctor. When you make a mistake, it gives a hint in Chinese and lets you correct yourself.", "Presentation coach: turn a script into spoken English, rehearse slide by slide with a timer, and practise Q&A."],
+    faq: [["Where can I use it?", "In any browser at kouyu.cherrypick.cc."], ["Is there an interview coach too?", "Yes: Yingda (樱答) at mianshi.cherrypick.cc."]] },
+});
 const seoEsc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 function seoKey(url) { const site = isIV(url) ? "mianshi" : "kouyu"; const p = url.pathname.replace(/\/+$/, "") || "/"; return SEO[site + ":" + p] ? site + ":" + p : site + ":/"; }
 // 把标题、描述、JSON-LD 和静态介绍写进页面
 function seoPage(html, url) {
   const k = seoKey(url), d = SEO[k], origin = "https://" + url.host, path = k.split(":")[1], canon = origin + (path === "/" ? "/" : path);
   const ld = [
-    { "@context": "https://schema.org", "@type": "SoftwareApplication", name: d.h1.split("：")[0], alternateName: k.startsWith("mianshi") ? [SEO_BRAND.iv, "Cherry Pick 面试"] : [SEO_BRAND.ko, "留子口语陪练", "Cherry Pick 口语"], applicationCategory: "EducationalApplication", operatingSystem: "Web", url: canon, description: d.desc, inLanguage: ["zh-CN", "en"], publisher: { "@type": "Organization", name: SEO_BRAND.org } },
+    { "@context": "https://schema.org", "@type": "SoftwareApplication", name: d.h1.split("：")[0], alternateName: k.startsWith("mianshi") ? [SEO_BRAND.iv, "Yingda", "Cherry Pick 面试"] : [SEO_BRAND.ko, "Yingshuo", "樱说 AI 口语", "留子口语陪练", "Cherry Pick 口语"], applicationCategory: "EducationalApplication", operatingSystem: "Web", url: canon, description: d.desc, inLanguage: ["zh-CN", "en"], publisher: { "@type": "Organization", name: SEO_BRAND.org } },
     { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: d.faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) },
   ];
-  const head = `<title>${seoEsc(d.title)}</title>\n<meta name="description" content="${seoEsc(d.desc)}">\n<link rel="canonical" href="${seoEsc(canon)}">\n<meta property="og:title" content="${seoEsc(d.title)}">\n<meta property="og:description" content="${seoEsc(d.desc)}">\n<meta property="og:type" content="website">\n<meta property="og:url" content="${seoEsc(canon)}">\n<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>`;
-  const body = `<section class="seo" id="seo" aria-label="介绍"><h2>${seoEsc(d.h1)}</h2>${d.intro.map((x) => `<p>${seoEsc(x)}</p>`).join("")}<h3>常见问题</h3><dl>${d.faq.map(([q, a]) => `<dt>${seoEsc(q)}</dt><dd>${seoEsc(a)}</dd>`).join("")}</dl></section>`;
+  const kw = (k.startsWith("mianshi") ? "樱答,Yingda,AI英文面试" : "樱说,Yingshuo,AI口语,AI口语陪练,英语口语,AI英语陪练,Presentation练习") + ",Cherry Pick" + (d.kw ? "," + d.kw : "");
+  const head = `<title>${seoEsc(d.title)}</title>\n<meta name="description" content="${seoEsc(d.desc)}">\n<meta name="keywords" content="${seoEsc(kw)}">\n<meta property="og:site_name" content="${k.startsWith("mianshi") ? "樱答 Yingda" : "樱说 Yingshuo"}">${path === "/en" ? '\n<meta http-equiv="content-language" content="en">' : ""}\n<link rel="canonical" href="${seoEsc(canon)}">\n<meta property="og:title" content="${seoEsc(d.title)}">\n<meta property="og:description" content="${seoEsc(d.desc)}">\n<meta property="og:type" content="website">\n<meta property="og:url" content="${seoEsc(canon)}">\n<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>`;
+  const body = `<section class="seo" id="seo" aria-label="介绍"><h2>${seoEsc(d.h1)}</h2>${d.intro.map((x) => `<p>${seoEsc(x)}</p>`).join("")}<h3>常见问题</h3><dl>${d.faq.map(([q, a]) => `<dt>${seoEsc(q)}</dt><dd>${seoEsc(a)}</dd>`).join("")}</dl><p>${Object.keys(SEO).filter((x) => x.split(":")[0] === k.split(":")[0] && x !== k).map((x) => `<a href="${x.split(":")[1]}">${seoEsc(SEO[x].h1)}</a>`).join(" · ")} · ${k.startsWith("mianshi") ? `<a href="https://kouyu.cherrypick.cc/">樱说：AI 英语口语陪练</a>` : `<a href="https://mianshi.cherrypick.cc/">樱答：AI 英文面试陪练</a>`}</p></section>`;
   return html.replace(/<title>[^<]*<\/title>/, head).replace("<!--SEO-->", body);
 }
 function seoFiles(url) {
@@ -4913,11 +4935,12 @@ function ypNav(active) {
 <a class="btn btn-ink btn-sm" href="/app">登录 / 开始练习</a></div></header>`;
 }
 const ypFoot = () => `<footer class="foot"><div class="wrap footin"><div><b>樱答</b> by Cherry Pick<p>只陪练，不陪考：不代写申请材料，不提供面试中的实时辅助。题库按公开面经的题型规律改写，不是学校或公司的原题。</p></div>
-<nav aria-label="页脚"><a href="/liuxue">留学面题库</a><a href="/qiuzhi">求职面题库</a><a href="/pricing">会员价格</a><a href="/faq">常见问题</a><a href="/classic">老学员兑换码入口</a><a href="/privacy">隐私政策</a><a href="/terms">服务条款</a><a href="/llms.txt">llms.txt</a></nav></div></footer>`;
-function ypPage(url, { title, desc, path, body, active, ld }) {
-  const canon = "https://" + url.host + path;
-  return new Response(`<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>${H(title)}</title><meta name="description" content="${H(desc)}"><link rel="canonical" href="${H(canon)}">
+<nav aria-label="页脚"><a href="/liuxue">留学面题库</a><a href="/qiuzhi">求职面题库</a><a href="/pricing">会员价格</a><a href="/faq">常见问题</a><a href="/classic">老学员兑换码入口</a><a href="/ai-mianshi">AI 面试陪练</a><a href="/yingwen-mianshi">英文面试怎么准备</a><a href="/mianshi-yingyu">面试英语常用表达</a><a href="/kira">Kira 面试</a><a href="/en">English</a><a href="https://kouyu.cherrypick.cc/">樱说 · AI 口语</a><a href="/privacy">隐私政策</a><a href="/terms">服务条款</a><a href="/llms.txt">llms.txt</a></nav></div></footer>`;
+function ypPage(url, { title, desc, path, body, active, ld, kw, lang }) {
+  const canon = "https://" + url.host + path, o = "https://" + url.host;
+  return new Response(`<!DOCTYPE html><html lang="${lang || "zh-CN"}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>${H(title)}</title><meta name="description" content="${H(desc)}"><meta name="keywords" content="${H(YP_KW_BASE + (kw ? "," + kw : ""))}"><link rel="canonical" href="${H(canon)}">${path === "/" || path === "/en" ? `<link rel="alternate" hreflang="zh-CN" href="${o}/"><link rel="alternate" hreflang="en" href="${o}/en"><link rel="alternate" hreflang="x-default" href="${o}/">` : ""}
+<meta property="og:site_name" content="樱答 Yingda">
 <meta property="og:title" content="${H(title)}"><meta property="og:description" content="${H(desc)}"><meta property="og:type" content="website"><meta property="og:url" content="${H(canon)}">
 <meta name="theme-color" content="#18213A"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/icon-180.png">
 ${(ld || []).map((x) => `<script type="application/ld+json">${JSON.stringify(x).replace(/</g, "\\u003c")}</script>`).join("")}
@@ -4928,7 +4951,7 @@ const coBlock = (F) => F.co ? `<section class="wrap band"><h2 class="h2">面试�
 const coSrc = (F) => F.co ? `<section class="wrap band"><h2 class="h2">来源</h2><ul class="cosrc">${F.src.map(([t, u, k]) => `<li><span class="srck">${H(k)}</span><a href="${H(u)}" rel="nofollow noopener" target="_blank">${H(t)}</a></li>`).join("")}</ul><p class="sub">「面经」是个人分享，只代表当时某个岗位的经历；标了年份的旧面经仅供参考。</p></section>` : "";
 // 以前用兑换码练过、还没注册账号的学员：首页顶部提示可以继续用旧版，或注册后把码兑换进来
 const OLD_JS = `document.addEventListener("click",e=>{const a=e.target.closest("[data-back]");if(a&&document.referrer.indexOf(location.origin)===0&&history.length>1){e.preventDefault();history.back()}});(()=>{try{const L=localStorage;if(L.getItem("yp_tok"))return;if(!Object.keys(L).some(k=>k==="code"||/^code_/.test(k)&&L.getItem(k)))return;const d=document.createElement("div");d.className="oldbar";d.innerHTML='<div class="wrap">你之前用兑换码练过。可以<a href="/classic">继续用旧版</a>，或<a href="/app#/signup">注册账号</a>后在「我的」里兑换，练习记录会一起转过来。</div>';document.body.prepend(d)}catch(e){}})()`;
-const ORG_LD = (url) => ({ "@context": "https://schema.org", "@type": "Organization", name: "Cherry Pick", alternateName: "樱答", url: "https://" + url.host + "/", description: "樱答是 Cherry Pick 出品的 AI 英文面试陪练：留学面（港新英美加硕士申请面试）和求职面（海外实习和全职英文面试）。" });
+const ORG_LD = (url) => ({ "@context": "https://schema.org", "@type": "Organization", name: "Cherry Pick", alternateName: ["樱答", "Yingda", "樱答 AI 面试", "樱说", "Yingshuo"], url: "https://" + url.host + "/", description: "樱答是 Cherry Pick 出品的 AI 英文面试陪练：留学面（港新英美加硕士申请面试）和求职面（海外实习和全职英文面试）。" });
 
 // 首页的「试题卡」和示范批改稿
 const HERO_QS = [["港大 · 金融 · Kira 机面", "Pick a recent market event. What caused it, and what does it mean for investors?", 30],
@@ -4992,7 +5015,9 @@ function ypHome(url) {
   <a class="btn btn-cherry" href="/app#/signup">免费注册</a> <a class="btn btn-line" href="/pricing">看会员价格</a>
 </section>
 <script>${HERO_JS}</script>`;
-  return ypPage(url, { title: "樱答 · 留学和求职英文面试 AI 陪练 | Cherry Pick", desc: "樱答（Cherry Pick 出品）：港新英美加硕士申请面试（Kira 机面、真人面）和海外求职英文面试的 AI 陪练。按专业细分的面经题库，限时作答，逐句批改，用你自己的经历改写回答。", path: "/", body, active: "", ld: [ORG_LD(url), { "@context": "https://schema.org", "@type": "WebSite", name: "樱答", url: "https://" + url.host + "/" }] });
+  return ypPage(url, { title: "樱答 Yingda · AI 英文面试陪练：留学申请面试和求职面试 | Cherry Pick", desc: "樱答（Yingda，Cherry Pick 出品）是 AI 英文面试陪练：港新英美加硕士申请面试（Kira 机面、真人面）和海外求职英文面试。按专业和岗位细分的面经题库，限时作答，AI 打分、追问、逐句批改，还能按简历生成面试小抄。", path: "/", body, active: "", kw: "樱答官网,樱答面试,AI英文面试陪练",
+    ld: [ORG_LD(url), { "@context": "https://schema.org", "@type": "WebSite", name: "樱答", alternateName: ["Yingda", "樱答 AI 面试", "樱答 by Cherry Pick"], url: "https://" + url.host + "/", inLanguage: "zh-CN" },
+      { "@context": "https://schema.org", "@type": "SoftwareApplication", name: "樱答", alternateName: "Yingda", applicationCategory: "EducationalApplication", operatingSystem: "Web", url: "https://" + url.host + "/app", description: "AI 英文面试陪练：留学申请面试（Kira 机面、真人面）和海外求职面试。", offers: YP_PLANS.map((p) => ({ "@type": "Offer", name: p.name, price: p.price, priceCurrency: "CNY" })), publisher: { "@type": "Organization", name: "Cherry Pick" } }] });
 }
 const HERO_JS = `(()=>{const f=document.querySelector(".slip");if(!f)return;const Q=JSON.parse(f.dataset.hero),m=document.getElementById("hm"),q=document.getElementById("hq"),b=document.getElementById("hb"),t=document.getElementById("ht");
 const still=matchMedia("(prefers-reduced-motion: reduce)").matches;let i=0,left=Q[0][2],tot=Q[0][2];const draw=()=>{t.textContent="00:"+String(left).padStart(2,"0");b.style.width=(left/tot*100)+"%"};draw();if(still)return;
@@ -5097,11 +5122,14 @@ function ypLlms(url) {
 
 > 樱答是 Cherry Pick 出品的 AI 英文面试陪练，给中国学生用。两条线：留学面（香港、新加坡、英国、美国、加拿大硕士申请面试，支持 Kira 机面和真人面模拟）和求职面（海外实习和全职英文面试，支持贴 JD 出定制题）。按专业和岗位细分的面经题库，限时语音作答，引用原话逐句批改，并用学员自己的经历改写回答。只陪练，不陪考。
 
+别名：樱答、Yingda、樱答 AI 面试、Cherry Pick 面试。姐妹产品：樱说（Yingshuo，AI 英语口语陪练）https://kouyu.cherrypick.cc/
+
 ## 主要页面
 - [留学面题库](${o}/liuxue): 商科、工科、传媒社科、教育、法学、设计的硕士申请面试高频题和面经规律
 - [求职面题库](${o}/qiuzhi): 投行、银行、四大、咨询、数据、软件、硬件、制造与供应链、产品、运营、市场、快消管培、销售、人力、UX、医药的面试高频题，以及字节、腾讯、阿里、美团、华为、Google、Amazon、Microsoft、Meta、麦肯锡、高盛、摩根大通、四大、宝洁的面试流程专题（附官方来源）
 - [会员价格](${o}/pricing): 免费体验；${YP_PLANS.map((p) => p.name + " " + p.price + " 元 / 月（" + p.note + "）").join("；")}
 - [常见问题](${o}/faq)
+${Object.entries(YP_TOPICS).map(([k, t]) => `- [${t.h1}](${o}/${k}): ${t.d}`).join("\n")}
 
 ## 按专业的题库页
 ${YP_BANK.map((f) => `- [${f.name}（${LINE_N[f.line]}）](${o}/bank/${f.id}): ${f.who}，${f.qs.length} 道高频题`).join("\n")}
@@ -5109,7 +5137,7 @@ ${YP_BANK.map((f) => `- [${f.name}（${LINE_N[f.line]}）](${o}/bank/${f.id}): $
   return new Response(t, { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "public, max-age=3600" } });
 }
 function ypSitemap(url) {
-  const o = "https://" + url.host, ps = ["/", "/liuxue", "/qiuzhi", "/pricing", "/faq", ...YP_BANK.map((f) => "/bank/" + f.id)];
+  const o = "https://" + url.host, ps = ["/", "/liuxue", "/qiuzhi", "/pricing", "/faq", ...Object.keys(YP_TOPICS).map((k) => "/" + k), ...YP_BANK.map((f) => "/bank/" + f.id)];
   return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${ps.map((p) => `<url><loc>${o}${p}</loc></url>`).join("")}</urlset>`, { headers: { "content-type": "application/xml; charset=utf-8" } });
 }
 // 练习 App 用到的静态数据（题库、题型、地区、评分要点），注入到 /app 页面里，省一次请求
@@ -5128,6 +5156,7 @@ async function ypRoute(req, env, url) {
     if (P === "/pricing") return ypPricing(url, env);
     if (P === "/faq") return ypFaq(url);
     if (P === "/privacy" || P === "/terms") return ypLegal(url, P.slice(1));
+    if (YP_TOPICS[P.slice(1)]) return ypTopic(url, P.slice(1));
     { const m = P.match(/^\/bank\/([a-z0-9-]{3,24})$/); if (m) { const F = ypField(m[1]); if (F) return ypFieldPage(url, F); } }
     if (P === "/progs.json") return new Response(JSON.stringify({ checked: YP_PROGS_CHECKED, progs: YP_PROGS }), { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "public, max-age=3600" } });
     if (P === "/app") return new Response(YP_APP_HTML.replace("/*__YP_DATA__*/", "window.YP=" + JSON.stringify(ypAppData(env)).replace(/</g, "\\u003c") + ";"), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache", "x-robots-tag": "noindex" } });
@@ -5138,6 +5167,64 @@ async function ypRoute(req, env, url) {
     if (P === "/robots.txt") return new Response(`User-agent: *\nAllow: /\nDisallow: /app\nDisallow: /admin\nDisallow: /classic\nDisallow: /auth/\nSitemap: https://${url.host}/sitemap.xml\n`, { headers: { "content-type": "text/plain" } });
   }
   return null;
+}
+// ===== GEO：品牌词 + 常见搜索词的专题页（樱答 mianshi）=====
+// 目标：搜「樱答」「樱答 AI 面试」「英文面试 AI 陪练」「面试英语」「Kira 面试怎么准备」「Yingda interview」时，搜索引擎和 AI 助手能读到一页讲清楚的内容。
+// 原则：每页都是真的有用的内容（不是堆关键词），第一段就写清「樱答是什么」，品牌名中英文写全：樱答 / Yingda / Cherry Pick。
+const YP_KW_BASE = "樱答,Yingda,Cherry Pick,樱答AI面试,AI面试陪练,英文面试,面试英语,英语面试,AI模拟面试,留学面试,硕士申请面试,Kira面试,求职面试,留学生找工作";
+const YP_TOPICS = {
+  "ai-mianshi": {
+    t: "樱答 AI 面试陪练：AI 模拟英文面试、打分和追问 | Yingda by Cherry Pick", kw: "AI面试,AI模拟面试,AI面试官,AI英文面试,AI面试陪练,樱答",
+    d: "樱答（Yingda）是 Cherry Pick 出品的 AI 英文面试陪练：AI 面试官出题、限时作答、按招聘官或招生官标准打分、追问并指出要改的句子。覆盖硕士申请面试（Kira 机面和真人面）和海外求职面试。",
+    h1: "樱答：AI 模拟英文面试", lead: "樱答（英文名 Yingda）是 Cherry Pick 为中国学生做的 AI 英文面试陪练。打开网页就能练，手机和电脑都可以，不用下载 App。",
+    secs: [["AI 面试官会做什么", ["按你选的专业、岗位、申请项目或贴进来的 JD 出题，题目会读出来。", "按真实面试计时：Kira 机面准备 30 秒、作答 60 秒，只录一次；真人面答完会根据你的回答追问。", "答完按评分要点打 0–10 分，标出最拖分的几句话，给出更好的英文说法，改完可以再答一遍看分数变化。", "上传简历后，可以生成定制题、练习提纲和一页面试小抄（自我介绍要点、3 个经历故事、每题提示词、反问）。"]],
+      ["和自己对着镜子练有什么不同", ["有时间压力：和正式面试一样倒计时，练的是 30 秒想清楚、60 秒说完整。", "有反馈：知道哪一句扣分、为什么扣分、怎么改。", "有记录：每题的最高分和重答记录都会保存，面试前挑最弱的几题再练。"]],
+      ["适合谁", ["申请香港、新加坡、英国、美国、加拿大授课型硕士，要参加 Kira 机面或教授面试的学生。", "在海外读书，找实习或全职工作，要参加英文行为面试、HR 面、Career Fair 的留学生。"]]],
+    faq: [["樱答是什么？", "樱答（Yingda）是 Cherry Pick 出品的 AI 英文面试陪练网站，网址 mianshi.cherrypick.cc，分留学面和求职面两条线。"], ["AI 面试陪练收费吗？", "注册免费体验；会员按月付费，樱答 · 求职版和樱答 · 留学版各 49 元 / 月，双轨会员 69 元 / 月。"], ["会帮我在真正面试时作弊或实时提示吗？", "不会。樱答只陪练、不陪考，不提供面试中的实时辅助，也不代写申请材料。"], ["国内能用吗？", "能。网页在国内外都能打开，国内手机浏览器不支持语音识别时会自动改成录音模式，也可以打字作答。"]] },
+  "yingwen-mianshi": {
+    t: "英文面试怎么准备：留学生求职和硕士申请英文面试攻略 | 樱答", kw: "英文面试,英文面试怎么准备,英语面试技巧,英文自我介绍,行为面试,STAR,留学生面试",
+    d: "英文面试怎么准备：先搞清面试形式，准备 4–5 个能套用的经历故事，用 STAR 结构说清楚，再在时间压力下练。樱答（Yingda）提供按专业和岗位整理的英文面试题库和 AI 模拟面试。",
+    h1: "英文面试怎么准备", lead: "不管是硕士申请面试还是海外求职面试，英文面试拼的不是口语多漂亮，而是能不能在有限时间里把一件事讲清楚。下面是樱答整理的准备步骤。",
+    secs: [["1. 先确认面试形式", ["Kira 等录像机面：准备约 30 秒、作答 60–90 秒、只录一次、不会追问。", "真人面（Zoom 或现场）：15–45 分钟，会顺着你的回答追问简历细节。", "求职面试：HR 初筛、行为面、专业或案例面、hiring manager 面，外企常有 Online Assessment。"]],
+      ["2. 准备 4–5 个经历故事", ["挑最能证明你能力的经历：一次带团队、一次解决难题、一次失败、一次说服别人、一次用数据做决定。", "每个故事用 STAR 写成要点：情境（Situation）、任务（Task）、你的行动（Action）、结果（Result，尽量有数字）。", "同一个故事可以回答很多题，换个开头和结尾就行。"]],
+      ["3. 必考题先准备", ["一分钟自我介绍；为什么选这个项目或公司；职业规划；最大的优点和缺点；最后的反问。"]],
+      ["4. 在时间压力下练", ["对着计时说，录下来听：有没有超时、有没有「um」太多、结论是不是在第一句。", "用樱答练：每题按真实时间计时，答完打分并标出要改的句子。"]]],
+    faq: [["英文不够流利怎么办？", "面试官更看重内容清楚。用简单句、结论先行，比用复杂词更好。"], ["要不要背稿？", "不要背整段。背要点和关键词，用自己的话说；背诵感在机面里很明显。"], ["有没有免费题库？", "有。樱答的留学面和求职面题库都可以免费看：mianshi.cherrypick.cc/liuxue 和 /qiuzhi。"]] },
+  "mianshi-yingyu": {
+    t: "面试英语常用表达：开场、讲经历、争取思考时间、反问 | 樱答", kw: "面试英语,面试常用英语,英语面试常用句,面试英语口语,英文面试表达,面试英语自我介绍",
+    d: "面试英语常用表达整理：开场和自我介绍、讲经历和结果、没听清或需要思考时怎么说、讲缺点、最后反问面试官。樱答（Yingda）原创整理，可在 AI 模拟面试里直接练。",
+    h1: "面试英语常用表达", lead: "这些句子是樱答整理的「万能骨架」，适合放在答案的开头、过渡和结尾。内容要换成你自己的经历。",
+    secs: [["开场和自我介绍", ["Thanks for having me. I'm …, and I'm currently studying … at ….", "In short, I'm someone who … — for example, ….", "What brought me to this program / role is …."]],
+      ["讲经历和结果", ["The situation was that …, and my job was to ….", "What I did first was …. Then I ….", "As a result, … went up / down by …, and I learned ….", "Looking back, the one thing I'd do differently is …."]],
+      ["需要思考时间或没听清", ["That's a great question — let me take a second to think.", "Just to make sure I understand, are you asking about …?", "Could you repeat the last part of the question?"]],
+      ["讲缺点和失败", ["One thing I've been working on is …. To improve, I now ….", "It didn't go as planned because …. Since then, I always …."]],
+      ["收尾和反问", ["To sum up, … is why I think I'm a good fit for ….", "What do successful students / new hires usually do in their first few months?", "What are the biggest challenges for this team right now?"]]],
+    faq: [["这些句子可以直接背吗？", "可以把骨架背熟，但中间的内容一定要换成你自己的经历，否则很容易被追问住。"], ["在哪里练？", "在樱答里选任意一题作答，AI 会指出哪几句可以换成更自然的说法。"]] },
+  "kira": {
+    t: "Kira 面试是什么、怎么准备：港大、港中文、新国立等硕士 Kira 机面 | 樱答", kw: "Kira面试,Kira机面,Kira Talent,港大面试,港中文面试,新国立面试,硕士申请面试,视频面试",
+    d: "Kira 面试（Kira Talent）是很多港新商科硕士用的录像机面：题目出现后准备约 30 秒、作答 60–90 秒，只录一次，常加一道限时书面题。樱答（Yingda）有 Kira 通用题和各专业 Kira 题库，可以按真实计时做 5 题全真模拟。",
+    h1: "Kira 面试是什么、怎么准备", lead: "Kira Talent 是一个异步视频面试平台：没有真人面试官，系统出题、你对着摄像头录答案，招生官之后再看。",
+    secs: [["Kira 机面的形式", ["视频题：题目出现后有准备时间（常见约 30 秒）和作答时间（常见 60–90 秒），时间到自动提交，一般只能录一次。", "书面题：题目一直显示，没有准备时间，限时打字作答（常见约 5 分钟）。", "正式开始前通常有一道不计分的练习题，可以用来检查摄像头和麦克风。", "具体题数和时间以学校发来的邮件和 Kira 页面上的说明为准。"]],
+      ["常见题型", ["自我介绍和 Why this program。", "经历题：失败、团队冲突、压力下完成任务。", "情景题：组员不干活、发现同学抄袭你会怎么做。", "观点题：你所在领域最近的新闻、行业趋势。", "脑洞题：用三个词形容自己、如果你是项目负责人会增加什么。"]],
+      ["怎么准备", ["准备 4–5 个能套用的经历故事，比逐题背稿有用。", "每题按「结论 + 一个例子 + 一句收尾」说，练到 55 秒左右收尾，避免被截断。", "看摄像头、不念稿，光线在正面。", "用樱答的 Kira 模式练：按你申请地区的计时，只录一次，可以 5 题连考。"]]],
+    faq: [["Kira 能重录吗？", "正式题一般不能重录，以 Kira 页面上的说明为准；练习题通常可以反复试。"], ["Kira 题目能提前知道吗？", "不能。各校题库每年都在扩充，同一题型会换说法出现，所以要练的是临场组织能力。"], ["樱答的 Kira 题是原题吗？", "不是。樱答按公开面经和 Kira 官方说明整理题型规律，用自己的话改写。"]] },
+  "en": {
+    t: "Yingda (樱答) — AI English interview practice for Chinese students | Cherry Pick", kw: "Yingda,AI interview practice,mock interview,Kira interview practice,English interview,Chinese students,Cherry Pick",
+    d: "Yingda (樱答) by Cherry Pick is an AI mock-interview coach for Chinese students: master's admission interviews (Kira video and live interviews) and job interviews abroad. Timed answers, scoring, follow-up questions and better phrasing.",
+    h1: "Yingda: AI English interview practice", lead: "Yingda (Chinese name 樱答) is an AI interview coach made by Cherry Pick for Chinese students preparing for English interviews. The interface is in Chinese; questions and answers are in English.",
+    secs: [["What it does", ["Admission interviews for master's programs in Hong Kong, Singapore, the UK, the US and Canada: Kira-style timed video questions and live interviews with follow-ups.", "Job interviews: behavioral (STAR) questions, role-specific question banks, and custom questions from a pasted job description.", "Upload a resume to get custom questions, outlines and a one-page interview cheat sheet."]],
+      ["Principles", ["Practice only: no live help during real interviews and no ghost-writing of applications.", "Question banks are written in our own words from public interview patterns, not copied from schools or companies."]]],
+    faq: [["Is Yingda free?", "Sign-up is free with a trial. Monthly plans start at 49 RMB."], ["Where can I use it?", "In any browser at mianshi.cherrypick.cc, in China and abroad."]] },
+};
+function ypTopic(url, k) {
+  const T = YP_TOPICS[k], o = "https://" + url.host;
+  const body = `<section class="wrap pagehead"><p class="crumb"><a href="/">樱答</a> / ${H(T.h1)}</p><h1>${H(T.h1)}</h1><p class="lead">${H(T.lead)}</p><p><a class="btn btn-cherry" href="/app#/signup">${k === "en" ? "Start practising" : "免费开始练习"}</a></p></section>
+${T.secs.map(([h, ps]) => `<section class="wrap band"><h2 class="h2">${H(h)}</h2><ul class="laws">${ps.map((x) => `<li>${H(x)}</li>`).join("")}</ul></section>`).join("")}
+<section class="wrap band"><h2 class="h2">${k === "en" ? "FAQ" : "常见问题"}</h2><dl class="faq">${T.faq.map(([q, a]) => `<dt>${H(q)}</dt><dd>${H(a)}</dd>`).join("")}</dl></section>
+<section class="wrap band"><h2 class="h2">${k === "en" ? "More" : "相关页面"}</h2><ul class="laws">${Object.entries(YP_TOPICS).filter(([x]) => x !== k).map(([x, t]) => `<li><a href="/${x}">${H(t.h1)}</a></li>`).join("")}<li><a href="/liuxue">留学面题库</a> · <a href="/qiuzhi">求职面题库</a> · <a href="https://kouyu.cherrypick.cc/">樱说：AI 英语口语陪练</a></li></ul></section>`;
+  const ld = [ORG_LD(url), { "@context": "https://schema.org", "@type": "WebPage", name: T.h1, url: o + "/" + k, description: T.d, inLanguage: k === "en" ? "en" : "zh-CN", isPartOf: { "@type": "WebSite", name: "樱答 Yingda", url: o + "/" } },
+    { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: T.faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }];
+  return ypPage(url, { title: T.t, desc: T.d, path: "/" + k, body, active: "", ld, kw: T.kw, lang: k === "en" ? "en" : "zh-CN" });
 }
 const DEFAULT_COHORT = { name: "第 1 期内测", seats: 30, buy: "小红书 / 抖音主页店铺下单，自动发兑换码" };
 
@@ -5587,6 +5674,7 @@ export default {
       if (isIV(url) && req.method === "GET") { const r = await ypRoute(req, env, url); if (r) return r; }
       if (req.method === "GET" && isIV(url) && /^\/(qiuzhi|liuxue)\/?$/.test(url.pathname)) return new Response(seoPage(IV_HTML, url), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache" } });
       if (req.method === "GET") { const f = seoFiles(url); if (f) return new Response(f[0], { headers: { "content-type": f[1] + "; charset=utf-8", "cache-control": "public, max-age=3600" } }); }
+      if (req.method === "GET" && !isIV(url) && /^\/(ai-kouyu|yingyu-kouyu|en)\/?$/.test(url.pathname)) return new Response(seoPage(APP_HTML, url), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache" } });
       if (req.method === "GET" && url.pathname === "/") return new Response(seoPage(isIV(url) ? IV_HTML : APP_HTML, url), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache" } });
       if (req.method === "GET" && url.pathname === "/manifest.webmanifest") return new Response(JSON.stringify(isIV(url) ? { ...MANIFEST, name: "樱答 · Cherry Pick", short_name: "樱答", start_url: "/app", background_color: "#F1F3F6", theme_color: "#18213A" } : MANIFEST), { headers: { "content-type": "application/manifest+json", "cache-control": "public, max-age=86400" } });
       if (req.method === "GET") { // 标志和图标：樱答用「答」，樱说用「说」

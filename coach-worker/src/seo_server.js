@@ -41,7 +41,7 @@ const SEO = {
     ],
   },
   "kouyu:/": {
-    title: "樱说 by Cherry Pick｜留学生英语口语 AI 陪练 + Presentation 陪练",
+    title: "樱说 Yingshuo｜AI 英语口语陪练：留学生口语和 Presentation 陪练 | Cherry Pick", kw: "樱说官网,樱说口语,AI口语,AI口语陪练,英语口语练习",
     desc: "留学生英语口语 AI 陪练：12 个留学真实场景（seminar、教授 office hour、租房、看病），我先说它后改，错题按 1/3/7/21 天复习；新增 Presentation 陪练：讲稿改成口语版、分页计时练讲、模拟 Q&A、上台前 5 分钟速练。",
     h1: "樱说：留学生英语口语和 Presentation AI 陪练",
     intro: ["场景对话：12 个留学真实场景，AI 扮演 seminar 同学、教授、室友、GP 等先开口；你说错了它只给中文提示不给答案，你重说，它判改对没有。结束出 3 道题，错题按 1、3、7、21 天间隔复习。", "Presentation 陪练：贴讲稿或上传 PPT，AI 把它改成好开口的口语版并标出难读的词；一页一页计时练讲，看语速、填充词和可能读不清的词；AI 扮演教授和同学模拟 Q&A；上台前还有只练开场和结尾的 5 分钟速练。", "讲稿只保存在你自己的手机上，服务器不保存原文。只用 AI 练口语，不代写任何作业。"],
@@ -53,17 +53,39 @@ const SEO = {
     ],
   },
 };
+// 口语站的搜索词专题页（品牌词 + AI 口语、英语口语练习、English）
+Object.assign(SEO, {
+  "kouyu:/ai-kouyu": {
+    title: "樱说 AI 口语陪练：和 AI 练英语口语、纠错和复习 | Yingshuo by Cherry Pick", kw: "AI口语,AI口语陪练,AI英语口语,AI陪练口语,AI对话练口语,樱说",
+    desc: "樱说（Yingshuo）是 Cherry Pick 出品的 AI 英语口语陪练：AI 扮演同学、教授、房东、医生先开口，你说错了只给中文提示让你自己改，错题按 1/3/7/21 天复习；还有 Presentation 陪练。网页直接用，国内外都能打开。",
+    h1: "樱说：AI 英语口语陪练",
+    intro: ["樱说（英文名 Yingshuo）是 Cherry Pick 给中国留学生做的 AI 口语陪练，打开网页就能练，不用下载 App。", "和一般「AI 聊天」不同：樱说按留学真实场景出题（seminar 讨论、office hour、租房、看病、点餐、打电话），AI 先开口，你说错了它不直接给答案，只给中文提示让你自己改，再判断改对没有。", "每次练完出 3 道小题，错题按 1、3、7、21 天间隔复习，真正记住。", "Presentation 陪练：贴讲稿或上传 PPT，AI 改成好开口的口语版，一页一页计时练讲，再模拟台下提问。"],
+    faq: [["AI 口语陪练和真人外教比怎么样？", "AI 随时能练、不怕说错、可以反复重来；它更适合高频练习和准备具体场景。需要系统课程时可以和外教一起用。"], ["樱说收费吗？", "可以先试用；会员价格见网页里的「会员」说明。"], ["国内能用吗？", "能。国内手机浏览器不支持语音识别时会自动改成录音模式，也可以打字。"]] },
+  "kouyu:/yingyu-kouyu": {
+    title: "英语口语怎么练：留学生英语口语练习方法和场景 | 樱说", kw: "英语口语,英语口语练习,英语口语怎么练,留学生口语,口语提升,英语对话练习",
+    desc: "英语口语怎么练：按真实场景练、先说再改、间隔复习、讲 Presentation 前分页练讲。樱说（Yingshuo）提供留学场景 AI 对话和 Presentation 陪练。",
+    h1: "英语口语怎么练",
+    intro: ["1. 按场景练，而不是背单词表：先想你下周真的要说的话，比如 seminar 发言、问教授问题、和房东沟通。", "2. 先说再改：自己先说一遍，再看哪里说得不自然，改完重说一遍，比直接看标准答案记得牢。", "3. 间隔复习：说错过的句子在 1 天、3 天、7 天、21 天后再练一次。", "4. Presentation 分页练：每页讲 1–2 遍并计时，开场和结尾单独多练几遍。", "樱说把这几步做成了网页工具：AI 场景对话、错题复习和 Presentation 陪练。"],
+    faq: [["每天练多久合适？", "每天 10–15 分钟、连续几周，比周末突击一两个小时更有效。"], ["口音重要吗？", "能听懂最重要。先练清楚和流利，再慢慢改发音。"]] },
+  "kouyu:/en": {
+    title: "Yingshuo (樱说) — AI English speaking practice for Chinese students | Cherry Pick", kw: "Yingshuo,AI speaking practice,English speaking,presentation practice,Chinese students",
+    desc: "Yingshuo (樱说) by Cherry Pick is an AI English speaking coach for Chinese students abroad: role-play real campus scenarios, fix your own mistakes with hints, spaced review, and presentation rehearsal.",
+    h1: "Yingshuo: AI English speaking practice",
+    intro: ["Yingshuo (Chinese name 樱说) is made by Cherry Pick for Chinese students studying abroad. The interface is in Chinese; you speak in English.", "Scenario practice: the AI plays a classmate, professor, landlord or doctor. When you make a mistake, it gives a hint in Chinese and lets you correct yourself.", "Presentation coach: turn a script into spoken English, rehearse slide by slide with a timer, and practise Q&A."],
+    faq: [["Where can I use it?", "In any browser at kouyu.cherrypick.cc."], ["Is there an interview coach too?", "Yes: Yingda (樱答) at mianshi.cherrypick.cc."]] },
+});
 const seoEsc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 function seoKey(url) { const site = isIV(url) ? "mianshi" : "kouyu"; const p = url.pathname.replace(/\/+$/, "") || "/"; return SEO[site + ":" + p] ? site + ":" + p : site + ":/"; }
 // 把标题、描述、JSON-LD 和静态介绍写进页面
 function seoPage(html, url) {
   const k = seoKey(url), d = SEO[k], origin = "https://" + url.host, path = k.split(":")[1], canon = origin + (path === "/" ? "/" : path);
   const ld = [
-    { "@context": "https://schema.org", "@type": "SoftwareApplication", name: d.h1.split("：")[0], alternateName: k.startsWith("mianshi") ? [SEO_BRAND.iv, "Cherry Pick 面试"] : [SEO_BRAND.ko, "留子口语陪练", "Cherry Pick 口语"], applicationCategory: "EducationalApplication", operatingSystem: "Web", url: canon, description: d.desc, inLanguage: ["zh-CN", "en"], publisher: { "@type": "Organization", name: SEO_BRAND.org } },
+    { "@context": "https://schema.org", "@type": "SoftwareApplication", name: d.h1.split("：")[0], alternateName: k.startsWith("mianshi") ? [SEO_BRAND.iv, "Yingda", "Cherry Pick 面试"] : [SEO_BRAND.ko, "Yingshuo", "樱说 AI 口语", "留子口语陪练", "Cherry Pick 口语"], applicationCategory: "EducationalApplication", operatingSystem: "Web", url: canon, description: d.desc, inLanguage: ["zh-CN", "en"], publisher: { "@type": "Organization", name: SEO_BRAND.org } },
     { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: d.faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) },
   ];
-  const head = `<title>${seoEsc(d.title)}</title>\n<meta name="description" content="${seoEsc(d.desc)}">\n<link rel="canonical" href="${seoEsc(canon)}">\n<meta property="og:title" content="${seoEsc(d.title)}">\n<meta property="og:description" content="${seoEsc(d.desc)}">\n<meta property="og:type" content="website">\n<meta property="og:url" content="${seoEsc(canon)}">\n<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>`;
-  const body = `<section class="seo" id="seo" aria-label="介绍"><h2>${seoEsc(d.h1)}</h2>${d.intro.map((x) => `<p>${seoEsc(x)}</p>`).join("")}<h3>常见问题</h3><dl>${d.faq.map(([q, a]) => `<dt>${seoEsc(q)}</dt><dd>${seoEsc(a)}</dd>`).join("")}</dl></section>`;
+  const kw = (k.startsWith("mianshi") ? "樱答,Yingda,AI英文面试" : "樱说,Yingshuo,AI口语,AI口语陪练,英语口语,AI英语陪练,Presentation练习") + ",Cherry Pick" + (d.kw ? "," + d.kw : "");
+  const head = `<title>${seoEsc(d.title)}</title>\n<meta name="description" content="${seoEsc(d.desc)}">\n<meta name="keywords" content="${seoEsc(kw)}">\n<meta property="og:site_name" content="${k.startsWith("mianshi") ? "樱答 Yingda" : "樱说 Yingshuo"}">${path === "/en" ? '\n<meta http-equiv="content-language" content="en">' : ""}\n<link rel="canonical" href="${seoEsc(canon)}">\n<meta property="og:title" content="${seoEsc(d.title)}">\n<meta property="og:description" content="${seoEsc(d.desc)}">\n<meta property="og:type" content="website">\n<meta property="og:url" content="${seoEsc(canon)}">\n<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>`;
+  const body = `<section class="seo" id="seo" aria-label="介绍"><h2>${seoEsc(d.h1)}</h2>${d.intro.map((x) => `<p>${seoEsc(x)}</p>`).join("")}<h3>常见问题</h3><dl>${d.faq.map(([q, a]) => `<dt>${seoEsc(q)}</dt><dd>${seoEsc(a)}</dd>`).join("")}</dl><p>${Object.keys(SEO).filter((x) => x.split(":")[0] === k.split(":")[0] && x !== k).map((x) => `<a href="${x.split(":")[1]}">${seoEsc(SEO[x].h1)}</a>`).join(" · ")} · ${k.startsWith("mianshi") ? `<a href="https://kouyu.cherrypick.cc/">樱说：AI 英语口语陪练</a>` : `<a href="https://mianshi.cherrypick.cc/">樱答：AI 英文面试陪练</a>`}</p></section>`;
   return html.replace(/<title>[^<]*<\/title>/, head).replace("<!--SEO-->", body);
 }
 function seoFiles(url) {

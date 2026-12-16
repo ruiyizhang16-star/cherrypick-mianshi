@@ -427,11 +427,12 @@ function ypNav(active) {
 <a class="btn btn-ink btn-sm" href="/app">登录 / 开始练习</a></div></header>`;
 }
 const ypFoot = () => `<footer class="foot"><div class="wrap footin"><div><b>樱答</b> by Cherry Pick<p>只陪练，不陪考：不代写申请材料，不提供面试中的实时辅助。题库按公开面经的题型规律改写，不是学校或公司的原题。</p></div>
-<nav aria-label="页脚"><a href="/liuxue">留学面题库</a><a href="/qiuzhi">求职面题库</a><a href="/pricing">会员价格</a><a href="/faq">常见问题</a><a href="/classic">老学员兑换码入口</a><a href="/privacy">隐私政策</a><a href="/terms">服务条款</a><a href="/llms.txt">llms.txt</a></nav></div></footer>`;
-function ypPage(url, { title, desc, path, body, active, ld }) {
-  const canon = "https://" + url.host + path;
-  return new Response(`<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>${H(title)}</title><meta name="description" content="${H(desc)}"><link rel="canonical" href="${H(canon)}">
+<nav aria-label="页脚"><a href="/liuxue">留学面题库</a><a href="/qiuzhi">求职面题库</a><a href="/pricing">会员价格</a><a href="/faq">常见问题</a><a href="/classic">老学员兑换码入口</a><a href="/ai-mianshi">AI 面试陪练</a><a href="/yingwen-mianshi">英文面试怎么准备</a><a href="/mianshi-yingyu">面试英语常用表达</a><a href="/kira">Kira 面试</a><a href="/en">English</a><a href="https://kouyu.cherrypick.cc/">樱说 · AI 口语</a><a href="/privacy">隐私政策</a><a href="/terms">服务条款</a><a href="/llms.txt">llms.txt</a></nav></div></footer>`;
+function ypPage(url, { title, desc, path, body, active, ld, kw, lang }) {
+  const canon = "https://" + url.host + path, o = "https://" + url.host;
+  return new Response(`<!DOCTYPE html><html lang="${lang || "zh-CN"}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>${H(title)}</title><meta name="description" content="${H(desc)}"><meta name="keywords" content="${H(YP_KW_BASE + (kw ? "," + kw : ""))}"><link rel="canonical" href="${H(canon)}">${path === "/" || path === "/en" ? `<link rel="alternate" hreflang="zh-CN" href="${o}/"><link rel="alternate" hreflang="en" href="${o}/en"><link rel="alternate" hreflang="x-default" href="${o}/">` : ""}
+<meta property="og:site_name" content="樱答 Yingda">
 <meta property="og:title" content="${H(title)}"><meta property="og:description" content="${H(desc)}"><meta property="og:type" content="website"><meta property="og:url" content="${H(canon)}">
 <meta name="theme-color" content="#18213A"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/icon-180.png">
 ${(ld || []).map((x) => `<script type="application/ld+json">${JSON.stringify(x).replace(/</g, "\\u003c")}</script>`).join("")}
@@ -442,7 +443,7 @@ const coBlock = (F) => F.co ? `<section class="wrap band"><h2 class="h2">面试�
 const coSrc = (F) => F.co ? `<section class="wrap band"><h2 class="h2">来源</h2><ul class="cosrc">${F.src.map(([t, u, k]) => `<li><span class="srck">${H(k)}</span><a href="${H(u)}" rel="nofollow noopener" target="_blank">${H(t)}</a></li>`).join("")}</ul><p class="sub">「面经」是个人分享，只代表当时某个岗位的经历；标了年份的旧面经仅供参考。</p></section>` : "";
 // 以前用兑换码练过、还没注册账号的学员：首页顶部提示可以继续用旧版，或注册后把码兑换进来
 const OLD_JS = `document.addEventListener("click",e=>{const a=e.target.closest("[data-back]");if(a&&document.referrer.indexOf(location.origin)===0&&history.length>1){e.preventDefault();history.back()}});(()=>{try{const L=localStorage;if(L.getItem("yp_tok"))return;if(!Object.keys(L).some(k=>k==="code"||/^code_/.test(k)&&L.getItem(k)))return;const d=document.createElement("div");d.className="oldbar";d.innerHTML='<div class="wrap">你之前用兑换码练过。可以<a href="/classic">继续用旧版</a>，或<a href="/app#/signup">注册账号</a>后在「我的」里兑换，练习记录会一起转过来。</div>';document.body.prepend(d)}catch(e){}})()`;
-const ORG_LD = (url) => ({ "@context": "https://schema.org", "@type": "Organization", name: "Cherry Pick", alternateName: "樱答", url: "https://" + url.host + "/", description: "樱答是 Cherry Pick 出品的 AI 英文面试陪练：留学面（港新英美加硕士申请面试）和求职面（海外实习和全职英文面试）。" });
+const ORG_LD = (url) => ({ "@context": "https://schema.org", "@type": "Organization", name: "Cherry Pick", alternateName: ["樱答", "Yingda", "樱答 AI 面试", "樱说", "Yingshuo"], url: "https://" + url.host + "/", description: "樱答是 Cherry Pick 出品的 AI 英文面试陪练：留学面（港新英美加硕士申请面试）和求职面（海外实习和全职英文面试）。" });
 
 // 首页的「试题卡」和示范批改稿
 const HERO_QS = [["港大 · 金融 · Kira 机面", "Pick a recent market event. What caused it, and what does it mean for investors?", 30],
@@ -506,7 +507,9 @@ function ypHome(url) {
   <a class="btn btn-cherry" href="/app#/signup">免费注册</a> <a class="btn btn-line" href="/pricing">看会员价格</a>
 </section>
 <script>${HERO_JS}</script>`;
-  return ypPage(url, { title: "樱答 · 留学和求职英文面试 AI 陪练 | Cherry Pick", desc: "樱答（Cherry Pick 出品）：港新英美加硕士申请面试（Kira 机面、真人面）和海外求职英文面试的 AI 陪练。按专业细分的面经题库，限时作答，逐句批改，用你自己的经历改写回答。", path: "/", body, active: "", ld: [ORG_LD(url), { "@context": "https://schema.org", "@type": "WebSite", name: "樱答", url: "https://" + url.host + "/" }] });
+  return ypPage(url, { title: "樱答 Yingda · AI 英文面试陪练：留学申请面试和求职面试 | Cherry Pick", desc: "樱答（Yingda，Cherry Pick 出品）是 AI 英文面试陪练：港新英美加硕士申请面试（Kira 机面、真人面）和海外求职英文面试。按专业和岗位细分的面经题库，限时作答，AI 打分、追问、逐句批改，还能按简历生成面试小抄。", path: "/", body, active: "", kw: "樱答官网,樱答面试,AI英文面试陪练",
+    ld: [ORG_LD(url), { "@context": "https://schema.org", "@type": "WebSite", name: "樱答", alternateName: ["Yingda", "樱答 AI 面试", "樱答 by Cherry Pick"], url: "https://" + url.host + "/", inLanguage: "zh-CN" },
+      { "@context": "https://schema.org", "@type": "SoftwareApplication", name: "樱答", alternateName: "Yingda", applicationCategory: "EducationalApplication", operatingSystem: "Web", url: "https://" + url.host + "/app", description: "AI 英文面试陪练：留学申请面试（Kira 机面、真人面）和海外求职面试。", offers: YP_PLANS.map((p) => ({ "@type": "Offer", name: p.name, price: p.price, priceCurrency: "CNY" })), publisher: { "@type": "Organization", name: "Cherry Pick" } }] });
 }
 const HERO_JS = `(()=>{const f=document.querySelector(".slip");if(!f)return;const Q=JSON.parse(f.dataset.hero),m=document.getElementById("hm"),q=document.getElementById("hq"),b=document.getElementById("hb"),t=document.getElementById("ht");
 const still=matchMedia("(prefers-reduced-motion: reduce)").matches;let i=0,left=Q[0][2],tot=Q[0][2];const draw=()=>{t.textContent="00:"+String(left).padStart(2,"0");b.style.width=(left/tot*100)+"%"};draw();if(still)return;
@@ -611,11 +614,14 @@ function ypLlms(url) {
 
 > 樱答是 Cherry Pick 出品的 AI 英文面试陪练，给中国学生用。两条线：留学面（香港、新加坡、英国、美国、加拿大硕士申请面试，支持 Kira 机面和真人面模拟）和求职面（海外实习和全职英文面试，支持贴 JD 出定制题）。按专业和岗位细分的面经题库，限时语音作答，引用原话逐句批改，并用学员自己的经历改写回答。只陪练，不陪考。
 
+别名：樱答、Yingda、樱答 AI 面试、Cherry Pick 面试。姐妹产品：樱说（Yingshuo，AI 英语口语陪练）https://kouyu.cherrypick.cc/
+
 ## 主要页面
 - [留学面题库](${o}/liuxue): 商科、工科、传媒社科、教育、法学、设计的硕士申请面试高频题和面经规律
 - [求职面题库](${o}/qiuzhi): 投行、银行、四大、咨询、数据、软件、硬件、制造与供应链、产品、运营、市场、快消管培、销售、人力、UX、医药的面试高频题，以及字节、腾讯、阿里、美团、华为、Google、Amazon、Microsoft、Meta、麦肯锡、高盛、摩根大通、四大、宝洁的面试流程专题（附官方来源）
 - [会员价格](${o}/pricing): 免费体验；${YP_PLANS.map((p) => p.name + " " + p.price + " 元 / 月（" + p.note + "）").join("；")}
 - [常见问题](${o}/faq)
+${Object.entries(YP_TOPICS).map(([k, t]) => `- [${t.h1}](${o}/${k}): ${t.d}`).join("\n")}
 
 ## 按专业的题库页
 ${YP_BANK.map((f) => `- [${f.name}（${LINE_N[f.line]}）](${o}/bank/${f.id}): ${f.who}，${f.qs.length} 道高频题`).join("\n")}
@@ -623,7 +629,7 @@ ${YP_BANK.map((f) => `- [${f.name}（${LINE_N[f.line]}）](${o}/bank/${f.id}): $
   return new Response(t, { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "public, max-age=3600" } });
 }
 function ypSitemap(url) {
-  const o = "https://" + url.host, ps = ["/", "/liuxue", "/qiuzhi", "/pricing", "/faq", ...YP_BANK.map((f) => "/bank/" + f.id)];
+  const o = "https://" + url.host, ps = ["/", "/liuxue", "/qiuzhi", "/pricing", "/faq", ...Object.keys(YP_TOPICS).map((k) => "/" + k), ...YP_BANK.map((f) => "/bank/" + f.id)];
   return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${ps.map((p) => `<url><loc>${o}${p}</loc></url>`).join("")}</urlset>`, { headers: { "content-type": "application/xml; charset=utf-8" } });
 }
 // 练习 App 用到的静态数据（题库、题型、地区、评分要点），注入到 /app 页面里，省一次请求
@@ -642,6 +648,7 @@ async function ypRoute(req, env, url) {
     if (P === "/pricing") return ypPricing(url, env);
     if (P === "/faq") return ypFaq(url);
     if (P === "/privacy" || P === "/terms") return ypLegal(url, P.slice(1));
+    if (YP_TOPICS[P.slice(1)]) return ypTopic(url, P.slice(1));
     { const m = P.match(/^\/bank\/([a-z0-9-]{3,24})$/); if (m) { const F = ypField(m[1]); if (F) return ypFieldPage(url, F); } }
     if (P === "/progs.json") return new Response(JSON.stringify({ checked: YP_PROGS_CHECKED, progs: YP_PROGS }), { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "public, max-age=3600" } });
     if (P === "/app") return new Response(YP_APP_HTML.replace("/*__YP_DATA__*/", "window.YP=" + JSON.stringify(ypAppData(env)).replace(/</g, "\\u003c") + ";"), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache", "x-robots-tag": "noindex" } });
