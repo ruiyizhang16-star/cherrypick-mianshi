@@ -432,7 +432,7 @@ function ypPage(url, { title, desc, path, body, active, ld, kw, lang }) {
   const canon = "https://" + url.host + path, o = "https://" + url.host;
   return new Response(`<!DOCTYPE html><html lang="${lang || "zh-CN"}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${H(title)}</title><meta name="description" content="${H(desc)}"><meta name="keywords" content="${H(YP_KW_BASE + (kw ? "," + kw : ""))}"><link rel="canonical" href="${H(canon)}">${path === "/" || path === "/en" ? `<link rel="alternate" hreflang="zh-CN" href="${o}/"><link rel="alternate" hreflang="en" href="${o}/en"><link rel="alternate" hreflang="x-default" href="${o}/">` : ""}
-<meta property="og:site_name" content="樱答 Yingda">
+<meta property="og:site_name" content="樱答 Yingda">${path === "/" ? '<meta name="baidu-site-verification" content="' + BAIDU_V.mianshi + '" />' : ""}
 <meta property="og:title" content="${H(title)}"><meta property="og:description" content="${H(desc)}"><meta property="og:type" content="website"><meta property="og:url" content="${H(canon)}">
 <meta name="theme-color" content="#18213A"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/icon-180.png">
 ${(ld || []).map((x) => `<script type="application/ld+json">${JSON.stringify(x).replace(/</g, "\\u003c")}</script>`).join("")}

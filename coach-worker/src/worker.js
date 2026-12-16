@@ -831,6 +831,8 @@ Object.assign(SEO, {
     intro: ["Yingshuo (Chinese name 樱说) is made by Cherry Pick for Chinese students studying abroad. The interface is in Chinese; you speak in English.", "Scenario practice: the AI plays a classmate, professor, landlord or doctor. When you make a mistake, it gives a hint in Chinese and lets you correct yourself.", "Presentation coach: turn a script into spoken English, rehearse slide by slide with a timer, and practise Q&A."],
     faq: [["Where can I use it?", "In any browser at kouyu.cherrypick.cc."], ["Is there an interview coach too?", "Yes: Yingda (樱答) at mianshi.cherrypick.cc."]] },
 });
+// 百度站长平台验证（按域名分开，上线后不要删）
+const BAIDU_V = { mianshi: "codeva-XnlgJ0cDUx", kouyu: "codeva-pWlOvAxOEv" };
 const seoEsc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 function seoKey(url) { const site = isIV(url) ? "mianshi" : "kouyu"; const p = url.pathname.replace(/\/+$/, "") || "/"; return SEO[site + ":" + p] ? site + ":" + p : site + ":/"; }
 // 把标题、描述、JSON-LD 和静态介绍写进页面
@@ -843,7 +845,8 @@ function seoPage(html, url) {
   const kw = (k.startsWith("mianshi") ? "樱答,Yingda,AI英文面试" : "樱说,Yingshuo,AI口语,AI口语陪练,英语口语,AI英语陪练,Presentation练习") + ",Cherry Pick" + (d.kw ? "," + d.kw : "");
   const head = `<title>${seoEsc(d.title)}</title>\n<meta name="description" content="${seoEsc(d.desc)}">\n<meta name="keywords" content="${seoEsc(kw)}">\n<meta property="og:site_name" content="${k.startsWith("mianshi") ? "樱答 Yingda" : "樱说 Yingshuo"}">${path === "/en" ? '\n<meta http-equiv="content-language" content="en">' : ""}\n<link rel="canonical" href="${seoEsc(canon)}">\n<meta property="og:title" content="${seoEsc(d.title)}">\n<meta property="og:description" content="${seoEsc(d.desc)}">\n<meta property="og:type" content="website">\n<meta property="og:url" content="${seoEsc(canon)}">\n<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>`;
   const body = `<section class="seo" id="seo" aria-label="介绍"><h2>${seoEsc(d.h1)}</h2>${d.intro.map((x) => `<p>${seoEsc(x)}</p>`).join("")}<h3>常见问题</h3><dl>${d.faq.map(([q, a]) => `<dt>${seoEsc(q)}</dt><dd>${seoEsc(a)}</dd>`).join("")}</dl><p>${Object.keys(SEO).filter((x) => x.split(":")[0] === k.split(":")[0] && x !== k).map((x) => `<a href="${x.split(":")[1]}">${seoEsc(SEO[x].h1)}</a>`).join(" · ")} · ${k.startsWith("mianshi") ? `<a href="https://kouyu.cherrypick.cc/">樱说：AI 英语口语陪练</a>` : `<a href="https://mianshi.cherrypick.cc/">樱答：AI 英文面试陪练</a>`}</p></section>`;
-  return html.replace(/<title>[^<]*<\/title>/, head).replace("<!--SEO-->", body);
+  const bv = path === "/" ? `\n<meta name="baidu-site-verification" content="${BAIDU_V[k.split(":")[0]]}" />` : "";
+  return html.replace(/<title>[^<]*<\/title>/, head + bv).replace("<!--SEO-->", body);
 }
 function seoFiles(url) {
   const iv = isIV(url), o = "https://" + url.host;
@@ -4940,7 +4943,7 @@ function ypPage(url, { title, desc, path, body, active, ld, kw, lang }) {
   const canon = "https://" + url.host + path, o = "https://" + url.host;
   return new Response(`<!DOCTYPE html><html lang="${lang || "zh-CN"}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${H(title)}</title><meta name="description" content="${H(desc)}"><meta name="keywords" content="${H(YP_KW_BASE + (kw ? "," + kw : ""))}"><link rel="canonical" href="${H(canon)}">${path === "/" || path === "/en" ? `<link rel="alternate" hreflang="zh-CN" href="${o}/"><link rel="alternate" hreflang="en" href="${o}/en"><link rel="alternate" hreflang="x-default" href="${o}/">` : ""}
-<meta property="og:site_name" content="樱答 Yingda">
+<meta property="og:site_name" content="樱答 Yingda">${path === "/" ? '<meta name="baidu-site-verification" content="' + BAIDU_V.mianshi + '" />' : ""}
 <meta property="og:title" content="${H(title)}"><meta property="og:description" content="${H(desc)}"><meta property="og:type" content="website"><meta property="og:url" content="${H(canon)}">
 <meta name="theme-color" content="#18213A"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/icon-180.png">
 ${(ld || []).map((x) => `<script type="application/ld+json">${JSON.stringify(x).replace(/</g, "\\u003c")}</script>`).join("")}
