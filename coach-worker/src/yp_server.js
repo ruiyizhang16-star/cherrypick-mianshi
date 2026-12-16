@@ -628,7 +628,7 @@ function ypSitemap(url) {
 }
 // 练习 App 用到的静态数据（题库、题型、地区、评分要点），注入到 /app 页面里，省一次请求
 function ypAppData(env) {
-  return { bank: YP_BANK, progN: YP_PROGS.length, coChk: YP_CO_CHK, cats: YP_CATS, ty: YP_TY, tyn: YP_TYN, plans: YP_PLANS, buy: YP_BUY, maxDev: YP_MAX_DEV, invDays: YP_INV_DAYS,
+  return { bank: YP_BANK, kira: { fmt: YP_KIRA.fmt, laws: YP_KIRA.laws, traps: YP_KIRA.traps, live: YP_KIRA.live, chk: YP_KIRA.chk }, progN: YP_PROGS.length, coChk: YP_CO_CHK, cats: YP_CATS, ty: YP_TY, tyn: YP_TYN, plans: YP_PLANS, buy: YP_BUY, maxDev: YP_MAX_DEV, invDays: YP_INV_DAYS,
     regs: Object.entries(AP_REG).map(([id, r]) => ({ id, t: r.t, place: r.place, kp: r.kp, ks: r.ks, f: r.f })), rubs: Object.fromEntries(Object.keys(ALLRUB).map((k) => [k, rubOut(k)])),
     scn: Object.entries(SCN).map(([id, c]) => ({ id, t: c.t, secs: c.secs, prep: c.prep, rub: c.rub, questions: c.questions })), afd: afdOn(env), afdPlans: afdOn(env) ? afdList(env) : [], google: googleOn(env) };
 }

@@ -7,7 +7,7 @@ w=w.replace('// __IV_SERVER__\n',open(d+'/iv_server.js').read())
 w=w.replace('// __PRES_SERVER__\n',open(d+'/pres_server.js').read())
 w=w.replace('// __SEO_SERVER__\n',open(d+'/seo_server.js').read())
 import re
-w=w.replace('// __YP_BANK__\n',open(d+'/yp_bank.js').read()+open(d+'/yp_jobs.js').read())
+w=w.replace('// __YP_BANK__\n',open(d+'/yp_bank.js').read()+open(d+'/yp_jobs.js').read()+open(d+'/yp_kira.js').read())
 w=w.replace('// __YP_PROGS__\n',open(d+'/yp_progs.js').read())
 w=w.replace('// __YP_SERVER__\n',open(d+'/yp_server.js').read())
 app=open(d+'/app.html').read();css=re.search(r'<style>\n(.*?)</style>',app,re.S).group(1);css=re.sub(r'\[data-site=iv\][^\n]*\n','',css)

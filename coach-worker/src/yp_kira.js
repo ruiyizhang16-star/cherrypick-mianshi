@@ -1,0 +1,167 @@
+// ===== 留学面 · Kira 机面题库（和真人面题库分开）=====
+// 来源：整理 Kira Talent 官方说明（视频题有准备时间和作答时间、书面题限时打字）、留学机构公开文章和学生分享的面经里反复出现的题型规律；
+// 题目全部自己改写，不是任何学校的原题。2026 年起各校题库扩充，同一题型会换说法出现，练的是「30 秒想清楚、60 秒说完整」。
+// kq=[英文, 中文, 题型, 想听什么]；题型同留学面：i 自我介绍 / w 动机 / b 经历 / o 观点与情景 / c 脑洞
+const YP_KIRA = {
+  chk: "2026-12",
+  fmt: "一般 5–6 道视频题：题目出现后准备约 30 秒、录 60–90 秒，只能录一次，系统不会追问；不少项目再加 1 道书面题，限时约 5 分钟打字作答。正式开始前通常有一道不计分的练习题。",
+  laws: ["题目短而泛，但招生官看的是「30 秒内能不能想清楚，60 秒内能不能说完整」：结论先行，一个例子，一句收尾。",
+    "情景题（如果你的组员不干活你会怎么做）和观点题（你怎么看某个行业趋势）比例在上升，背模板最容易在这里露馅。",
+    "同一题型每年换说法出现：「讲一次失败」可能变成「讲一次你改变主意的经历」，准备的是 4–5 个能套用的故事，而不是逐题背稿。",
+    "书面题看的是结构和语法：开头一句表态，两段理由各配一个例子，最后一句总结，写满时间的一半就够。"],
+  traps: ["超时被系统截断：最后一句没说完比少说一个例子更伤，练到 55 秒左右收尾。", "盯着屏幕上的自己或念稿，眼神飘：看摄像头，像对着一个人说话。", "准备时间只想内容不想结构，开口后来回绕：先在脑子里定好「结论 + 例子 + 收尾」三步。"],
+  // 所有专业都会抽到的 Kira 通用题
+  common: [
+    ["Introduce yourself and tell us why you are applying to this program.", "介绍一下你自己，并说说为什么申请这个项目。", "i", "60 秒三段：我是谁（专业 + 一个标签）→ 一段最相关经历和结果 → 这个项目能补上我什么。"],
+    ["What is one thing you hope to learn in this program that you cannot learn on your own?", "这个项目里有什么是你自学学不到、希望在这里学到的？", "w", "说出一个必须靠课堂、同学或实践项目才能获得的东西，而不是「知识」。"],
+    ["Tell us about a time you failed. What did you learn?", "讲一次失败的经历，你学到了什么？", "b", "真实的失败（不是假装谦虚），一句话讲原因，重点放在之后你具体改了什么做法。"],
+    ["Describe a time you changed your mind about something important.", "讲一次你在重要的事情上改变想法的经历。", "b", "原来怎么想、什么信息让你改变、改变后的做法和结果，体现开放和判断力。"],
+    ["Your teammate is not doing their share of a group project one week before the deadline. What would you do?", "离截止还有一周，组员一直不干活，你会怎么做？", "o", "先私下了解原因，再重新分工、定检查点，最后才考虑找老师；体现解决问题而不是告状。"],
+    ["You discover a classmate copied part of an assignment from the internet. What do you do?", "你发现同学作业有一部分是从网上抄的，你会怎么做？", "o", "坚持诚信的立场，同时说出有分寸的做法：先提醒对方、给改正机会，必要时按学校规定处理。"],
+    ["How do you handle pressure when you have several deadlines at the same time?", "几个截止日期撞在一起时，你怎么应对压力？", "b", "一个具体的时间段和你的排序方法，结果如何，以及现在固定使用的习惯。"],
+    ["What is a recent news story in your field that caught your attention, and why?", "你所在领域最近有什么新闻引起了你的注意？为什么？", "o", "一条具体新闻（时间、主体），一句你的判断，再连到你想学的方向。"],
+    ["If you could change one thing about your undergraduate education, what would it be?", "如果能改变本科教育里的一件事，你会改什么？", "o", "建设性地指出一个缺口，说明你已经怎样自己弥补，以及这个项目如何进一步补上。"],
+    ["What does success look like for you five years after graduation?", "毕业五年后，什么样的状态对你来说算成功？", "w", "具体的岗位或成果，加一个衡量标准，说明这个项目在其中的作用。"],
+    ["Tell us about a time you had to work with someone from a very different background.", "讲一次你和背景很不一样的人合作的经历。", "b", "差异具体在哪里、产生了什么摩擦、你怎么调整沟通方式、最后的结果。"],
+    ["What is a book, podcast or course that changed how you think?", "有什么书、播客或课程改变了你的思考方式？", "c", "一个具体作品，一句核心观点，一个你因此改变的做法；别只复述内容。"],
+    ["Describe yourself in three words.", "用三个词形容你自己。", "c", "三个不重复的词，每个配一句证据，最后一个词连回项目需要的特质。"],
+    ["If you were the dean of this program, what would you add?", "如果你是这个项目的负责人，你会增加什么？", "c", "提一个具体、可行、对学生有用的点子，说明为什么，顺便展示你研究过这个项目。"],
+    ["What will you contribute to your cohort outside the classroom?", "课堂之外，你能为同届同学贡献什么？", "w", "一项技能或经历（组织活动、行业资源、语言），配一个你做过的例子。"],
+    ["Is there anything else you would like the admissions committee to know about you?", "还有什么想让招生委员会了解的吗？", "i", "补充一条申请材料里没讲透的亮点或解释一个短板，30–45 秒，别重复自我介绍。"],
+  ],
+  // 各专业的 Kira 题：更短、更偏观点和情景，和真人面的专业深挖题分开
+  f: {
+    "ap-fin": [
+      ["Would you rather work in investment banking or asset management, and why?", "你更想做投行还是资管？为什么？", "w", "选一个，用你做过的事证明匹配，再说这个项目的哪门课或资源帮你走到那里。"],
+      ["How would you explain the concept of risk and return to a friend with no finance background?", "你会怎样向没学过金融的朋友解释风险和收益？", "o", "一个生活化的比喻，一个简单例子，60 秒内讲清。"],
+      ["Which company would you invest in today, and why?", "如果现在投资一家公司，你会选哪家？为什么？", "o", "一家公司、两点理由（业务和估值或增长）、一个风险，表达要果断。"],
+      ["Tell us about a time you analysed numbers to make a recommendation.", "讲一次你分析数据后提出建议的经历。", "b", "数据从哪来、你怎么算、建议是什么、被采纳后的结果。"],
+      ["What do you think is the biggest risk facing financial markets right now?", "你认为现在金融市场最大的风险是什么？", "o", "一个具体风险，一句传导机制，一句对投资者的影响。"],
+      ["A client wants high returns with no risk. How would you respond?", "客户想要高收益又不想承担风险，你会怎么回应？", "o", "共情 + 解释两者关系 + 给出符合其风险承受力的方案，体现职业操守。"],
+    ],
+    "ap-acc": [
+      ["Why do you want to build a career in accounting?", "你为什么想从事会计职业？", "w", "一个让你对会计产生兴趣的具体经历，加上你想进入的方向（审计、税务、咨询）。"],
+      ["Your manager asks you to adjust a number so the report looks better. What would you do?", "上司让你改一个数字让报表好看一点，你会怎么做？", "o", "明确拒绝造假，同时给出沟通方式和替代方案，体现职业道德。"],
+      ["How do you make sure your work is accurate when you are under time pressure?", "时间紧的时候，你怎么保证工作准确？", "b", "具体的检查方法和一次实际例子。"],
+      ["How will AI change the accounting profession?", "AI 会怎样改变会计行业？", "o", "哪些工作会被自动化、哪些更重要（判断、沟通），以及你打算怎么准备。"],
+      ["Tell us about a time you found a mistake others had missed.", "讲一次你发现别人没发现的错误的经历。", "b", "怎么发现的、你如何处理和沟通、避免了什么后果。"],
+    ],
+    "ap-mkt": [
+      ["Tell us about a recent ad or campaign you thought was brilliant.", "讲一个你最近觉得很出色的广告或营销活动。", "o", "具体品牌和活动，它打中了谁、为什么有效，一个你会改进的地方。"],
+      ["How would you market this program to students in your home country?", "你会怎样向你家乡的学生推广这个项目？", "o", "目标人群、一个核心信息、一到两个渠道（小红书、抖音等），以及怎么衡量效果。"],
+      ["Which brand do you think understands Gen Z best?", "你觉得哪个品牌最懂 Z 世代？", "o", "一个品牌、两个具体做法、一句你自己的观察。"],
+      ["Describe a time you persuaded someone to change their mind.", "讲一次你说服别人改变想法的经历。", "b", "对方原来的立场、你用了什么证据或方法、最后的结果。"],
+      ["Is data or creativity more important in marketing?", "营销里数据和创意哪个更重要？", "o", "给出立场但承认两者互补，用一个例子说明。"],
+    ],
+    "ap-mgmt": [
+      ["What makes a good leader? Give an example.", "什么样的人是好领导？请举例。", "o", "一个核心特质，一个你见过或做过的例子，以及它带来的结果。"],
+      ["Tell us about a time you led a team without formal authority.", "讲一次你在没有正式职位的情况下带领团队的经历。", "b", "怎么让别人愿意跟你走：目标、分工、沟通，结果。"],
+      ["Two team members disagree strongly and the project is stuck. What would you do?", "两个组员意见严重分歧，项目卡住了，你会怎么做？", "o", "分别听取、找到共同目标、用数据或小实验决定、定下截止时间。"],
+      ["Which company do you admire for how it is managed?", "你欣赏哪家公司的管理方式？", "o", "一家公司、一个具体管理做法、你从中学到什么。"],
+      ["How do you motivate yourself to finish work you find boring?", "做无聊的工作时，你怎么激励自己完成？", "b", "具体方法加一个例子，体现自律。"],
+    ],
+    "ap-ba": [
+      ["Tell us about a time data told you something surprising.", "讲一次数据告诉你意外结论的经历。", "b", "原本的假设、数据显示了什么、你怎么验证、最后做了什么决定。"],
+      ["How would you explain a complex analysis to a manager with no technical background?", "你会怎样向不懂技术的经理解释一个复杂的分析？", "o", "先讲结论和建议，再用一张图或一个比喻，最后讲依据。"],
+      ["Which industry will benefit most from business analytics in the next five years?", "未来五年哪个行业最能从商业分析中受益？", "o", "选一个行业，说一个具体应用场景和价值。"],
+      ["What would you do if your analysis contradicted what your boss wanted to hear?", "如果你的分析结果和老板想听的相反，你会怎么做？", "o", "先复核，再用数据和可行方案沟通，体现诚实和沟通技巧。"],
+      ["Which analytics tool or language are you best at, and how have you used it?", "你最擅长哪个分析工具或语言？用它做过什么？", "b", "一个工具、一个项目、一个结果数字。"],
+    ],
+    "ap-econ": [
+      ["Which economic issue in the news right now interests you most?", "现在新闻里哪个经济问题最让你感兴趣？", "o", "一个具体问题，一句经济学解释，一句你的判断。"],
+      ["Explain an economic concept you find useful in everyday life.", "讲一个你觉得在日常生活中很有用的经济学概念。", "o", "概念 + 生活例子 + 它如何影响你的决定。"],
+      ["Should governments control housing prices? Why or why not?", "政府应不应该管控房价？为什么？", "o", "表明立场，讲一个好处和一个代价，展示权衡思维。"],
+      ["Tell us about a research project or paper you worked on.", "讲讲你做过的一个研究项目或论文。", "b", "研究问题、数据和方法、主要发现，一句局限。"],
+      ["Do you want to go into research or industry after this degree?", "毕业后你想做研究还是去业界？", "w", "选一个，说明理由和这个项目对它的帮助。"],
+    ],
+    "ap-cs": [
+      ["Tell us about a project you built that you are proud of.", "讲一个你做过并引以为傲的项目。", "b", "解决什么问题、你负责哪部分、用了什么技术、结果或用户数。"],
+      ["How do you keep up with new technologies?", "你怎么跟上新技术？", "b", "具体渠道和一个最近学会并用上的东西。"],
+      ["What is a technology trend you are excited or worried about?", "有什么技术趋势让你兴奋或担忧？", "o", "一个具体趋势，一个机会，一个风险。"],
+      ["Describe a bug or technical problem that took you a long time to solve.", "讲一个你花了很久才解决的 bug 或技术问题。", "b", "现象、你的排查思路、根因、以后怎么避免。"],
+      ["Should AI-generated code be allowed in university assignments?", "大学作业应不应该允许使用 AI 生成的代码？", "o", "立场 + 条件（标注、理解）+ 对学习的影响。"],
+    ],
+    "ap-ds": [
+      ["Tell us about a dataset you have worked with and what you learned from it.", "讲一个你处理过的数据集，你从中发现了什么？", "b", "数据来源、清洗难点、方法、一个具体发现。"],
+      ["How would you explain machine learning to a ten-year-old?", "你会怎样向十岁的小孩解释机器学习？", "o", "一个简单比喻，60 秒内讲清。"],
+      ["What are the ethical risks of using AI in hiring?", "用 AI 来招聘有什么伦理风险？", "o", "偏见、透明度、隐私，配一个缓解办法。"],
+      ["Which matters more for a model, more data or better features?", "对模型来说，更多数据和更好的特征哪个更重要？", "o", "看场景，举一个例子说明你的判断。"],
+      ["Describe a time your model or analysis did not work. What did you do?", "讲一次你的模型或分析没成功的经历，你怎么处理？", "b", "问题出在哪、你怎么诊断、改了什么、学到什么。"],
+    ],
+    "ap-ee": [
+      ["Which electronic device do you think has changed society the most?", "你觉得哪个电子设备对社会改变最大？", "o", "一个设备、一个具体影响、一个技术原因。"],
+      ["Tell us about a hands-on project or lab experiment you did.", "讲一个你做过的动手项目或实验。", "b", "目标、你的设计或调试过程、结果和数据。"],
+      ["What excites you most about the semiconductor or communications industry?", "半导体或通信行业最让你兴奋的是什么？", "o", "一个具体方向（如芯片、6G），一个你想参与的点。"],
+      ["Describe a time you had to learn a difficult technical topic quickly.", "讲一次你必须快速学会一个难的技术内容的经历。", "b", "方法、时间、结果，体现学习能力。"],
+      ["How should engineers balance performance and energy use?", "工程师应该怎样平衡性能和能耗？", "o", "给出一个原则和一个产品例子。"],
+    ],
+    "ap-me": [
+      ["Tell us about something you designed or built with your hands.", "讲一个你亲手设计或制作的东西。", "b", "需求、设计取舍、制作中的问题、最后的效果。"],
+      ["Which industry will robots change the most?", "机器人会最大程度改变哪个行业？", "o", "一个行业、一个具体应用、一个挑战。"],
+      ["How would you improve a product you use every day?", "你会怎样改进一个每天都用的产品？", "c", "一个具体产品、一个痛点、一个可行的改进。"],
+      ["Describe a time a design or experiment failed.", "讲一次设计或实验失败的经历。", "b", "失败原因、分析过程、改进后的结果。"],
+      ["Why mechanical engineering rather than computer science?", "为什么选机械而不是计算机？", "w", "真实的兴趣来源和你想做的具体方向。"],
+    ],
+    "ap-civil": [
+      ["Which building or infrastructure project do you admire, and why?", "你欣赏哪个建筑或基础设施项目？为什么？", "o", "一个具体项目、一个工程亮点、对城市的影响。"],
+      ["How should cities prepare for extreme weather?", "城市应该怎样应对极端天气？", "o", "两个具体措施和一个取舍。"],
+      ["Tell us about a site visit, internship or project that taught you something.", "讲一次实地考察、实习或项目让你学到的东西。", "b", "在哪里、你做了什么、学到的一个具体知识或教训。"],
+      ["Is sustainability worth a higher construction cost?", "为了可持续发展增加建造成本值不值得？", "o", "立场加全生命周期成本的角度。"],
+      ["Describe a time safety or quality was at risk. What did you do?", "讲一次安全或质量出现隐患的情况，你怎么做的？", "b", "发现问题、你的行动、结果。"],
+    ],
+    "ap-comm": [
+      ["What is a piece of media content that went viral recently, and why did it work?", "最近有什么内容爆了？为什么能火？", "o", "一个具体内容、平台、传播原因、你的批判性看法。"],
+      ["How do you decide whether a news source is trustworthy?", "你怎么判断一个信息来源是否可信？", "o", "两三个具体判断方法和一个例子。"],
+      ["Tell us about a piece of content you created and its impact.", "讲一个你做过的内容和它的影响。", "b", "内容形式、目标受众、数据（阅读、转发）、你学到什么。"],
+      ["Will AI replace journalists?", "AI 会取代记者吗？", "o", "哪些会被取代、哪些不会，以及记者需要的新能力。"],
+      ["How would you tell a story about your hometown to an international audience?", "你会怎样向国际观众讲述你的家乡？", "c", "一个角度、一个画面、一个让外国人有共鸣的点。"],
+    ],
+    "ap-policy": [
+      ["Which global issue do you care about most, and why?", "你最关心哪个全球议题？为什么？", "o", "一个具体议题、个人联系、一个你认为可行的政策方向。"],
+      ["Should rich countries pay more to fight climate change?", "富裕国家应不应该为应对气候变化付出更多？", "o", "立场 + 公平与效率两方面理由 + 一个现实限制。"],
+      ["Tell us about a time you worked with people who disagreed with you politically or culturally.", "讲一次和政治或文化观点不同的人合作的经历。", "b", "分歧在哪、你怎么沟通、最后怎么达成合作。"],
+      ["What is one policy in your country you would change?", "你会改变你国家的哪一项政策？", "o", "一项具体政策、问题、你的方案、可能的副作用。"],
+      ["Do you want to work in government, an NGO or the private sector?", "你想去政府、NGO 还是企业？", "w", "选一个，讲理由和准备。"],
+    ],
+    "ap-psy": [
+      ["What first made you interested in psychology?", "最初是什么让你对心理学感兴趣？", "w", "一个具体经历，以及它怎么变成学术兴趣。"],
+      ["How would you support a friend who is feeling very stressed?", "朋友压力很大时，你会怎么支持他？", "o", "倾听、不评判、实际帮助，必要时建议专业资源。"],
+      ["Tell us about a psychology study you found interesting.", "讲一个你觉得有意思的心理学研究。", "o", "研究问题、发现、一个局限或应用。"],
+      ["Is social media good or bad for mental health?", "社交媒体对心理健康是好是坏？", "o", "看使用方式，举正反两点和证据。"],
+      ["Describe a time you had to keep information confidential.", "讲一次你必须保密的经历。", "b", "情境、你怎么做、为什么重要。"],
+    ],
+    "ap-edu": [
+      ["Describe a teacher who influenced you and why.", "讲一位影响过你的老师，为什么？", "b", "具体做法、对你的改变、你想学习的地方。"],
+      ["How should schools use AI tools in the classroom?", "学校应该怎样在课堂上用 AI 工具？", "o", "一个用法、一个边界、一个评估方式。"],
+      ["Tell us about a time you taught or explained something to others.", "讲一次你教别人或给别人讲解的经历。", "b", "对象、方法、怎么确认对方听懂、结果。"],
+      ["What is the biggest problem in education in your country today?", "你国家教育现在最大的问题是什么？", "o", "一个问题、原因、一个你想研究或尝试的方案。"],
+      ["A student keeps disrupting your class. What would you do?", "有学生一直在课堂上捣乱，你会怎么做？", "o", "先了解原因，课上规则和课后沟通相结合，必要时联系家长或同事。"],
+    ],
+    "ap-tesol": [
+      ["How did you learn English, and what worked best for you?", "你是怎么学英语的？什么方法最有效？", "b", "一个具体方法和效果，以及你会怎样用在教学中。"],
+      ["How would you teach a shy student to speak more in class?", "你会怎样让一个害羞的学生在课堂上多开口？", "o", "降低压力的具体活动、小组形式、及时鼓励。"],
+      ["Should English teachers correct every mistake students make?", "英语老师应不应该纠正学生的每一个错误？", "o", "区分准确和流利、什么时候纠、怎么纠。"],
+      ["Tell us about a time you taught a lesson or tutored someone.", "讲一次你上课或辅导别人的经历。", "b", "教什么、怎么设计、学生的反应和进步。"],
+      ["What is the role of culture in language teaching?", "文化在语言教学中扮演什么角色？", "o", "一个观点加一个课堂例子。"],
+    ],
+    "ap-law": [
+      ["Why do you want to study law at master's level now?", "为什么现在想读法学硕士？", "w", "职业阶段、具体方向（如国际仲裁、科技法），以及这个项目的对口资源。"],
+      ["Is it ever acceptable to break the law?", "违法有没有可以被接受的时候？", "o", "区分法律与道德，给出谨慎的立场和一个例子。"],
+      ["Which recent legal case or regulation interests you?", "最近哪个法律案件或法规让你感兴趣？", "o", "具体案件或法规、争议点、你的看法。"],
+      ["Tell us about a time you had to argue a position you did not agree with.", "讲一次你必须为你不认同的立场辩护的经历。", "b", "情境、你怎么准备、学到了什么。"],
+      ["How should the law respond to AI-generated content?", "法律应该怎样应对 AI 生成的内容？", "o", "版权、责任、透明度中挑一个讲清楚。"],
+    ],
+    "ap-des": [
+      ["Which space or building makes you feel something, and why?", "哪个空间或建筑最让你有感触？为什么？", "o", "一个具体地方、一个设计手法、它带来的感受。"],
+      ["Walk us through one project in your portfolio in one minute.", "用一分钟介绍你作品集里的一个项目。", "b", "问题、概念、一个关键设计决定、结果。"],
+      ["How would you redesign a public space in your city?", "你会怎样重新设计你城市的一个公共空间？", "c", "地点、谁在用、一个改变、为什么更好。"],
+      ["Should design serve beauty or function first?", "设计应该先服务美还是功能？", "o", "立场加一个案例。"],
+      ["Tell us about feedback on your work that was hard to hear.", "讲一次让你难以接受的作品反馈。", "b", "反馈内容、你的反应、你怎么改、结果。"],
+    ],
+  },
+};
+// 挂到各专业方向上：F.kq = 这个专业的 Kira 题；ap-common 的 kq = 通用 Kira 题
+for (const F of YP_BANK) if (F.line === "ap") F.kq = F.id === "ap-common" ? YP_KIRA.common : (YP_KIRA.f[F.id] || []);
+// 真人面的流程（和 Kira 分开展示）
+YP_KIRA.live = { fmt: "多数是 Zoom 上一位教授或招生官对一位学生，15–25 分钟：先自我介绍，接着深挖简历上的一两段经历，再问专业认知和为什么选这里，最后留时间给你提问。部分技术类项目会现场问概念或简单的代码题，商科有的项目是小组讨论加单独追问。",
+  steps: ["自我介绍（1 分钟）", "简历深挖：你具体做了什么、结果是多少", "专业问题：概念、观点、行业认知", "为什么选这个项目和这所学校", "反问"] };

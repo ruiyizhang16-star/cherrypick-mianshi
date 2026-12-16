@@ -274,8 +274,9 @@ async function resolveQ(env, code, p) {
   if (sc === "job") { const j = await getJob(env, code, p.job); if (!j) return null; const q = j.qs[Math.min(qi, j.qs.length - 1)];
     return { key: "job:" + j.id + ":" + qi, title: [(j.company ? j.company + " · " : "") + j.role, (j.company ? j.company + " · " : "") + j.role], en: q.en, zh: q.zh, secs: q.t === "b" ? 120 : 90, prep: 30, rub: q.t === "b" ? "star" : "gen", skills: j.skills }; }
   // 樱答题库：sc=bka（留学面）/ bkj（求职面），fid=方向 id，qi=题号
-  if (sc === "bka" || sc === "bkj") { const F = ypField(s(p.fid, 20)); const line = sc === "bka" ? "ap" : "job"; if (!F || F.line !== line) return null;
-    const q = F.qs[Math.min(qi, F.qs.length - 1)], ty = YP_TY[line][q[2]] || YP_TY[line][line === "ap" ? "o" : "g"];
+  if (sc === "bka" || sc === "bkj" || sc === "bkk") { const F = ypField(s(p.fid, 20)); const line = sc === "bkj" ? "job" : "ap"; if (!F || F.line !== line) return null;
+    const QS = sc === "bkk" ? (F.kq || []) : F.qs; if (!QS.length) return null; if (sc === "bkk") p = { ...p, mode: "kira" };
+    const q = QS[Math.min(qi, QS.length - 1)], ty = YP_TY[line][q[2]] || YP_TY[line][line === "ap" ? "o" : "g"];
     const mode = line === "ap" ? (p.mode === "kira" ? "kira" : "live") : "", reg = AP_REG[s(p.reg, 4)] ? s(p.reg, 4) : "hk";
     const secs = line === "ap" && mode === "kira" ? AP_REG[reg].ks : ty[1];
     return { key: sc + ":" + F.id + ":" + qi, title: [F.name, F.en], en: q[0], zh: q[1], secs, prep: line === "ap" ? apPrep(mode, reg) : 30, rub: ty[0], skills: [], ap: line === "ap", mode: mode || undefined, reg, want: q[3], traps: F.traps, field: F.name }; }

@@ -176,6 +176,19 @@ textarea.inp{min-height:150px;line-height:1.6;resize:vertical}
 .picked{border-left:3px solid var(--pine);background:var(--pine-bg);padding:12px 14px;border-radius:0 8px 8px 0}.picked p{margin:0 0 4px}.picked span{color:var(--ink2);font-size:14px}
 .frow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .devs label{display:flex;align-items:center;gap:10px;border:1px solid var(--rule);border-radius:8px;padding:10px 12px;background:var(--sheet);font-weight:400}
+.mtog{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--bg);border:1px solid var(--rule);border-radius:12px;padding:5px;margin:6px 0 0}
+.mtog button{display:grid;gap:1px;border:0;border-radius:9px;background:none;padding:10px 8px;cursor:pointer;color:var(--ink2);font:inherit;text-align:center}
+.mtog button b{font-size:16px}.mtog button span{font-size:12px;color:var(--mute)}
+.mtog button[aria-pressed=true]{background:var(--ink);color:#fff;box-shadow:0 2px 8px rgba(24,33,58,.25)}.mtog button[aria-pressed=true] span{color:#C9CFDC}
+.mtog button[data-mode=kira][aria-pressed=true]{background:var(--cherry)}.mtog button[data-mode=kira][aria-pressed=true] span{color:#FAD9DF}
+.mpanel{border-radius:12px;padding:16px 18px;margin:10px 0 6px;display:grid;gap:10px}
+.mpanel h3{margin:0;font-size:17px}.mpanel p{margin:0;font-size:14px;line-height:1.6}.mpanel .btn{justify-self:start}
+.mpanel details summary{cursor:pointer;font-size:13.5px;font-weight:700}.mpanel ul{margin:8px 0 0;padding-left:20px;display:grid;gap:6px;font-size:13.5px}.mpanel ul.tr li::marker{content:"× "}
+.mp-kira{background:#2A1118;color:#F6E9EC;border:1px solid #5A2230}.mp-kira p,.mp-kira li{color:#E8D3D8}.mp-kira ul.tr li::marker{color:#FF8FA3}
+.mrules{display:flex;flex-wrap:wrap;gap:6px}.mrules span{border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:3px 10px;font-size:13px}.mrules b{font-size:15px;color:#fff}
+.mp-live{background:var(--pine-bg);border:1px solid var(--pine);color:var(--ink)}.mp-live p{color:var(--ink2)}.mp-live ul.tr li::marker{color:var(--cherry)}
+.msteps{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px;counter-reset:st}.msteps li{counter-increment:st;background:#fff;border:1px solid var(--rule);border-radius:999px;padding:4px 10px 4px 6px;font-size:13px}
+.msteps li::before{content:counter(st);display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--pine);color:#fff;font-size:11px;font-weight:700;margin-right:6px}
 .cvc{border:1.5px solid var(--ink);border-radius:12px;background:var(--sheet);padding:16px;display:grid;gap:12px;box-shadow:inset 4px 0 0 var(--cherry)}
 .cvh{display:flex;gap:12px;align-items:flex-start}.cvh h3{margin:0;font-size:17px;font-weight:800}.cvh h3 small{font-size:12px;font-weight:700;color:var(--cherry);border:1px solid var(--cherry);border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:2px}
 .cvh p{margin:3px 0 0;font-size:13.5px;font-weight:400;color:var(--ink2);line-height:1.55}
@@ -378,17 +391,18 @@ const progDesc=P=>P.desc+(P.req&&P.req.length?"\nAdmission requirements (officia
 // 项目搜索的别名：学校中英文简称、常见专业缩写
 const PAL={cs:["computer","计算机"],ds:["data science","数据科学"],ba:["business analytics","商业分析"],fin:["finance","金融"],mkt:["marketing","营销"],acc:["accounting","accountancy","会计"],ee:["electrical","电子","电机"],econ:["economics","经济"],tesol:["tesol","linguistics","语言学","英语教学"],law:["laws","法学"],mpa:["public administration","公共行政"],psy:["psychology","心理"],mim:["management","管理"],mgmt:["management","管理"],design:["design","设计"],civil:["civil","土木"],media:["media","传播","新媒体"],comm:["communication","传播"]};
 const JOB_TMAP={"job-ib":"fin","job-big4":"fin","job-bank":"fin","job-fpa":"fin","job-da":"data","job-ds":"data","job-swe":"swe","job-pm":"data","job-mkt":"mkt","job-ops":"mkt","job-mt":"mkt","job-sales":"mkt"};
-function bankItem(F,qi,mode,reg){
- const q=F.qs[qi],ap=F.line==="ap",ty=Y.ty[F.line][q[2]]||Y.ty[F.line][ap?"o":"g"];mode=ap?(mode||apMode()):"";reg=reg||apReg();
- const sc=ap?"bka":"bkj";
- return{line:F.line,sc,fid:F.id,qi,en:q[0],zh:q[1],ty:q[2],secs:ap&&mode==="kira"?REG(reg).ks:ty[1],prep:ap?(mode==="kira"?REG(reg).kp:lstn(q[0])):30,rub:ty[0],title:[F.name,F.en],key:sc+":"+F.id+":"+qi,skills:[],mode,reg,want:q[3]};
+// src="k"：Kira 题库（F.kq，固定按 Kira 计时）；默认是真人面 / 专业题库（F.qs）
+function bankItem(F,qi,mode,reg,src){
+ const K=src==="k"&&F.kq,q=(K?F.kq:F.qs)[qi],ap=F.line==="ap";if(K)mode="kira";const ty=Y.ty[F.line][q[2]]||Y.ty[F.line][ap?"o":"g"];mode=ap?(mode||apMode()):"";reg=reg||apReg();
+ const sc=K?"bkk":ap?"bka":"bkj";
+ return{line:F.line,sc,fid:F.id,qi,en:q[0],zh:q[1],ty:q[2],secs:ap&&mode==="kira"?REG(reg).ks:ty[1],prep:ap?(mode==="kira"?REG(reg).kp:lstn(q[0])):30,rub:ty[0],title:[F.name,F.en],key:sc+":"+F.id+":"+qi,skills:[],mode,reg,want:q[3],src:K?"k":""};
 }
 function progItem(j,qi,mode){const q=j.qs[qi],n=(j.school?j.school+" · ":"")+j.program;mode=mode||apMode();
  return{line:"ap",sc:"prog",job:j.id,qi,en:q.en,zh:q.zh,ty:q.t,secs:mode==="kira"?REG(j.reg).ks:q.t==="b"?120:90,prep:mode==="kira"?REG(j.reg).kp:lstn(q.en),rub:AP_RUBOF[q.t]||"acad",title:[n,n],key:"prog:"+j.id+":"+qi,skills:j.skills,mode,reg:j.reg,ol:q.ol&&q.ol.pts&&q.ol.pts.length?q.ol:null}}
 function jdItem(j,qi){const q=j.qs[qi],n=(j.company?j.company+" · ":"")+j.role;return{line:"job",sc:"job",job:j.id,qi,en:q.en,zh:q.zh,ty:q.t==="b"?"b":"g",secs:q.t==="b"?120:90,prep:30,rub:q.t==="b"?"star":"gen",title:[n,n],key:"job:"+j.id+":"+qi,skills:j.skills}}
 function fuItem(fu,it){return{line:"ap",sc:"fu",en:fu.en,zh:fu.zh||"",job:it.sc==="prog"||it.sc==="fu"?it.job:null,qi:0,ty:"o",secs:90,prep:lstn(fu.en),rub:"acad",title:["面试官追问","Follow-up"],key:"fu:"+fu.en.slice(0,40),skills:it.skills||[],mode:"live",reg:it.reg}}
 function bestOf(line,key){let b=null,two=false;for(const h of (D[line]?D[line].hist:[]))if(h.key===key){if(b==null||h.score>b)b=h.score;if(h.round===2)two=true}return{b,two}}
-function doneIn(F){const L=D[F.line];if(!L)return 0;const sc=F.line==="ap"?"bka":"bkj",s=new Set();for(const h of L.hist)if(h.key.startsWith(sc+":"+F.id+":"))s.add(h.key);return s.size}
+function doneIn(F){const L=D[F.line];if(!L)return 0;const sc=F.line==="ap"?"bka":"bkj",s=new Set();for(const h of L.hist)if(h.key.startsWith(sc+":"+F.id+":")||h.key.startsWith("bkk:"+F.id+":"))s.add(h.key);return s.size}
 function daysTo(d){if(!d)return null;const a=new Date(d+"T00:00:00"),n=new Date();n.setHours(0,0,0,0);return Math.round((a-n)/864e5)}
 const cdTxt=j=>{const n=daysTo(j.date);return n==null?"":n>0?`${n} 天后面试`:n===0?"今天面试":"已面完"};
 function confirm2(b,txt){if(b.dataset.sure)return true;b.dataset.sure="1";const o=b.textContent;b.textContent=txt||"再点一次确认";setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent=o}},3000);return false}
@@ -417,7 +431,7 @@ async function route(){
   if(r==="prog"||r==="jd"){LINE=r==="prog"?"ap":"job";setView(loadingHTML(),"home");await load(LINE);if(LINE==="ap")await progs();const j=D[LINE].jobs.find(x=>x.id==h[1]);if(!j)return go("#/home");return jobView(j)}
   if(r==="sheet"){const line=h[1]==="job"?"job":"ap";setView(loadingHTML(),"home");if(line==="ap")await progs();return sheetView(line,h[2])}
   if(r==="new"){LINE=h[1]==="job"?"job":"ap";await load(LINE);if(LINE==="ap")await progs();return LINE==="ap"?newProg(h[2]):newJD()}
-  if(r==="mock"){LINE="ap";await load("ap");return kiraMock()}
+  if(r==="mock"){LINE="ap";await load("ap");return kiraMock(h[1]&&FIELD(h[1])?h[1]:undefined)}
   if(r==="rec"){setView(loadingHTML(),"rec");await load(LINE);return recView()}
   if(r==="me"){setView(loadingHTML(),"me");await load(LINE);return meView()}
   go("#/home");
@@ -504,7 +518,7 @@ function forgotView(){
 function statusBar(){
  const L=D[LINE],m=ME&&ME[LINE];
  if(L.paid)return`<div class="status"><span class="grow"><b>${LN[LINE]}会员</b> · 还剩 ${m.days} 天（到 ${esc(m.exp)}）· 本月还能用 ${L.left} 次</span><a class="btn btn-ghost btn-sm" href="#/me">续费 / 兑换</a></div>`;
- const runs=L.hist.filter(h=>h.round===1&&(LINE==="ap"?/^(bka|prog|fu|ap):/.test(h.key):!/^(bka|prog|fu|ap):/.test(h.key))).length,lim=LINE==="ap"?5:3;
+ const runs=L.hist.filter(h=>h.round===1&&(LINE==="ap"?/^(bka|bkk|prog|fu|ap):/.test(h.key):!/^(bka|bkk|prog|fu|ap):/.test(h.key))).length,lim=LINE==="ap"?5:3;
  return`<div class="status free"><span class="grow"><b>免费体验</b> · ${LINE==="ap"?"留学面":"求职面"}打分已用 ${Math.min(runs,lim)} / ${lim} 次</span><a class="btn btn-cherry btn-sm" href="#/me">开通会员</a></div>`;
 }
 function catList(line){
@@ -599,6 +613,26 @@ function schoolView(s){
  $$(".catnav a").forEach(a=>a.onclick=e=>{e.preventDefault();const t=document.getElementById(a.getAttribute("href").slice(1));if(t)t.scrollIntoView({behavior:"smooth",block:"start"})});
 }
 
+// ---------- Kira / 真人面：两种形式、两套题 ----------
+function modeBox(mode,reg,F,cvHref){const R=REG(reg),K=Y.kira||{},kira=mode==="kira",lv=K.live||{steps:[]};
+ const tog=`<div class="mtog" role="group" aria-label="选择面试形式"><button data-mode="kira" aria-pressed="${kira}"><b>Kira 机面</b><span>限时录像 · 不追问</span></button><button data-mode="live" aria-pressed="${!kira}"><b>真人面</b><span>Zoom 对话 · 会追问</span></button></div>`;
+ if(kira)return tog+`<section class="mpanel mp-kira"><h3>Kira 机面 · ${esc(R.t[0])}</h3><div class="mrules"><span>准备 <b>${R.kp}</b> 秒</span><span>作答 <b>${R.ks}</b> 秒</span><span>只录一次</span><span>系统不追问</span></div>
+  <p>${esc(K.fmt||"")}</p>${F?`<button class="btn btn-cherry" id="kMock">用${F.id==="ap-common"?"":esc(F.name)}题来一套 5 题全真模拟</button>`:""}
+  <details><summary>Kira 怎么答才拿分（${esc(K.chk||"")} 整理）</summary><ul>${(K.laws||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul><ul class="tr">${(K.traps||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></details></section>`;
+ return tog+`<section class="mpanel mp-live"><h3>真人面 · 一对一 Zoom</h3><ol class="msteps">${lv.steps.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>
+  <p>${esc(lv.fmt||"")} 每题答完，AI 面试官会根据你说的内容追问一次，再一起打分。</p>${cvHref?`<a class="btn btn-ink" href="${cvHref}">上传简历，练简历深挖题</a>`:""}
+  ${F&&F.laws?`<details><summary>${esc(F.name)}真人面的面经规律和常见坑</summary><p class="note" style="margin-top:0">${esc(F.fmt)}</p><ul>${F.laws.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><ul class="tr">${F.traps.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></details>`:""}</section>`}
+function modeQs(mode,F,G,reg){let h="";
+ if(mode==="kira"){
+  if(F&&F.kq&&F.kq.length&&F.id!=="ap-common")h+=`<p class="qty">${esc(F.name)} · Kira 常考题（${F.kq.length}）</p><div>${F.kq.map((q,i)=>qRow(bankItem(F,i,"kira",reg,"k"))).join("")}</div>`;
+  const C=F&&F.id==="ap-common"?F:G;if(C&&C.kq)h+=`<p class="qty">Kira 通用题 · 所有专业都会抽到（${C.kq.length}）</p><div>${C.kq.map((q,i)=>qRow(bankItem(C,i,"kira",reg,"k"))).join("")}</div>`;
+ }else{
+  if(F)h+=`<p class="qty">${F.cat==="gen"?"真人面必考题":esc(F.name)+" · 真人面专业题（教授会深挖）"}（${F.qs.length}）</p><div>${F.qs.map((q,i)=>qRow(bankItem(F,i,"live",reg))).join("")}</div>`;
+  if(G&&G!==F)h+=`<p class="qty">真人面 · 所有项目都会问（${G.qs.length}）</p><div>${G.qs.map((q,i)=>qRow(bankItem(G,i,"live",reg))).join("")}</div>`;
+ }return h}
+function wireMode(redraw,F){$$("[data-mode]").forEach(b=>b.onclick=()=>{LS.set("yp_mode",b.dataset.mode);const y=scrollY;redraw();scrollTo(0,y)});
+ const k=$("#kMock");if(k&&F)k.onclick=()=>kiraMock(F.id)}
+
 // ---------- 项目页：官网信息 + 申请要求 + 这个项目的面经题库 ----------
 function progView(id){
  const P=PROGS.find(x=>x.id===id);if(!P)return go("#/home/ap");
@@ -613,15 +647,10 @@ function progView(id){
  <details class="law"><summary>项目介绍（英文，AI 出题用的就是这段）</summary><p lang="en" style="margin:8px 0 0">${esc(P.desc)}</p></details>
  </div><div class="pcta">${mine?`<a class="btn btn-ink btn-wide" href="#/prog/${mine.id}">继续练我的 ${mine.qs.length} 道定制题</a><p class="note">按你的简历和这个项目出的题，已经保存在「我的申请项目」。</p>`
   :`<a class="btn btn-ink btn-wide" href="#/new/ap/${P.id}">上传简历，生成这个项目的 7 道定制题</a><p class="note">项目介绍和申请要求会自动带入，AI 结合你的经历出题，每题附提纲。约 20 秒。</p>`}</div></div>`;
- h+=`<div class="sec-h"><h2>这个项目的面经题库</h2><span><span class="mpill sm" role="group" aria-label="面试形式"><button data-mode="kira" aria-pressed="${mode==="kira"}">Kira 机面</button><button data-mode="live" aria-pressed="${mode!=="kira"}">真人面</button></span></span></div>
- <p class="note" style="margin:0 0 10px">${mode==="kira"?`按 ${esc(R.t[0])} Kira 计时：准备 ${R.kp} 秒、作答 ${R.ks} 秒，只录一次。`:"真人面：答完 AI 面试官会追问一次，再给评分和改法。"}</p>`;
- if(F){h+=`<details class="law"><summary>${esc(F.name)}方向的面经规律和常见坑</summary><p class="note" style="margin-top:0">${esc(F.fmt)}</p><ul>${F.laws.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><ul class="tr" style="margin-top:12px">${F.traps.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></details>`;
-  h+=`<p class="qty">${F.cat==="gen"?"通用必考题":esc(F.name)+"专业题"}</p><div>${F.qs.map((q,i)=>qRow(bankItem(F,i,mode,P.reg))).join("")}</div>`}
- if(G&&G!==F)h+=`<p class="qty">所有项目都会问</p><div>${G.qs.map((q,i)=>qRow(bankItem(G,i,mode,P.reg))).join("")}</div>`;
- setView(h,"home");wireList("#/p/"+P.id);
+ h+=`<div class="sec-h"><h2>这个项目的面经题库</h2><span>Kira 和真人面是两套题</span></div>`+modeBox(mode,P.reg,F,mine?null:"#/new/ap/"+P.id)+modeQs(mode,F,G,P.reg);
+ setView(h,"home");wireList("#/p/"+P.id);wireMode(()=>progView(id),F);
  $$("[data-setreg]").forEach(a=>a.onclick=()=>LS.set("yp_reg",a.dataset.setreg));
- $$("[data-mode]").forEach(b=>b.onclick=()=>{LS.set("yp_mode",b.dataset.mode);const y=scrollY;progView(id);scrollTo(0,y)});
-}
+ }
 
 // ---------- 专业 / 岗位题单 ----------
 let LIST=[],BACK="#/home";
@@ -632,10 +661,10 @@ function fieldView(F){
  const by={};F.qs.forEach((q,i)=>(by[q[2]]=by[q[2]]||[]).push(i));
  let h=`<p class="kick"><a href="#/home/${F.line}">${LN[F.line]}</a> / ${esc(Y.cats[F.line].find(c=>c[0]===F.cat)[1])}</p><div class="vh"><h1>${esc(F.name)}</h1></div><p class="note">${esc(F.who)}</p>
  ${F.co?`<details class="law" open><summary>面试流程（官方和公开报道，${esc(Y.coChk||"")} 核对）</summary><ol class="costep-app">${F.steps.map(x=>`<li>${esc(x)}</li>`).join("")}</ol><ul class="cosrc">${F.src.map(([t,u,k])=>`<li><span class="srck">${esc(k)}</span><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join("")}</ul></details>`:""}<details class="law" ${seen||F.co?"":"open"}><summary>${F.co?"考察重点和常见坑":"面经规律和常见坑"}</summary><p class="note" style="margin-top:0">${esc(F.fmt)}</p><ul>${F.laws.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><ul class="tr" style="margin-top:12px">${F.traps.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></details>`;
- if(ap){const R=REG(apReg());h+=`<p class="note" style="margin:14px 0 0">当前模式：${apMode()==="kira"?`Kira 机面 · ${esc(R.t[0])} · 准备 ${R.kp} 秒、作答 ${R.ks} 秒`:"真人面 · 答完会追问"}（在「练习」首页切换）</p>`}
  if(ap)h+=`<div id="fProgs"></div>`;
- h+=Object.entries(by).map(([ty,is])=>`<p class="qty">${esc(Y.tyn[ty]||ty)}</p><div>${is.map(i=>qRow(bankItem(F,i))).join("")}</div>`).join("");
- setView(h,"home");wireList("#/field/"+F.id);
+ if(ap){const mode=apMode();h+=`<div class="sec-h"><h2>题库</h2><span>Kira 和真人面是两套题</span></div>`+modeBox(mode,apReg(),F,null)+modeQs(mode,F,F.id==="ap-common"?null:FIELD("ap-common"),apReg())}
+ else h+=Object.entries(by).map(([ty,is])=>`<p class="qty">${esc(Y.tyn[ty]||ty)}</p><div>${is.map(i=>qRow(bankItem(F,i))).join("")}</div>`).join("");
+ setView(h,"home");wireList("#/field/"+F.id);if(ap)wireMode(()=>fieldView(F),F);
  if(ap)progs().then(all=>{const box=$("#fProgs");if(!box)return;const reg=apReg(),ps=all.filter(P=>P.fid===F.id&&P.reg===reg),other=all.filter(P=>P.fid===F.id&&P.reg!==reg).length;
   box.innerHTML=`<details class="law" open><summary>${esc(REGN(reg))} · ${esc(F.name)}热门项目（${ps.length} 个）：选一个出定制题</summary>${ps.length?`<div class="hits" style="margin:10px 0 0">${ps.map(P=>`<a class="hit" href="#/new/ap/${P.id}"><b>${esc(P.sz)} · ${esc(PN(P))}</b><span lang="en">${esc(P.name)} · ${esc(P.dur)}</span></a>`).join("")}</div>`:`<p class="note">${esc(REGN(reg))}的这个方向还没收录项目。可以在<a href="#/new/ap">添加申请项目</a>里手动填学校和项目名。</p>`}<p class="note" style="margin:8px 0 0">只显示${esc(REGN(reg))}的项目${other?`，其他地区还有 ${other} 个`:""}。换地区：回「练习」首页点上面的地区。</p></details>`});
 }
@@ -1074,6 +1103,7 @@ function report(){
 }
 function nextItem(it){
  if(it.sc==="bka"||it.sc==="bkj"){const F=FIELD(it.fid);return bankItem(F,(it.qi+1)%F.qs.length,it.mode,it.reg)}
+ if(it.sc==="bkk"){const F=FIELD(it.fid);return bankItem(F,(it.qi+1)%F.kq.length,"kira",it.reg,"k")}
  const L=D[it.line],j=L.jobs.find(x=>x.id===it.job);if(!j)return null;
  if(it.sc==="prog")return progItem(j,(it.qi+1)%j.qs.length,it.mode);if(it.sc==="job")return jdItem(j,(it.qi+1)%j.qs.length);return null;
 }
@@ -1095,14 +1125,14 @@ async function recMic(btn,onText,status){
 }
 
 // ---------- Kira 5 题全真模拟 ----------
-function kiraMock(){
- const pick=a=>a[Math.floor(Math.random()*a.length)],reg=apReg(),G=FIELD("ap-common"),gi=ty=>G.qs.map((q,i)=>q[2]===ty?i:-1).filter(i=>i>=0);
+function kiraMock(fid0){
+ const pick=a=>a[Math.floor(Math.random()*a.length)],reg=apReg(),G=FIELD("ap-common"),gi=ty=>G.kq.map((q,i)=>q[2]===ty?i:-1).filter(i=>i>=0),gk=(i,r)=>bankItem(G,i,"kira",r,"k");
  const j=D.ap.jobs.find(x=>x.ap);let L;
- if(j){const by=ty=>j.qs.map((q,i)=>q.t===ty?i:-1).filter(i=>i>=0),b=by("b"),o=by("o");
-  L=[progItem(j,0,"kira"),progItem(j,1,"kira"),b.length?progItem(j,pick(b),"kira"):bankItem(G,pick(gi("b")),"kira",j.reg),o.length?progItem(j,pick(o),"kira"):bankItem(G,pick(gi("o")),"kira",j.reg),bankItem(G,pick(gi("c")),"kira",j.reg)]}
- else{const F=Y.bank.filter(f=>f.line==="ap"&&f.cat!=="gen"),fx=FIELD(LS.get("yp_lastap"))||pick(F),fo=fx.qs.map((q,i)=>i);
-  L=[bankItem(G,gi("i")[0],"kira",reg),bankItem(G,pick(gi("w")),"kira",reg),bankItem(G,pick(gi("b")),"kira",reg),bankItem(fx,pick(fo),"kira",reg),bankItem(G,pick(gi("c")),"kira",reg)]}
- const M={list:L,i:0,res:[]};ivOpen(L[0],false,M,"#/home/ap");
+ if(j&&!fid0){const by=ty=>j.qs.map((q,i)=>q.t===ty?i:-1).filter(i=>i>=0),b=by("b"),o=by("o");
+  const F=FIELD(j.fid)||null;L=[progItem(j,0,"kira"),progItem(j,1,"kira"),b.length?progItem(j,pick(b),"kira"):gk(pick(gi("b")),j.reg),F&&F.kq&&F.kq.length?bankItem(F,Math.floor(Math.random()*F.kq.length),"kira",j.reg,"k"):gk(pick(gi("o")),j.reg),gk(pick(gi("c")),j.reg)]}
+ else{const fx=FIELD(fid0||LS.get("yp_lastap"))||pick(Y.bank.filter(f=>f.line==="ap"&&f.cat!=="gen"&&f.kq&&f.kq.length));
+  L=[gk(gi("i")[0],reg),gk(pick(gi("w")),reg),gk(pick(gi("b")),reg),bankItem(fx,Math.floor(Math.random()*fx.kq.length),"kira",reg,"k"),gk(pick(gi("o").concat(gi("c"))),reg)]}
+ const M={list:L,i:0,res:[],fid:fid0};ivOpen(L[0],false,M,fid0?BACK:"#/home/ap");
 }
 function mockNext(answer,metrics){
  const M=iv.mock,it=iv.it,r={it,answer,metrics,score:null,err:""};M.res.push(r);
@@ -1119,14 +1149,14 @@ function mockSummary(){
  iv.phase="msum";
  $$("[data-see]").forEach(b=>b.onclick=()=>{const r=M.res[+b.dataset.see];iv={it:r.it,round:1,r1:r.j,back:"#/home/ap",mock:M,phase:"report"};report()});
  $$("[data-rt]").forEach(b=>b.onclick=()=>{M.res[+b.dataset.rt].run();mockSummary()});
- $("#mAgain").onclick=kiraMock;
+ $("#mAgain").onclick=()=>kiraMock(M.fid);
 }
 
 // ---------- 记录 ----------
-function qText(key){const p=key.split(":");if(p[0]==="bka"||p[0]==="bkj"){const F=FIELD(p[1]);return F&&F.qs[+p[2]]?F.qs[+p[2]][0]:""}
+function qText(key){const p=key.split(":");if(p[0]==="bka"||p[0]==="bkj"||p[0]==="bkk"){const F=FIELD(p[1]),Q=F?(p[0]==="bkk"?F.kq:F.qs):null;return Q&&Q[+p[2]]?Q[+p[2]][0]:""}
  if(p[0]==="prog"||p[0]==="job"){for(const l of["ap","job"]){const j=D[l]&&D[l].jobs.find(x=>x.id==p[1]);if(j&&j.qs[+p[2]])return j.qs[+p[2]].en}}if(p[0]==="fu")return p.slice(1).join(":")+"…";return""}
 async function recView(){
- const L=D[LINE],hs=L.hist.filter(h=>LINE==="ap"?/^(bka|prog|fu|ap):/.test(h.key):!/^(bka|prog|fu|ap):/.test(h.key)).slice(0,40);
+ const L=D[LINE],hs=L.hist.filter(h=>LINE==="ap"?/^(bka|bkk|prog|fu|ap):/.test(h.key):!/^(bka|bkk|prog|fu|ap):/.test(h.key)).slice(0,40);
  setView(`<div class="vh"><h1>记录</h1></div><p class="note">${LN[LINE]}最近的练习。切换上方「留学面 / 求职面」看另一条线。</p>
  <div class="sec-h"><h2>成绩</h2><span>${hs.length} 次</span></div>${hs.length?`<div class="hist">${hs.map(h=>`<div><span class="q" lang="en">${esc(qText(h.key)||"")}</span><span class="m">${esc((h.title&&h.title[0])||"")} · ${h.round===2?"第 2 次":"第 1 次"} · ${new Date(h.at).toLocaleDateString("zh-CN")}</span><b>${h.score}</b></div>`).join("")}</div>`:`<p class="note">还没有记录。去「练习」挑一道题，先答一次。</p>`}
  <div class="sec-h"><h2>错句本</h2><span>两条线共用</span></div><div id="book">${loadingHTML()}</div>`,"rec");
