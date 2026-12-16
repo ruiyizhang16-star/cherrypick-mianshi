@@ -20,7 +20,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px
 <section><h2>本期设置（稀缺性）</h2>
 <div class="row">期名 <input id="cn" style="width:140px"> 席位数 <input id="cs" type="number" style="width:80px"></div>
 <div class="row"><input id="cb" placeholder="首页显示的购买方式" style="flex:1"><button id="cl">读取</button><button id="csv">保存</button></div>
-<p class="note">首页会显示「仅剩 X / 席位数」。X = 席位数 − 有效正式会员数（试用码不占席位）。满员后不能再生成正式码。</p>
+<p class="note">席位数只用来限制能生成多少正式码（试用码不占席位），首页不向用户显示剩余席位。满员后不能再生成正式码。</p>
 <pre id="out0"></pre></section>
 
 <section><h2>生成兑换码</h2>

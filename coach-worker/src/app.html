@@ -228,7 +228,6 @@ summary{cursor:pointer;font-family:var(--serif);letter-spacing:.06em}
    <div class="eyebrow">Cherry Pick · Vol. 01</div>
    <h2>AI 外教的 <em>3 个设置</em>，<br>已经帮你做好了。</h2>
    <p>不用写提示词，不用自己记错题。打开就练，每天 15 分钟，开口的是你自己。</p>
-   <div class="seat" id="seat">名额加载中…</div>
   </div>
   <div class="feat ko">
    <div><b>01</b><strong>具体身份</strong>12 个留学真实场景：seminar 同学、教授、中介、室友、GP……AI 全程入戏，每周上新。</div>
@@ -503,7 +502,7 @@ function mic(btn,label,onText,status){
 }
 
 // 首页
-fetch("/api/info").then(r=>r.json()).then(i=>{$("#seat").innerHTML=i.left>0?`${esc(i.name)} · 仅剩 <b>${esc(i.left)}</b> / ${esc(i.seats)} 席`:`${esc(i.name)} 已满，下一期开放请关注`;$("#buy").textContent=i.buy||""}).catch(()=>{$("#seat").textContent="内测名额有限"});
+fetch("/api/info").then(r=>r.json()).then(i=>{$("#buy").textContent=i.buy||""}).catch(()=>{});
 
 async function login(c){
  code=String(c||"").normalize("NFKC").replace(/[\s\u200b-\u200d\ufeff]/g,"").replace(/[\u2010-\u2015\u2212\u30fc\uff0d]/g,"-").toUpperCase();$("#lmsg").textContent="验证中…";

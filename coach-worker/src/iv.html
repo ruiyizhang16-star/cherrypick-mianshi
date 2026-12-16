@@ -474,7 +474,7 @@ function drawPrice(){
  <div class="pc hot"><span class="nm">${t("sprint")}</span><span class="pr">29.9<small>${t("yuan")} / 14 ${t("day")}</small></span><span class="ds">${t("sprintD")}</span></div>`;if(INFO)$("#buy").textContent=INFO.buy?tt([INFO.buy.zh,INFO.buy.en]):"";return}
  $("#price").innerHTML=`<div class="pc"><span class="nm">${t("trial")}</span><span class="pr" style="font-size:30px">${t("trialP")}</span><span class="ds">${t("trialD")}</span></div>
  <div class="pc"><span class="nm">${t("sprint")}</span><span class="pr">29.9<small>${t("yuan")} / 14 ${t("day")}</small></span><span class="ds">${t("sprintD")}</span></div>
- <div class="pc hot"><span class="nm">${t("season")}</span><span class="pr">69<small>${t("yuan")} / 90 ${t("day")}</small></span><span class="ds">${t("seasonD")}</span><span class="lf">${se?(se.left>0?t("left",esc(se.left),esc(se.seats)):t("full")):"…"}</span></div>`;
+ <div class="pc hot"><span class="nm">${t("season")}</span><span class="pr">69<small>${t("yuan")} / 90 ${t("day")}</small></span><span class="ds">${t("seasonD")}</span></div>`;
  if(INFO)$("#buy").textContent=INFO.buy?tt([INFO.buy.zh,INFO.buy.en]):"";
 }
 fetch("/api/info").then(r=>r.json()).then(i=>{INFO=i;drawPrice()}).catch(()=>{});
