@@ -176,6 +176,7 @@ textarea.inp{min-height:150px;line-height:1.6;resize:vertical}
 .picked{border-left:3px solid var(--pine);background:var(--pine-bg);padding:12px 14px;border-radius:0 8px 8px 0}.picked p{margin:0 0 4px}.picked span{color:var(--ink2);font-size:14px}
 .frow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .devs label{display:flex;align-items:center;gap:10px;border:1px solid var(--rule);border-radius:8px;padding:10px 12px;background:var(--sheet);font-weight:400}
+.rtabs{margin:4px 0 6px}.rtabs .chip{text-decoration:none}.rtabs .chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
 .mtog{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--bg);border:1px solid var(--rule);border-radius:12px;padding:5px;margin:6px 0 0}
 .mtog button{display:grid;gap:1px;border:0;border-radius:9px;background:none;padding:10px 8px;cursor:pointer;color:var(--ink2);font:inherit;text-align:center}
 .mtog button b{font-size:16px}.mtog button span{font-size:12px;color:var(--mute)}
@@ -426,7 +427,7 @@ async function route(){
  try{
   if(r==="home"){if(h[1]==="ap"||h[1]==="job"){LINE=h[1];LS.set("yp_line",LINE)}setView(loadingHTML(),"home");await load(LINE);if(LINE==="ap")await progs();return home()}
   if(r==="s"||r==="p"){LINE="ap";LS.set("yp_line","ap");setView(loadingHTML(),"home");await load("ap");await progs();return r==="s"?schoolView(decodeURIComponent(h[1]||"")):progView(h[1]||"")}
-  if(r==="field"){const F=FIELD(h[1]);if(!F)return go("#/home");LINE=F.line;LS.set("yp_line",LINE);setView(loadingHTML(),"home");await load(LINE);return fieldView(F)}
+  if(r==="field"){const F=FIELD(h[1]);if(!F)return go("#/home");LINE=F.line;LS.set("yp_line",LINE);setView(loadingHTML(),"home");await load(LINE);return fieldView(F,h[2])}
   if(r==="q"){const F=FIELD(h[1]);if(!F)return go("#/home");LINE=F.line;LS.set("yp_line",LINE);setView(loadingHTML(),"home");await load(LINE);fieldView(F);return ivOpen(bankItem(F,Math.min(+h[2]||0,F.qs.length-1)),false,null,"#/field/"+F.id)}
   if(r==="prog"||r==="jd"){LINE=r==="prog"?"ap":"job";setView(loadingHTML(),"home");await load(LINE);if(LINE==="ap")await progs();const j=D[LINE].jobs.find(x=>x.id==h[1]);if(!j)return go("#/home");return jobView(j)}
   if(r==="sheet"){const line=h[1]==="job"?"job":"ap";setView(loadingHTML(),"home");if(line==="ap")await progs();return sheetView(line,h[2])}
@@ -529,11 +530,11 @@ function home(){
  const L=D[LINE],ap=LINE==="ap",mine=L.jobs.filter(j=>!!j.ap===ap),lim=L.jobLimit;
  let h=`<div class="trk" role="group" aria-label="切换：留学面 / 求职面"><button data-trk="ap" aria-pressed="${ap}"><b>留学面</b><span>硕士申请面试</span></button><button data-trk="job" aria-pressed="${!ap}"><b>求职面</b><span>实习 · 全职英文面试</span></button></div>${statusBar()}`;
  if(!ap){
-  h+=`<div class="sec-h"><h2>我的目标岗位</h2><span>${mine.length} / ${lim}</span></div>`;
-  h+=mine.length?`<div class="rows">${mine.map(j=>`<a class="rowi" href="#/jd/${j.id}"><span class="t">${esc(j.role)}</span><span class="s">${esc(j.company||"")}${j.skills.length?" · 看重 "+esc(j.skills.map(s=>s.zh||s.en).join("、")):""}</span><span class="r">${j.date?`<span class="cd">${cdTxt(j)}</span>`:""}<br>${j.qs.length} 道定制题</span></a>`).join("")}</div>`:"";
-  if(mine.length<lim)h+=`<div class="addrow"><p><b>贴一段 JD，生成 5 道定制题</b>AI 标出这个岗位最看重的 3 个能力，题目针对这些能力出。</p><a class="btn btn-ink btn-sm" href="#/new/job">添加岗位</a></div>`;
-  h+=`<div class="sec-h"><h2>按岗位练</h2><span>每个方向都有面经规律</span></div>${catList(LINE)}`;
-  return setView(h,"home");
+  const jf=Y.bank.filter(f=>f.line==="job");
+  h+=`<div class="findbox"><label for="jobFind">搜你要面的岗位或公司</label><input id="jobFind" type="search" autocomplete="off" placeholder="如：数据分析、量化、CRA 临床、平面设计、Google 产品、字节运营" value="${esc(LS.get("yp_jq")||"")}"><div id="jobHits" aria-live="polite"></div></div>`;
+  h+=myJobs(mine,lim);
+  h+=`<div class="sec-h"><h2>按岗位练</h2><span>${jf.length} 个方向和企业 · ${jf.reduce((a,f)=>a+f.qs.length,0)} 道题</span></div>${catList(LINE)}`;
+  setView(h,"home");wireJobFind();wireMine();return;
  }
  const reg=apReg(),R=REG(reg),mode=apMode(),kira=mode==="kira";
  h+=findBox();
@@ -588,6 +589,28 @@ function wireFind(){const inp=$("#apFind");if(!inp)return;const run=()=>{const q
  inp.oninput=run;run()}
 
 // ---------- 留学面：我的申请项目（可存很多个，按地区 / 学校分组）----------
+// ---------- 求职面：我定制的岗位 + 岗位搜索 ----------
+function myJobs(mine,lim){
+ let h=`<div class="sec-h"><h2>我定制的岗位</h2><span>已存 ${mine.length} / ${lim} 个</span></div>`;
+ if(mine.length<lim)h+=`<div class="addrow"><p><b>${mine.length?"再加一个岗位":"贴一段 JD，生成 5 道定制题"}</b>AI 标出这个岗位最看重的 3 个能力，再按你的简历出题和面试小抄。投了很多岗位就都存在这里，最多 ${lim} 个。</p><a class="btn btn-ink btn-sm" href="#/new/job">添加岗位</a></div>`;
+ else h+=`<p class="note">已经存满 ${lim} 个，删掉一个旧的才能再加。</p>`;
+ if(!mine.length)return h;
+ const t=j=>j.date?new Date(j.date).getTime():9e15,js=[...mine].sort((a,b)=>t(a)-t(b)||b.id-a.id),g={};for(const j of js){const k=j.company||"未填公司";(g[k]=g[k]||[]).push(j)}
+ h+=mine.length>4?`<input id="mineQ" class="mineq" type="search" placeholder="在我的 ${mine.length} 个岗位里筛选：公司或岗位名">`:"";
+ h+=`<div class="mine">${Object.entries(g).map(([c,arr])=>`<div class="mineg" data-k="${esc(c.toLowerCase())}"><p class="mineh">${esc(c)} · ${arr.length} 个</p>${arr.map(j=>`<a class="rowi" href="#/jd/${j.id}" data-k="${esc((j.role+" "+(j.company||"")).toLowerCase())}"><span class="t">${esc(j.role)}</span><span class="s">${j.skills.length?"看重 "+esc(j.skills.map(s=>s.zh||s.en).join("、")):""}${j.sheet?" · 已有面试小抄":""}</span><span class="r">${j.date?`<span class="cd">${cdTxt(j)}</span>`:""}<br>${j.qs.length} 道定制题</span></a>`).join("")}</div>`).join("")}</div>`;
+ return h}
+const ROLE_KW={swe:"研发 软件 工程师 开发 技术 程序员 后端 engineer developer",pm:"产品 产品经理 product apm",op:"运营 商业化 operations",ops:"运营 仓库 operations",biz:"商务 商业 分析 business sales 销售 analyst",ds:"数据 数据科学 分析 data analytics",hw:"硬件 通信 电子",ib:"投行 金融 ibd banking markets",eng:"技术 工程 研发 engineering",tech:"技术 研发 软件 engineer",bc:"咨询 顾问 consultant",audit:"审计",tax:"税务 咨询",brand:"品牌 市场 marketing",sales:"销售 客户"};
+function jobHits(q){const t=q.toLowerCase().split(/\s+/).filter(Boolean);if(!t.length)return[];const out=[];
+ for(const F of Y.bank.filter(f=>f.line==="job")){const hay=[F.name,F.en,F.who,F.kw||"",(F.roles||[]).map(r=>r.n).join(" ")].join(" ").toLowerCase();
+  if(F.roles)for(const r of F.roles){const rh=(F.name+" "+F.en+" "+r.n+" "+r.id+" "+(ROLE_KW[r.id]||"")).toLowerCase();if(t.every(w=>rh.includes(w)))out.push({F,r,s:3})}
+  if(t.every(w=>hay.includes(w)))out.push({F,s:F.co?2:1})}
+ return out.sort((a,b)=>b.s-a.s).slice(0,14)}
+function wireJobFind(){const inp=$("#jobFind");if(!inp)return;const run=()=>{const q=inp.value.trim();LS.set("yp_jq",q);const box=$("#jobHits");if(!q){box.innerHTML="";return}
+ const hs=jobHits(q),my=D.job.jobs.filter(j=>!j.ap&&(j.role+" "+(j.company||"")).toLowerCase().includes(q.toLowerCase()));
+ box.innerHTML=(my.length?`<p class="note">我定制的岗位</p><div class="plist">${my.map(j=>`<a class="prow" href="#/jd/${j.id}"><b>${esc(j.role)}</b><span>${esc(j.company||"")} · ${j.qs.length} 道定制题</span></a>`).join("")}</div>`:"")
+  +(hs.length?`<p class="note">题库里的岗位</p><div class="plist">${hs.map(({F,r})=>`<a class="prow" href="#/field/${F.id}${r?"/"+r.id:""}"><b>${esc(F.name)}${r?" · "+esc(r.n):""}</b><span>${r?`${F.qs.filter(q=>q[4]===r.id).length} 道职位题 + 通用流程`:esc(F.who)+` · ${F.qs.length} 道题`}</span></a>`).join("")}</div>`
+   :`<p class="note">题库里没找到「${esc(q)}」。换个说法（中文或英文岗位名），或者直接<a href="#/new/job">贴 JD 生成定制题</a>，任何岗位都可以。</p>`)};
+ inp.oninput=run;run()}
 function myProgs(mine,lim){
  let h=`<div class="sec-h"><h2>我的申请项目</h2><span>已存 ${mine.length} / ${lim} 个</span></div>`;
  if(mine.length){const g={};for(const j of mine){const k=j.reg+"|"+(j.school||"");(g[k]=g[k]||[]).push(j)}
@@ -656,13 +679,19 @@ function progView(id){
 let LIST=[],BACK="#/home";
 function qRow(it){const{b,two}=bestOf(it.line,it.key);LIST.push(it);return`<button class="qi" data-q="${LIST.length-1}"><span class="en" lang="en">${esc(it.en)}</span><span class="bs${b==null?" none":""}"><b>${b==null?"–":b}</b><span>${two?"已重答":"最高分"}</span></span><span class="zh">${esc(it.zh)}</span>${it.want?`<span class="w">${esc(it.want)}</span>`:""}</button>`}
 function wireList(back){BACK=back;$$("[data-q]").forEach(b=>b.onclick=()=>ivOpen(LIST[+b.dataset.q],false,null,back))}
-function fieldView(F){
+function fieldView(F,role){
  LIST=[];const ap=F.line==="ap",seen=LS.get("yp_seen_"+F.id);LS.set("yp_seen_"+F.id,"1");
  const by={};F.qs.forEach((q,i)=>(by[q[2]]=by[q[2]]||[]).push(i));
  let h=`<p class="kick"><a href="#/home/${F.line}">${LN[F.line]}</a> / ${esc(Y.cats[F.line].find(c=>c[0]===F.cat)[1])}</p><div class="vh"><h1>${esc(F.name)}</h1></div><p class="note">${esc(F.who)}</p>
- ${F.co?`<details class="law" open><summary>面试流程（官方和公开报道，${esc(Y.coChk||"")} 核对）</summary><ol class="costep-app">${F.steps.map(x=>`<li>${esc(x)}</li>`).join("")}</ol><ul class="cosrc">${F.src.map(([t,u,k])=>`<li><span class="srck">${esc(k)}</span><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join("")}</ul></details>`:""}<details class="law" ${seen||F.co?"":"open"}><summary>${F.co?"考察重点和常见坑":"面经规律和常见坑"}</summary><p class="note" style="margin-top:0">${esc(F.fmt)}</p><ul>${F.laws.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><ul class="tr" style="margin-top:12px">${F.traps.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></details>`;
+ ${F.roles?`<div class="chips rtabs" role="tablist" aria-label="按职位练">${[["","全部职位"],...F.roles.map(r=>[r.id,r.n])].map(([id,n])=>`<a class="chip" role="tab" href="#/field/${F.id}${id?"/"+id:""}" aria-pressed="${id===(F.roles.some(r=>r.id===role)?role:"")}">${esc(n)}</a>`).join("")}</div>`:""}
+ ${F.co?`<details class="law" ${role?"":"open"}><summary>面试流程（官方和公开报道，${esc(Y.coChk||"")} 核对）</summary><ol class="costep-app">${F.steps.map(x=>`<li>${esc(x)}</li>`).join("")}</ol><ul class="cosrc">${F.src.map(([t,u,k])=>`<li><span class="srck">${esc(k)}</span><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join("")}</ul></details>`:""}<details class="law" ${seen||F.co?"":"open"}><summary>${F.co?"考察重点和常见坑":"面经规律和常见坑"}</summary><p class="note" style="margin-top:0">${esc(F.fmt)}</p><ul>${F.laws.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><ul class="tr" style="margin-top:12px">${F.traps.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></details>`;
  if(ap)h+=`<div id="fProgs"></div>`;
  if(ap){const mode=apMode();h+=`<div class="sec-h"><h2>题库</h2><span>Kira 和真人面是两套题</span></div>`+modeBox(mode,apReg(),F,null)+modeQs(mode,F,F.id==="ap-common"?null:FIELD("ap-common"),apReg())}
+ else if(F.roles){const R=F.roles.find(r=>r.id===role)?role:"";
+  h+=`<div class="sec-h"><h2>${R?esc(F.roles.find(r=>r.id===R).n)+" 面经题":"按职位练"}</h2><span>${R?`<a href="#/field/${F.id}">看全部职位</a>`:"在上面选职位，只看那个职位的题"}</span></div>`;
+  const grp=(t,is)=>is.length?`<p class="qty">${esc(t)}</p><div>${is.map(i=>qRow(bankItem(F,i))).join("")}</div>`:"";
+  const all=F.qs.map((q,i)=>i);for(const r of F.roles)if(!R||R===r.id)h+=grp(r.n+" · 职位题",all.filter(i=>F.qs[i][4]===r.id));
+  h+=grp("所有职位都会问",all.filter(i=>!F.qs[i][4]))}
  else h+=Object.entries(by).map(([ty,is])=>`<p class="qty">${esc(Y.tyn[ty]||ty)}</p><div>${is.map(i=>qRow(bankItem(F,i))).join("")}</div>`).join("");
  setView(h,"home");wireList("#/field/"+F.id);if(ap)wireMode(()=>fieldView(F),F);
  if(ap)progs().then(all=>{const box=$("#fProgs");if(!box)return;const reg=apReg(),ps=all.filter(P=>P.fid===F.id&&P.reg===reg),other=all.filter(P=>P.fid===F.id&&P.reg!==reg).length;

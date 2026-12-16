@@ -7,7 +7,7 @@ const lines = (t) => { const o = {}; for (const l of String(t).split(/\r?\n/)) {
 const zh = (x, n) => s(x, n).replace(/\\u(?![0-9a-fA-F]{4})/g, "").replace(/[\uFFFD\u2022]+/g, "");
 const DEFAULT_SEASON = { name: "春招季卡", seats: 50 };
 const IV_BUY = { zh: "小红书 / 抖音主页店铺下单，自动发兑换码", en: "Order in our Xiaohongshu / Douyin shop — the code is sent automatically." };
-const JOB_LIMIT = { ivtrial: 1, interview: 3, ivseason: 10, aptrial: 1, apply: 30 };
+const JOB_LIMIT = { ivtrial: 1, interview: 30, ivseason: 30, aptrial: 1, apply: 30 };
 
 // 评分要点：k, 中文名, 英文名, 中文说明, 英文说明, 例句
 const RUB = {
@@ -426,7 +426,7 @@ async function handleIV(env, path, p, code, q, now) {
     if (q.left <= 0) return err(L(lang, "本月次数已用完，下个月 1 号自动恢复", "You've used this month's quota. It resets on the 1st."));
     const lim = JOB_LIMIT[q.kind] || 3;
     const AP = isAP(q.kind);
-    if (q.kind === "ivtrial" || q.kind === "aptrial") { const m = await env.DB.prepare(jobsSQL(AP)).bind(code).first(); if (m.n >= lim) return err(q.acct ? (AP ? "免费体验可以添加 1 个申请项目。开通留学面会员后可以同时保存 30 个。" : "免费体验可以贴 1 次 JD。开通求职面会员后可以同时保存 3 个目标岗位。") : AP ? L(lang, "体验码可以添加 1 个申请项目。想给更多项目出题，可以购买申请面试冲刺卡（29.9 元 / 14 天）", "The trial includes 1 program. Get the Admission Interview pass to add more.") : L(lang, "体验码可以贴 1 次 JD。想给更多岗位出题，可以购买冲刺卡或春招季卡", "The trial includes 1 job description. Get a Sprint or Season pass to add more.")); }
+    if (q.kind === "ivtrial" || q.kind === "aptrial") { const m = await env.DB.prepare(jobsSQL(AP)).bind(code).first(); if (m.n >= lim) return err(q.acct ? (AP ? "免费体验可以添加 1 个申请项目。开通留学面会员后可以同时保存 30 个。" : "免费体验可以贴 1 次 JD。开通求职面会员后可以同时保存 30 个目标岗位。") : AP ? L(lang, "体验码可以添加 1 个申请项目。想给更多项目出题，可以购买申请面试冲刺卡（29.9 元 / 14 天）", "The trial includes 1 program. Get the Admission Interview pass to add more.") : L(lang, "体验码可以贴 1 次 JD。想给更多岗位出题，可以购买冲刺卡或春招季卡", "The trial includes 1 job description. Get a Sprint or Season pass to add more.")); }
     else { const m = await env.DB.prepare(jobsSQL(AP, true)).bind(code).first(); if (m.n >= lim) return err(AP ? L(lang, `最多同时保存 ${lim} 个申请项目，先删掉一个旧的`, `You can keep up to ${lim} programs. Remove one first.`) : L(lang, `最多同时保存 ${lim} 个目标岗位，先删掉一个旧的`, `You can keep up to ${lim} target jobs. Remove one first.`)); }
     if (AP) return await apAdd(env, p, code, q, now, lang);
     const track = TRACKS[s(p.track, 10)] ? s(p.track, 10) : "";
