@@ -40,7 +40,7 @@ const T=p=>p.waitForTimeout(400);
  // 生成定制题 → 存进我的项目 → 项目页变成「继续练」
  await p.click('a[href="#/new/ap/cu-msfe"]');await p.waitForTimeout(1500);
  ok((await p.inputValue('#pProg')).includes('Financial Engineering'),'定制题页已带入项目');
- await p.fill('#pCv','BSc Math, Fudan. Quant intern at a hedge fund: built a momentum backtest in Python.');
+ await p.$eval('#pCvBox details',d=>d.open=true);await p.fill('#pCv','BSc Math, Fudan. Quant intern at a hedge fund: built a momentum backtest in Python.');
  await p.click('#pGo');await p.waitForTimeout(4000);
  await p.goto(B+'/app#/p/cu-msfe');await p.waitForTimeout(1200);
  ok(/继续练我的/.test(await p.textContent('.pcta')),'生成后项目页显示「继续练我的定制题」');

@@ -47,6 +47,23 @@ Q6: How will rising rates affect consumer stocks? | 加息会怎样影响消费�
 O6: discount rate; spending; your view | 讲清机制
 Q7: What is your career plan? | 你的职业规划是什么？ | w
 O7: ER analyst; consumer coverage; long term | 具体到岗位`;
+const SHEET=`PITCH: Economics grad, Fudan; Quant intern at a hedge fund, built a momentum backtest; Want deeper financial engineering training; Goal: quant researcher in Hong Kong
+WHY: Fintech and derivatives courses match my backtest work; Industry project with banks; Hong Kong as Asia's finance hub
+STORY1: Momentum backtest | Hedge fund needed faster signal tests | Built Python backtest pipeline, cleaned 10 years of data | Cut test time from 2 days to 3 hours | 适合第 4、5 题
+STORY2: Group research report | 4-person course project on bank stocks | Led the valuation model and split tasks | Grade A, (add: any number) | 适合第 2、7 题
+STORY3: Learning C++ fast | Needed C++ for a pricing class | Studied 2 hours a day, asked TA weekly | (add: result) | 适合第 6 题
+A1: Fudan econ; hedge fund backtest; why MFE | 控制在 60 秒内
+A2: fintech courses; industry project; link to backtest | 说出一门具体课程
+A3: Asia hub; network; long-term career | 别只说排名
+A4: problem; my pipeline; 2 days to 3 hours | 数字要说出来
+A5: team conflict; how I split tasks; result | 讲自己做了什么
+A6: define momentum; one risk; my view | 先给结论
+A7: quant researcher; skills gap; how program fills it | 短期和长期分开说
+ASK1: What do your most successful students do in the first term? | 优秀学生第一学期都在做什么？
+ASK2: How does the industry project match students with companies? | 行业项目怎么匹配公司？
+ASK3: What skills do you wish incoming students had? | 希望新生提前具备什么能力？
+PHRASES: The main reason is...; What I learned from this was...; To give you a concrete example...; That's a great question, let me think for a second; In the long run, I hope to...
+DONT: 不要背稿，说关键词; 别把简历从头念一遍; 别说不出项目的具体课程`;
 const JD=`COMPANY: Acme
 ROLE: Data Analyst Intern
 SKILL1: SQL | SQL 能力 | strong SQL skills
@@ -70,6 +87,7 @@ http.createServer((req,res)=>{let b='';req.on('data',d=>b+=d);req.on('end',()=>{
   res.writeHead(200,{'content-type':'application/json'});return res.end(JSON.stringify({id_token:idt,access_token:'x'}))}
  if(req.url.startsWith('/emails')){fs.writeFileSync('/tmp/last_mail.json',b);res.writeHead(m.mail_fail?500:200,{'content-type':'application/json'});return res.end('{"id":"m1"}')}
  const send=t=>{res.writeHead(200,{'content-type':'application/json'});res.end(JSON.stringify(req.url.includes(':generateContent')?{candidates:[{content:{parts:[{text:t}]}}]}:{choices:[{message:{content:t}}]}))};
+ if(b.includes('INTERVIEW CHEAT SHEET'))return send(SHEET);
  if(b.includes('Seven questions'))return send(PROG);
  if(b.includes('Pick the 3 abilities'))return send(JD);
  if(b.includes('OUTLINE for practice'))return send('O: open with your internship; link to the Fintech track; end with your goal | 先讲最相关的经历');

@@ -31,7 +31,7 @@ const B='http://mianshi.cherrypick.cc';
  await p.click('#pHits .hit');await p.waitForTimeout(300);
  console.log('picked:',await p.inputValue('#pSchool'),'|',await p.inputValue('#pProg'),'| field',await p.inputValue('#pField'),'| desc',(await p.inputValue('#pDesc')).length);
  await p.screenshot({path:OUT+'/f2-prog-picked.png',fullPage:true});
- await p.fill('#pCv','BSc Finance, Fudan. Intern at CICC equity research: wrote 2 consumer sector reports.');
+ await p.$eval('#pCvBox details',d=>d.open=true);await p.fill('#pCv','BSc Finance, Fudan. Intern at CICC equity research: wrote 2 consumer sector reports.');
  await p.click('#pGo');await p.waitForTimeout(4000);
  console.log('after gen hash:',await p.evaluate(()=>location.hash));
  await p.screenshot({path:OUT+'/f3-prog-aha.png',fullPage:true});

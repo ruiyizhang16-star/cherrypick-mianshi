@@ -176,8 +176,36 @@ textarea.inp{min-height:150px;line-height:1.6;resize:vertical}
 .picked{border-left:3px solid var(--pine);background:var(--pine-bg);padding:12px 14px;border-radius:0 8px 8px 0}.picked p{margin:0 0 4px}.picked span{color:var(--ink2);font-size:14px}
 .frow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .devs label{display:flex;align-items:center;gap:10px;border:1px solid var(--rule);border-radius:8px;padding:10px 12px;background:var(--sheet);font-weight:400}
-.upl{display:inline-flex;align-items:center;gap:8px;border:1.5px dashed var(--ink2);border-radius:8px;padding:10px 14px;cursor:pointer;font-size:14px;font-weight:600}
-.upl input{display:none}
+.cvc{border:1.5px solid var(--ink);border-radius:12px;background:var(--sheet);padding:16px;display:grid;gap:12px;box-shadow:inset 4px 0 0 var(--cherry)}
+.cvh{display:flex;gap:12px;align-items:flex-start}.cvh h3{margin:0;font-size:17px;font-weight:800}.cvh h3 small{font-size:12px;font-weight:700;color:var(--cherry);border:1px solid var(--cherry);border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:2px}
+.cvh p{margin:3px 0 0;font-size:13.5px;font-weight:400;color:var(--ink2);line-height:1.55}
+.cvi{flex:none;width:40px;height:40px;border-radius:10px;background:var(--ink);color:#fff;display:grid;place-items:center}
+.form .cvdrop,.cvdrop{display:grid;justify-items:center;gap:4px;text-align:center;border:2px dashed var(--ink2);border-radius:10px;padding:22px 14px;cursor:pointer;background:var(--paper,#fff);transition:border-color .15s,background .15s}
+.cvdrop b{font-size:15.5px}.cvdrop span{font-size:12.5px;font-weight:400;color:var(--mute)}.cvdrop input{display:none}
+.cvdrop:hover,.cvdrop.over,.cvdrop:focus-within{border-color:var(--cherry);background:#fff}
+.cvon{display:flex;align-items:center;gap:10px;border:1px solid var(--pine);background:var(--pine-bg);border-radius:10px;padding:8px 8px 8px 12px;font-size:14.5px;font-weight:600}.cvon #pFileN,.cvon #jFileN{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cvok{color:var(--pine);font-weight:800}
+.cvtx summary{cursor:pointer;font-size:13.5px;font-weight:600;color:var(--ink2)}.cvtx textarea{margin-top:8px}
+.cvc>.hint{margin:0}
+.cscard{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:18px;border:1.5px solid var(--ink);border-radius:12px;padding:16px 18px;background:var(--sheet);box-shadow:inset 4px 0 0 var(--cherry)}
+.cscard h2{margin:0 0 4px;font-size:18px}.cscard p{margin:0;font-size:14px;color:var(--ink2);max-width:520px;line-height:1.6}
+.cstools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0 16px}
+.cs{background:#fff;border:1px solid var(--rule);border-radius:12px;padding:22px 22px 16px;max-width:860px}
+.csh{border-bottom:2px solid var(--ink);padding-bottom:12px;margin-bottom:6px}.cskick{margin:0;font-size:12.5px;color:var(--cherry);font-weight:700}
+.csh h1{margin:2px 0 2px;font-size:24px;font-family:var(--en)}.csh p{margin:0;color:var(--ink2);font-size:14px}.csfoc{margin-top:8px!important}.csfoc span{color:var(--mute);font-size:13px}
+.cs h2{font-size:14.5px;font-weight:800;margin:16px 0 6px;color:var(--ink)}
+.cs ol,.cs ul{margin:0;padding-left:20px;display:grid;gap:4px;font-size:14.5px;line-height:1.55}
+.cs [lang=en]{font-family:var(--en)}
+.csgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}
+.csst{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.csstory{border:1px solid var(--rule);border-radius:8px;padding:10px 12px}.csstory h3{margin:0 0 6px;font-size:15px}
+.csstory dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:3px 8px;font-size:13.5px;line-height:1.45}.csstory dt{font-family:var(--zh,inherit);color:var(--mute);font-size:12px;padding-top:2px}.csstory dd{margin:0}
+.csuse{margin:6px 0 0;font-size:12.5px;color:var(--cherry)}
+.csqs{gap:10px!important}.csqs li::marker{font-weight:700}.csq{margin:0;font-weight:600}.csz{margin:0;font-size:12.5px;color:var(--mute)}.cscue{margin:2px 0 0;color:var(--ink2)}.cstip{margin:1px 0 0;font-size:12.5px;color:var(--ink2)}
+.csdont li::marker{content:"× ";color:var(--cherry)}
+.csfoot{margin:16px 0 0;font-size:12px;color:var(--mute);border-top:1px dashed var(--rule);padding-top:8px}
+@media (max-width:700px){.csgrid,.csst{grid-template-columns:1fr}.cs{padding:16px 14px}}
+@media print{.top,.tabbar,.backbar,.noprint,.paytip,footer{display:none!important}body{background:#fff}.view{padding:0!important;max-width:none}.cs{border:0;padding:0;max-width:none;font-size:10.5pt}.cs h2{margin-top:10px}.csstory,.csqs li{break-inside:avoid}@page{margin:12mm}}
 .loading{display:flex;align-items:center;gap:10px;color:var(--ink2);font-size:14px}
 .loading i{width:7px;height:7px;border-radius:50%;background:var(--ink);animation:bl 1s infinite}.loading i:nth-child(2){animation-delay:.15s}.loading i:nth-child(3){animation-delay:.3s}
 @keyframes bl{50%{opacity:.2}}
@@ -387,6 +415,7 @@ async function route(){
   if(r==="field"){const F=FIELD(h[1]);if(!F)return go("#/home");LINE=F.line;LS.set("yp_line",LINE);setView(loadingHTML(),"home");await load(LINE);return fieldView(F)}
   if(r==="q"){const F=FIELD(h[1]);if(!F)return go("#/home");LINE=F.line;LS.set("yp_line",LINE);setView(loadingHTML(),"home");await load(LINE);fieldView(F);return ivOpen(bankItem(F,Math.min(+h[2]||0,F.qs.length-1)),false,null,"#/field/"+F.id)}
   if(r==="prog"||r==="jd"){LINE=r==="prog"?"ap":"job";setView(loadingHTML(),"home");await load(LINE);if(LINE==="ap")await progs();const j=D[LINE].jobs.find(x=>x.id==h[1]);if(!j)return go("#/home");return jobView(j)}
+  if(r==="sheet"){const line=h[1]==="job"?"job":"ap";setView(loadingHTML(),"home");if(line==="ap")await progs();return sheetView(line,h[2])}
   if(r==="new"){LINE=h[1]==="job"?"job":"ap";await load(LINE);if(LINE==="ap")await progs();return LINE==="ap"?newProg(h[2]):newJD()}
   if(r==="mock"){LINE="ap";await load("ap");return kiraMock()}
   if(r==="rec"){setView(loadingHTML(),"rec");await load(LINE);return recView()}
@@ -615,6 +644,7 @@ function jobView(j){
  LIST=[];const ap=!!j.ap,back=`#/${ap?"prog":"jd"}/${j.id}`;
  let h=`<p class="kick"><a href="#/home/${LINE}">${LN[LINE]}</a> / ${ap?"我的申请项目":"我的目标岗位"}</p><div class="vh"><div><p class="kick">${esc(ap?(j.school||REG(j.reg).t[0]):(j.company||""))}</p><h1>${esc(ap?j.program:j.role)}</h1></div>${j.date?`<span class="cd">${cdTxt(j)}</span>`:""}</div>
  ${ap&&j.pid&&PROGS&&PROGS.some(P=>P.id===j.pid)?`<p class="note"><a href="#/p/${esc(j.pid)}">看这个项目的官网信息、申请要求和面经题库</a></p>`:""}<div class="tagl">${j.skills.map(s=>`<span class="tag" title="${esc(s.ev||"")}">${esc(s.zh||s.en)} · ${esc(s.en)}</span>`).join("")}</div>
+ ${sheetCard(j,ap?"ap":"job")}
  <div class="sec-h"><h2>${ap?"按你的项目和简历出的题":"按 JD 出的题"}</h2><span>${ap?(apMode()==="kira"?"Kira 机面":"真人面"):""}</span></div>
  <div>${j.qs.map((q,i)=>{const it=ap?progItem(j,i):jdItem(j,i);return qRow(it)+(it.ol?`<details class="olb"><summary>看练习提纲</summary>${olHtml(it.ol)}</details>`:"")}).join("")}</div>
  <div class="sec-h"><h2>管理</h2></div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><label class="note">面试日期 <input type="date" class="inp" id="jDate" value="${esc(j.date||"")}" style="width:auto;display:inline-block;padding:6px 8px"></label><button class="btn btn-line btn-sm" id="jDel">删除</button><span class="note" id="jMsg"></span></div>`;
@@ -623,9 +653,57 @@ function jobView(j){
  $("#jDel").onclick=async e=>{if(!confirm2(e.target,"再点一次删除（练习记录会保留）"))return;try{await api("/api/iv/job",{op:"del",id:j.id});D[LINE].jobs=D[LINE].jobs.filter(x=>x.id!==j.id);go("#/home/"+LINE)}catch(er){msgIn($("#jMsg"),er.message)}};
 }
 
+// ---------- 简历上传卡片 ----------
+function cvBox(p,why){return`<section class="cvc" id="${p}CvBox"><div class="cvh"><span class="cvi" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span><div><h3>上传你的简历 <small>强烈建议</small></h3><p>${why}</p></div></div>
+ <label class="cvdrop" id="${p}Drop"><input type="file" id="${p}File" accept="application/pdf,image/jpeg,image/png,image/webp"><b>点这里选文件，或把文件拖进来</b><span>PDF、JPG、PNG，5MB 以内</span></label>
+ <div class="cvon hide" id="${p}On"><span class="cvok" aria-hidden="true">✓</span><span id="${p}FileN"></span><button type="button" class="btn btn-ghost btn-sm" id="${p}Rm">换一个</button></div>
+ <details class="cvtx"><summary>没有文件？粘贴简历文字</summary><textarea class="inp" id="${p}Cv" maxlength="8000" placeholder="把简历文字粘贴到这里"></textarea></details>
+ <p class="hint">简历原文不保存，只保存 AI 提炼的几条背景要点。上传前请删掉电话、证件号。</p></section>`}
+function wireCv(p,msg){const st={file:null},inp=$("#"+p+"File"),drop=$("#"+p+"Drop");
+ const take=f=>{st.file=null;if(!f)return;if(!/^(application\/pdf|image\/(jpeg|png|webp))$/.test(f.type)){msgIn(msg,"简历只支持 PDF 或图片（JPG/PNG）。Word 文档请先另存为 PDF，或者粘贴文字");return}if(f.size>5e6){msgIn(msg,"文件太大了（上限 5MB），可以改成粘贴文字");return}
+  const fr=new FileReader();fr.onload=()=>{st.file={data:String(fr.result).split(",")[1],mime:f.type};$("#"+p+"FileN").textContent=f.name;drop.classList.add("hide");$("#"+p+"On").classList.remove("hide");msgIn(msg,"")};fr.readAsDataURL(f)};
+ inp.onchange=e=>take(e.target.files[0]);
+ drop.ondragover=e=>{e.preventDefault();drop.classList.add("over")};drop.ondragleave=()=>drop.classList.remove("over");
+ drop.ondrop=e=>{e.preventDefault();drop.classList.remove("over");take(e.dataTransfer.files[0])};
+ $("#"+p+"Rm").onclick=()=>{st.file=null;inp.value="";drop.classList.remove("hide");$("#"+p+"On").classList.add("hide")};
+ return st}
+
+// ---------- 面试小抄 ----------
+function sheetCard(j,line){const has=!!j.sheet,noCv=!j.cv&&!(j.bg&&j.bg.length);
+ return`<section class="cscard"><div><h2>面试小抄</h2><p>把自我介绍要点、${j.ap?"为什么选这个项目":"为什么想要这个岗位"}、3 个经历故事、每道题的提示词和要问面试官的问题整理成一页，面试前看一遍，也能打印或存成 PDF。${noCv?"<br><b>还没有简历：</b>小抄里的经历会留空，建议删掉这个项目重新添加时上传简历。":""}</p></div><a class="btn ${has?"btn-line":"btn-cherry"}" href="#/sheet/${line}/${j.id}">${has?"打开面试小抄":"生成面试小抄"}</a></section>`}
+async function sheetView(line,id){
+ LINE=line;await load(line);const j=D[line].jobs.find(x=>x.id==id);if(!j)return go("#/home/"+line);
+ const back=`#/${j.ap?"prog":"jd"}/${j.id}`,name=j.ap?((j.school?j.school+" · ":"")+j.program):((j.company?j.company+" · ":"")+j.role);
+ const gen=async re=>{setView(`<p class="kick"><a href="${back}">${esc(name)}</a> / 面试小抄</p><div class="loading" style="margin:28px 0"><i></i><i></i><i></i><span>正在把你的经历和这个${j.ap?"项目":"岗位"}对上，整理成一页小抄…约 15–30 秒</span></div><p class="formmsg" id="sMsg"></p>`,"home");
+  try{const r=await api("/api/iv/job",{op:"sheet",id:j.id,re:re?1:0},line);j.sheet=r.sheet;j.sheetN=r.sheetN;draw()}catch(er){msgIn($("#sMsg"),er.message);$(".loading")&&$(".loading").remove();$("#view").insertAdjacentHTML("beforeend",`<button class="btn btn-ink" id="sRetry">再试一次</button>`);$("#sRetry").onclick=()=>gen(re)}};
+ const draw=()=>{const S=j.sheet,ul=a=>`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;
+  const qs=j.qs.map((q,i)=>{const a=S.qa[i]||{pts:[],tip:""};return`<li><p class="csq" lang="en">${esc(q.en)}</p><p class="csz">${esc(q.zh)}</p>${a.pts.length?`<p class="cscue" lang="en">${a.pts.map(esc).join(" · ")}</p>`:""}${a.tip?`<p class="cstip">${esc(a.tip)}</p>`:""}</li>`}).join("");
+  setView(`<p class="kick noprint"><a href="${back}">${esc(name)}</a> / 面试小抄</p>
+  <div class="cstools noprint"><button class="btn btn-ink btn-sm" id="sPrint">打印 / 存为 PDF</button><button class="btn btn-line btn-sm" id="sCopy">复制文字</button>${(j.sheetN||1)<3?`<button class="btn btn-ghost btn-sm" id="sRe">重新生成</button>`:""}<span class="note" id="sMsg"></span></div>
+  <article class="cs" id="cs">
+   <header class="csh"><p class="cskick">面试小抄 · 樱答</p><h1>${esc(j.ap?j.program:j.role)}</h1><p>${esc(j.ap?(j.school||""):(j.company||""))}${j.date?` · 面试 ${esc(j.date)}`:""}</p>
+    ${j.skills.length?`<p class="csfoc">他们最看重：${j.skills.map(s=>`<b>${esc(s.zh||s.en)}</b> <span lang="en">${esc(s.en)}</span>`).join("　")}</p>`:""}</header>
+   <div class="csgrid">
+    <section><h2>开场 · 60 秒自我介绍</h2><ol lang="en">${S.pitch.map(x=>`<li>${esc(x)}</li>`).join("")}</ol></section>
+    <section><h2>${j.ap?"为什么选这个项目":"为什么想要这个岗位"}</h2>${ul(S.why)}</section>
+   </div>
+   <section><h2>准备好的 3 个故事</h2><div class="csst">${S.stories.map(t=>`<div class="csstory"><h3 lang="en">${esc(t.t)}</h3><dl lang="en"><dt>背景</dt><dd>${esc(t.s)}</dd><dt>做了什么</dt><dd>${esc(t.a)}</dd><dt>结果</dt><dd>${esc(t.r)}</dd></dl>${t.use?`<p class="csuse">${esc(t.use)}</p>`:""}</div>`).join("")}</div></section>
+   <section><h2>高频题速记</h2><ol class="csqs">${qs}</ol></section>
+   <div class="csgrid">
+    <section><h2>最后问面试官</h2><ol>${S.ask.map(a=>`<li><span lang="en">${esc(a.en)}</span>${a.zh?`<br><small>${esc(a.zh)}</small>`:""}</li>`).join("")}</ol></section>
+    <section><h2>好用的表达</h2>${ul(S.phr)}<h2 style="margin-top:14px">别踩的坑</h2><ul class="csdont">${S.dont.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></section>
+   </div>
+   <p class="csfoot">这是提示，不是背诵稿：看关键词，用自己的话说。括号里写着 add 的地方，请换成你自己的真实经历。</p>
+  </article>`,"home");
+  $("#sPrint").onclick=()=>window.print();
+  $("#sCopy").onclick=async()=>{try{await navigator.clipboard.writeText($("#cs").innerText);msgIn($("#sMsg"),"已复制",true)}catch(e){msgIn($("#sMsg"),"复制失败，可以用「打印 / 存为 PDF」")}};
+  const re=$("#sRe");if(re)re.onclick=e=>{if(!confirm2(e.target,"再点一次：重新生成会覆盖现在这份"))return;gen(true)}};
+ if(j.sheet)draw();else gen(false);
+}
+
 // ---------- 新建：申请项目（简历）/ 目标岗位（JD） ----------
 function newProg(pre){
- const reg=apReg(),fs=Y.bank.filter(f=>f.line==="ap"&&f.cat!=="gen");let file=null;
+ const reg=apReg(),fs=Y.bank.filter(f=>f.line==="ap"&&f.cat!=="gen");
  setView(`<p class="kick"><a href="#/home/ap">留学面</a> / 添加申请项目</p><div class="vh"><h1>添加申请项目</h1></div><p class="note">AI 读项目介绍和你的简历，出 7 道这个项目最可能问你的题，每题配一份用你真实经历写的提纲。约 20 秒。</p>
  <form class="form" id="pf" style="margin-top:16px">
   <label>先选申请地区<div class="chips" id="pReg">${Y.regs.map(r=>`<button type="button" class="chip" data-reg="${r.id}" aria-pressed="${r.id===reg}">${esc(r.t[0])}</button>`).join("")}</div></label>
@@ -633,13 +711,11 @@ function newProg(pre){
   <div id="pSchools" class="chips schools"></div>
   <div id="pHits" class="hits" role="listbox"></div>
   <div id="pPick"></div>
+  ${cvBox("p","题目、提纲和面试小抄都会用你的真实经历来写。不传也能出题，只是会比较泛。")}
   <label>专业方向<select class="inp" id="pField">${fs.map(f=>`<option value="${f.id}">${esc(Y.cats.ap.find(c=>c[0]===f.cat)[1])} · ${esc(f.name)}</option>`).join("")}</select></label>
   <label>学校<input class="inp" id="pSchool" maxlength="80" placeholder="如 HKU、NUS、LSE"></label>
   <label>项目名称<input class="inp" id="pProg" maxlength="120" placeholder="如 MSc in Marketing"></label>
   <label>项目介绍（选填，越具体题越准）<textarea class="inp" id="pDesc" rows="5" maxlength="6000" placeholder="把官网的培养目标、课程设置、项目特色粘贴到这里"></textarea></label>
-  <label>你的简历（选填）<span class="hint">上传 PDF 或图片，或者把文字粘贴到下面。简历原文不保存，只保存 AI 提炼的几条背景要点。上传前请删掉电话、证件号。</span></label>
-  <div><label class="upl"><input type="file" id="pFile" accept="application/pdf,image/jpeg,image/png,image/webp">上传 PDF / 图片</label> <span class="note" id="pFileN"></span></div>
-  <textarea class="inp" id="pCv" maxlength="8000" placeholder="或者把简历文字粘贴到这里"></textarea>
   <label>面试日期（选填）<input type="date" class="inp" id="pDate"></label>
   <div class="loading hide" id="pLoad"><i></i><i></i><i></i><span>AI 面试官正在读项目和简历…约 15–30 秒</span></div>
   <p class="formmsg" id="pMsg" aria-live="polite"></p>
@@ -650,7 +726,7 @@ function newProg(pre){
  const schools=()=>{const ss=[...new Set(PROGS.filter(P=>P.reg===R).map(P=>P.sz))];$("#pSchools").innerHTML=ss.length?`<span class="note">${esc(REGN(R))}已收录：</span>`+ss.map(z=>`<button type="button" class="chip" data-sz="${esc(z)}">${esc(z)}</button>`).join(""):`<span class="note">${esc(REGN(R))}还没收录项目，直接在下面手动填。</span>`};
  $("#pSchools").onclick=e=>{const b=e.target.closest("[data-sz]");if(!b)return;$("#pFind").value=b.dataset.sz;$("#pFind").dispatchEvent(new Event("input"));$("#pFind").focus()};
  let PID="";const pick=P=>{if(!P)return;PID=P.id;setReg(P.reg);schools();if($(`#pField option[value="${P.fid}"]`))$("#pField").value=P.fid;$("#pSchool").value=P.school;$("#pProg").value=P.name;$("#pDesc").value=progDesc(P);$("#pFind").value="";$("#pHits").innerHTML="";
-  $("#pPick").innerHTML=`<div class="picked"><p><b>${esc(P.sz)} · ${esc(PN(P))}</b> <span lang="en">${esc(P.school)} ${esc(P.name)}</span></p><p class="note">${esc(P.dur)} · 官网介绍已带入下面的「项目介绍」，可以修改。<a href="${esc(P.url)}" target="_blank" rel="noopener">看官网</a></p>${P.iv?`<p class="note" style="color:var(--ink)">面试：${esc(P.iv)}</p>`:""}${P.req&&P.req.length?`<ul class="req">${P.req.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}<p class="note">核对于 ${esc(P.ck||PROGS_CK)}${stale(P.ck||PROGS_CK)?"，已超过一年，申请前请到官网确认最新要求":"，以学校最新公布为准"}。下一步：上传简历，题会更贴你的经历。</p></div>`};
+  $("#pPick").innerHTML=`<div class="picked"><p><b>${esc(P.sz)} · ${esc(PN(P))}</b> <span lang="en">${esc(P.school)} ${esc(P.name)}</span></p><p class="note">${esc(P.dur)} · 官网介绍已带入下面的「项目介绍」，可以修改。<a href="${esc(P.url)}" target="_blank" rel="noopener">看官网</a></p>${P.iv?`<p class="note" style="color:var(--ink)">面试：${esc(P.iv)}</p>`:""}${P.req&&P.req.length?`<ul class="req">${P.req.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}<p class="note">核对于 ${esc(P.ck||PROGS_CK)}${stale(P.ck||PROGS_CK)?"，已超过一年，申请前请到官网确认最新要求":"，以学校最新公布为准"}。下一步：在下面上传简历，题会更贴你的经历。</p></div>`};
  const hits=q=>{const t=q.toLowerCase().split(/\s+/).filter(Boolean);if(!t.length)return[];return PROGS.filter(P=>{const F=FIELD(P.fid),hay=[P.school,P.sz,P.name,P.zh,P.id,F?F.name:"",F?F.en:"",P.al||""].join(" ").toLowerCase();return t.every(w=>(PAL[w]||[]).some(a=>hay.includes(a))||(/^[a-z]{1,4}$/.test(w)?new RegExp("(^|[^a-z])"+w+"([^a-z]|$)").test(hay):hay.includes(w)))})};
  const hitBtn=P=>`<button type="button" class="hit" data-p="${P.id}"><b>${esc(P.sz)} · ${esc(PN(P))}</b><span lang="en">${esc(P.name)}</span></button>`;
  $("#pFind").oninput=e=>{const q=e.target.value.trim();if(!q){$("#pHits").innerHTML="";return}const all=hits(q),mine=all.filter(P=>P.reg===R),other=all.filter(P=>P.reg!==R);
@@ -658,32 +734,33 @@ function newProg(pre){
  $("#pHits").onclick=e=>{const b=e.target.closest("[data-p]");if(b)pick(PROGS.find(P=>P.id===b.dataset.p))};
  schools();
  if(pre)pick(PROGS.find(P=>P.id===pre));
- $("#pFile").onchange=e=>{const f=e.target.files[0];file=null;if(!f)return;if(f.size>5e6){msgIn($("#pMsg"),"文件太大了（上限 5MB），可以改成粘贴文字");return}
-  const fr=new FileReader();fr.onload=()=>{file={data:String(fr.result).split(",")[1],mime:f.type};$("#pFileN").textContent="已选："+f.name};fr.readAsDataURL(f)};
+ const CV=wireCv("p",$("#pMsg"));
  $("#pf").onsubmit=async e=>{e.preventDefault();const prog=$("#pProg").value.trim(),desc=$("#pDesc").value.trim();
   if(!prog&&desc.length<60)return msgIn($("#pMsg"),"请至少填写项目名称，或者粘贴一段项目介绍");
   const F=FIELD($("#pField").value);$("#pGo").disabled=true;$("#pLoad").classList.remove("hide");msgIn($("#pMsg"),"");
-  try{const r=await api("/api/iv/job",{op:"add",pid:PID,reg:R,field:AP_FMAP[F.cat]||"",school:$("#pSchool").value.trim(),program:prog,desc,cv:$("#pCv").value.trim(),file:file?file.data:"",fmime:file?file.mime:"",date:$("#pDate").value},"ap");
+  try{const r=await api("/api/iv/job",{op:"add",pid:PID,reg:R,field:AP_FMAP[F.cat]||"",school:$("#pSchool").value.trim(),program:prog,desc,cv:$("#pCv").value.trim(),file:CV.file?CV.file.data:"",fmime:CV.file?CV.file.mime:"",date:$("#pDate").value},"ap");
    r.job.fid=F.id;D.ap.jobs.unshift(r.job);D.ap.jobsMade++;aha(r.job,desc,"#/prog/"+r.job.id)}
   catch(er){msgIn($("#pMsg"),er.message);$("#pGo").disabled=false;$("#pLoad").classList.add("hide")}};
 }
 function newJD(){
  const fs=Y.bank.filter(f=>f.line==="job"&&f.cat!=="core"&&!f.co);
- setView(`<p class="kick"><a href="#/home/job">求职面</a> / 添加目标岗位</p><div class="vh"><h1>添加目标岗位</h1></div><p class="note">从 LinkedIn、Handshake 或公司官网复制整段 JD（职责和要求都要），AI 标出这个岗位最看重的 3 个能力，并出 5 道定制题。JD 原文不保存。</p>
+ setView(`<p class="kick"><a href="#/home/job">求职面</a> / 添加目标岗位</p><div class="vh"><h1>添加目标岗位</h1></div><p class="note">从 LinkedIn、Handshake 或公司官网复制整段 JD（职责和要求都要），AI 标出这个岗位最看重的 3 个能力，并出 5 道定制题。再传一份简历，还能生成面试小抄。JD 原文不保存。</p>
  <form class="form" id="jf" style="margin-top:16px">
   <label>岗位方向<select class="inp" id="jField">${fs.map(f=>`<option value="${f.id}">${esc(f.name)}</option>`).join("")}</select></label>
   <label>公司（选填）<input class="inp" id="jCo" maxlength="60"></label>
   <label>岗位名称（选填）<input class="inp" id="jRole" maxlength="80" placeholder="如 Data Analyst Intern"></label>
   <label>JD<textarea class="inp" id="jJd" maxlength="6000" style="min-height:220px" placeholder="把整段岗位描述粘贴到这里"></textarea></label>
+  ${cvBox("j","AI 会把 JD 和你的经历对上，面试小抄里的故事和答题素材都从简历里来。")}
   <label>面试日期（选填）<input type="date" class="inp" id="jDate2"></label>
-  <div class="loading hide" id="jLoad"><i></i><i></i><i></i><span>AI 面试官正在读 JD…约 5–10 秒</span></div>
+  <div class="loading hide" id="jLoad"><i></i><i></i><i></i><span>AI 面试官正在读 JD 和简历…约 10–20 秒</span></div>
   <p class="formmsg" id="jMsg2" aria-live="polite"></p>
   <button class="btn btn-ink btn-wide" id="jGo">生成 5 道定制题</button>
  </form>`,"home");
+ const CV=wireCv("j",$("#jMsg2"));
  $("#jf").onsubmit=async e=>{e.preventDefault();const jd=$("#jJd").value.trim(),role=$("#jRole").value.trim();
   if(jd.length<80&&!role)return msgIn($("#jMsg2"),"请把 JD 整段粘贴进来（至少几行），或者至少填岗位名称");
   $("#jGo").disabled=true;$("#jLoad").classList.remove("hide");msgIn($("#jMsg2"),"");
-  try{const r=await api("/api/iv/job",{op:"add",track:JOB_TMAP[$("#jField").value]||"",jd,company:$("#jCo").value.trim(),role,date:$("#jDate2").value},"job");
+  try{const r=await api("/api/iv/job",{op:"add",track:JOB_TMAP[$("#jField").value]||"",jd,company:$("#jCo").value.trim(),role,cv:$("#jCv").value.trim(),file:CV.file?CV.file.data:"",fmime:CV.file?CV.file.mime:"",date:$("#jDate2").value},"job");
    D.job.jobs.unshift(r.job);D.job.jobsMade++;aha(r.job,jd,"#/jd/"+r.job.id)}
   catch(er){msgIn($("#jMsg2"),er.message);$("#jGo").disabled=false;$("#jLoad").classList.add("hide")}};
 }

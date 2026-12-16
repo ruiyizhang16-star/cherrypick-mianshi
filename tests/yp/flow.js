@@ -48,7 +48,7 @@ const U='http://mianshi.cherrypick.cc';
  // 首页 / 题单 / 新建项目 / 模拟
  await m.goto(U+'/app#/home/ap');await m.waitForTimeout(1200);await shot(m,'a9-home-ap');
  await m.goto(U+'/app#/field/ap-ba');await m.waitForTimeout(800);await shot(m,'a10-field');
- await m.goto(U+'/app#/new/ap');await m.waitForTimeout(800);await m.fill('#pSchool','HKU');await m.fill('#pProg','MSc in Finance');await m.fill('#pCv','BA Economics. Intern at a securities firm.');await m.click('#pGo');await m.waitForTimeout(2500);await shot(m,'a11-aha');
+ await m.goto(U+'/app#/new/ap');await m.waitForTimeout(800);await m.fill('#pSchool','HKU');await m.fill('#pProg','MSc in Finance');await m.$eval('#pCvBox details',d=>d.open=true);await m.fill('#pCv','BA Economics. Intern at a securities firm.');await m.click('#pGo');await m.waitForTimeout(2500);await shot(m,'a11-aha');
  await m.click('a.btn-cherry');await m.waitForTimeout(800);await shot(m,'a12-prog');
  await m.goto(U+'/app#/home/job');await m.waitForTimeout(1200);await shot(m,'a13-home-job');
  await m.goto(U+'/app#/new/job');await m.waitForTimeout(600);await m.fill('#jRole','Data Analyst Intern');await m.fill('#jJd','We need strong SQL skills, you will present findings to stakeholders and run A/B testing on our product. '.repeat(2));await m.click('#jGo');await m.waitForTimeout(2500);await shot(m,'a14-jd-aha');

@@ -348,6 +348,51 @@ O2: ...
   return json({ job: { id: ins.id, ...job }, left: q.left - 1 });
 }
 
+// 面试小抄：根据已保存的项目 / 岗位、AI 提炼的背景要点和定制题，整理成一页。存在 job.sheet，最多生成 3 次
+async function sheetGen(env, p, code, lang) {
+  const j = await getJob(env, code, p.id); if (!j) return err(L(lang, "没有这个项目或岗位", "Not found"));
+  if (j.sheet && !(+p.re)) return json({ sheet: j.sheet, sheetN: j.sheetN || 1 });
+  if ((j.sheetN || 0) >= 3) return err(L(lang, "这份小抄已经重新生成过 3 次了，可以直接打开现在这份", "This sheet has been regenerated 3 times already."));
+  const ap = !!j.ap, R = ap ? (AP_REG[j.reg] || AP_REG.hk) : null;
+  const target = ap ? `a master's program admission interview in ${R.place}. School: ${j.school || "-"}. Program: ${j.program}.` : `a job interview. Company: ${j.company || "-"}. Role: ${j.role}.`;
+  const bg = (j.bg || []).length ? j.bg.map((x) => "- " + x).join("\n") : "(no resume given: write \"(add: ...)\" placeholders where personal facts are needed, never invent them)";
+  const prompt =
+`Make a one-page INTERVIEW CHEAT SHEET for a Chinese student preparing for ${target}
+What they value most: ${j.skills.map((x) => x.en + (x.ev ? " (\"" + x.ev + "\")" : "")).join("; ") || "-"}
+Applicant's background (from their resume):
+${bg}
+Interview questions they will practise:
+${j.qs.map((q, i) => (i + 1) + ". " + q.en + (q.ol && q.ol.pts && q.ol.pts.length ? "  [outline: " + q.ol.pts.join(" / ") + "]" : "")).join("\n")}
+
+Rules: short keyword-style English cues the student glances at, NOT full sentences to memorise. Use ONLY the real background above; where a fact is missing write "(add: ...)". Never invent numbers, employers or schools. Chinese must be normal Simplified Chinese.
+Reply in EXACTLY this line format, nothing else (no JSON, no markdown):
+PITCH: <cue 1>; <cue 2>; <cue 3>; <cue 4>   (a 60-second self-introduction: who I am, strongest experience with result, why this ${ap ? "program" : "role"}, goal)
+WHY: <reason 1>; <reason 2>; <reason 3>   (specific to this ${ap ? "program and school" : "company and role"}, tied to the applicant)
+STORY1: <2-6 word title> | <situation, one line> | <what I did, one line> | <result, with number if the background has one> | <中文：适合回答哪几题，如 第4、5题>
+STORY2: ...
+STORY3: ...
+${j.qs.map((_, i) => "A" + (i + 1) + ": <cue 1>; <cue 2>; <cue 3> | <中文提醒，一句>").join("\n")}
+ASK1: <a smart question to ask the interviewer at the end> | <中文>
+ASK2: ...
+ASK3: ...
+PHRASES: <useful English phrase 1>; <2>; <3>; <4>; <5>
+DONT: <中文：常见坑 1>; <2>; <3>`;
+  const o = lines(await gemParts(env, [{ text: prompt }], 0.5));
+  const sp = (x) => String(x || "").split("|").map((y) => y.trim());
+  const li = (x, n, m = 200) => String(x || "").split(/;|；/).map((y) => s(y, m).trim()).filter((y) => y && y !== "-").slice(0, n);
+  const sheet = {
+    pitch: li(o.PITCH, 5), why: li(o.WHY, 4),
+    stories: [1, 2, 3].map((i) => { const [t, si, a, r, use] = sp(o["STORY" + i]); return { t: s(t, 60), s: s(si, 220), a: s(a, 220), r: s(r, 220), use: zh(use, 60) }; }).filter((x) => x.t && x.a),
+    qa: j.qs.map((_, i) => { const [pts, tip] = sp(o["A" + (i + 1)]); return { pts: li(pts, 4, 120), tip: zh(tip, 120) }; }),
+    ask: [1, 2, 3].map((i) => { const [en, z] = sp(o["ASK" + i]); return { en: s(en, 220), zh: zh(z, 120) }; }).filter((x) => x.en.length > 8),
+    phr: li(o.PHRASES, 6, 120), dont: li(o.DONT, 4, 120).map((x) => zh(x, 120)), at: Date.now(),
+  };
+  if (sheet.pitch.length < 2 || sheet.stories.length < 1 || sheet.ask.length < 1) throw new Error(L(lang, "AI 这次没整理好，请再试一次", "The AI couldn't build the sheet. Try again."));
+  j.sheet = sheet; j.sheetN = (j.sheetN || 0) + 1; const { id, ...d } = j;
+  await env.DB.prepare("UPDATE iv_jobs SET data=? WHERE id=? AND code=?").bind(JSON.stringify(d), id, code).run();
+  return json({ sheet, sheetN: j.sheetN });
+}
+
 async function handleIV(env, path, p, code, q, now) {
   const lang = p.lang === "en" ? "en" : "zh";
   const LANG = lang === "en" ? "plain, friendly English" : "normal Simplified Chinese characters (never escape codes)";
@@ -370,6 +415,7 @@ async function handleIV(env, path, p, code, q, now) {
   if (path === "/api/iv/job") {
     const op = s(p.op, 10);
     if (op === "del") { await env.DB.prepare("UPDATE iv_jobs SET del=1 WHERE id=? AND code=?").bind(+p.id || 0, code).run(); return json({ ok: true }); }
+    if (op === "sheet") return await sheetGen(env, p, code, lang);
     if (op === "date") {
       const j = await getJob(env, code, p.id); if (!j) return err(L(lang, "没有这个目标岗位", "Job not found"));
       j.date = /^\d{4}-\d{2}-\d{2}$/.test(p.date || "") ? p.date : ""; const { id, ...d } = j;
@@ -383,15 +429,19 @@ async function handleIV(env, path, p, code, q, now) {
     else { const m = await env.DB.prepare(jobsSQL(AP, true)).bind(code).first(); if (m.n >= lim) return err(AP ? L(lang, `最多同时保存 ${lim} 个申请项目，先删掉一个旧的`, `You can keep up to ${lim} programs. Remove one first.`) : L(lang, `最多同时保存 ${lim} 个目标岗位，先删掉一个旧的`, `You can keep up to ${lim} target jobs. Remove one first.`)); }
     if (AP) return await apAdd(env, p, code, q, now, lang);
     const track = TRACKS[s(p.track, 10)] ? s(p.track, 10) : "";
-    const jd = s(p.jd, 6000).trim(), role0 = s(p.role, 80).trim(), comp0 = s(p.company, 60).trim();
+    const jd = s(p.jd, 6000).trim(), role0 = s(p.role, 80).trim(), comp0 = s(p.company, 60).trim(), cv = s(p.cv, 8000).trim();
+    const file = String(p.file || ""), fmime = String(p.fmime || "").toLowerCase();
+    if (file.length > 7e6) return err(L(lang, "简历文件太大了（上限约 5MB），可以改成粘贴文字", "That file is too large (max about 5MB). Paste the text instead."));
+    const hasFile = file.length > 100 && /^(application\/pdf|image\/(jpeg|png|webp))$/.test(fmime);
+    if (file.length > 100 && !hasFile) return err(L(lang, "简历只支持 PDF 或图片（JPG/PNG），Word 文档请先另存为 PDF，或直接粘贴文字", "Resume must be a PDF or an image (JPG/PNG). Save Word files as PDF, or paste the text."));
     if (jd.length < 80 && !role0) return err(L(lang, "JD 太短了：请把岗位描述整段粘贴进来（至少几行），或者至少填岗位名称", "That JD is too short. Paste the full job description, or at least enter the job title."));
-    const r = await ai(env, [{ role: "user", content:
+    const jPrompt =
 `You prepare Chinese international students in the US for English job interviews (internships and full-time roles).
 ${track ? "Career track: " + TRACKS[track].t[1] + "\n" : ""}${comp0 ? "Company: " + comp0 + "\n" : ""}${role0 ? "Job title: " + role0 + "\n" : ""}Job description:
 """
 ${jd || "(not provided: infer typical requirements from the job title)"}
 """
-1. Identify the company name and job title (from the JD if possible).
+${hasFile ? "The candidate's resume is attached.\n" : cv ? "The candidate's resume:\n\"\"\"\n" + cv + "\n\"\"\"\n" : ""}1. Identify the company name and job title (from the JD if possible).
 2. Pick the 3 abilities this employer cares about MOST. Each: a 1-4 word English label, a short Chinese label, and an EXACT short phrase copied from the JD that shows it (or "-" if no JD).
 3. Write 5 realistic interview questions a recruiter or hiring manager for THIS role would ask: Q1 "Why this company/role", Q2 and Q3 behavioral questions targeting the abilities, Q4 a role-specific question (for software roles: explain a project or technical decision, NOT a coding puzzle), Q5 a probing follow-up style question. Each with a natural Chinese translation.
 Write Chinese as normal Simplified Chinese characters. Reply in EXACTLY this line format, nothing else (no JSON, no markdown):
@@ -404,14 +454,19 @@ Q1: <English question> | <中文>
 Q2: ...
 Q3: ...
 Q4: ...
-Q5: ...` }], 0.4, IV_MODEL, true);
-    const o = lines(r.text);
+Q5: ...${hasFile || cv ? `
+BG1: <short English fact about the candidate useful in this interview: degree, internships or projects with numbers, skills. Never names, phone, email, address, ID or birth date>
+BG2: ...
+BG3: ...
+BG4: ...` : ""}`;
+    const o = lines(hasFile ? await gemParts(env, [{ inline_data: { mime_type: fmime, data: file } }, { text: jPrompt }], 0.4) : (await ai(env, [{ role: "user", content: jPrompt }], 0.4, IV_MODEL, true)).text);
     const sp = (x) => String(x || "").split("|").map((y) => y.trim());
     const skills = [1, 2, 3].map((i) => { const [en, z, ev] = sp(o["SKILL" + i]); return { en: s(en, 40), zh: zh(z, 20), ev: ev && ev !== "-" ? s(ev, 120) : "" }; }).filter((x) => x.en);
     const qs = [1, 2, 3, 4, 5].map((i) => { const [en, z] = sp(o["Q" + i]); return { en: s(en, 300), zh: zh(z, 200), t: i === 2 || i === 3 ? "b" : "g" }; }).filter((x) => x.en.length > 8);
     if (skills.length < 2 || qs.length < 4) throw new Error(L(lang, "AI 这次没读懂这段 JD，请再试一次，或者只粘贴岗位职责和要求部分", "The AI couldn't read that JD. Try again, or paste just the responsibilities and requirements."));
     const comp = comp0 || (o.COMPANY && o.COMPANY !== "-" ? s(o.COMPANY, 60) : "");
-    const job = { track, company: comp, role: role0 || s(o.ROLE, 80) || "Target role", date: /^\d{4}-\d{2}-\d{2}$/.test(p.date || "") ? p.date : "", skills, qs, at: now };
+    const bg = [1, 2, 3, 4].map((i) => s(o["BG" + i], 200).trim()).filter((x) => x && x !== "-");
+    const job = { track, company: comp, role: role0 || s(o.ROLE, 80) || "Target role", date: /^\d{4}-\d{2}-\d{2}$/.test(p.date || "") ? p.date : "", skills, qs, bg, cv: !!(hasFile || cv), at: now };
     const ins = await env.DB.prepare("INSERT INTO iv_jobs (code, at, del, data) VALUES (?,?,0,?) RETURNING id").bind(code, now, JSON.stringify(job)).first();
     await addTurn(env, code);
     return json({ job: { id: ins.id, ...job }, left: q.left - 1 });
