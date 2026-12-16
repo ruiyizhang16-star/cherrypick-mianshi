@@ -342,7 +342,7 @@ const AP_RUBOF={i:"apintro",w:"why",b:"star",o:"acad",g:"acad",c:"curve",a:"ask"
 const AP_FMAP={biz:"biz",eng:"stem",soc:"media",edu:"edu"};
 // 项目库按需加载（/progs.json，1 小时缓存）；每条有核对月份 ck，超过 12 个月提示以官网为准
 let PROGS=null,PROGS_CK="";
-async function progs(){if(!PROGS){try{const j=await (await fetch("/progs.json")).json();PROGS=j.progs||[];PROGS_CK=j.checked||""}catch(e){PROGS=[]}}return PROGS}
+async function progs(){if(!PROGS){try{const j=await (await fetch("/progs.json?v="+(Y.progN||0))).json();PROGS=j.progs||[];PROGS_CK=j.checked||""}catch(e){PROGS=[]}}return PROGS}
 const REGN=id=>(REG(id).t||[""])[0];
 const PN=P=>P.zh||P.name;
 const stale=ck=>{const m=String(ck||"").match(/^(\d{4})-(\d{2})/);if(!m)return false;const d=new Date();return (d.getFullYear()-+m[1])*12+(d.getMonth()+1-+m[2])>12};
