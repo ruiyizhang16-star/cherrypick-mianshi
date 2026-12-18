@@ -1220,13 +1220,16 @@ async function meView(){
  const link=location.origin+"/app?inv="+me.inv;
  const line=l=>me[l].days?`<b>会员</b> · 还剩 ${me[l].days} 天（到 ${esc(me[l].exp)}）`:`免费体验`;
  setView(`<div class="vh"><h1>我的</h1></div><dl class="kv" style="margin-top:12px"><dt>账号</dt><dd>${esc(me.email)}</dd><dt>留学面</dt><dd>${line("ap")}</dd><dt>求职面</dt><dd>${line("job")}</dd></dl>
- ${Y.afd?`<div class="sec-h"><h2>开通会员</h2><a class="note" href="/pricing" target="_blank" rel="noopener">看价格说明</a></div>
+ ${Y.alipay?`<div class="sec-h"><h2>支付宝直接付款</h2><a class="note" href="/pricing" target="_blank" rel="noopener">看价格说明</a></div>
+ <div class="buyplans">${(Y.alipayPlans||[]).map(p=>`<button class="buyp${p.hot?" hot":""}" data-alipay="${esc(p.id)}"><b>${esc(p.name)}</b><span class="pr">${esc(p.price)}<small> 元 / 月</small></span><span class="d">${esc(p.note)}</span></button>`).join("")}</div>
+ <p class="formmsg" id="alipayMsg" aria-live="polite"></p><p class="note">跳转到支付宝官方收银台，付款后天数自动到账。每次购买一个月，到期前可以主动续费。</p>`:""}
+ ${Y.afd?`<div class="sec-h"><h2>${Y.alipay?"通过爱发电付款":"开通会员"}</h2><a class="note" href="/pricing" target="_blank" rel="noopener">看价格说明</a></div>
  ${(Y.afdPlans||[]).some(p=>!p.fix&&p.lines!==2)?`<div class="buyline" role="group" aria-label="加到哪条线"><span>加到</span><button class="seg-b" data-bl="ap" aria-pressed="${LINE!=="job"}">留学面</button><button class="seg-b" data-bl="job" aria-pressed="${LINE==="job"}">求职面</button></div>`:""}
  <div class="buyplans">${(Y.afdPlans||[]).map(p=>`<button class="buyp${p.hot?" hot":""}" data-buy="${esc(p.id)}"><b>${esc(p.name)}</b><span class="pr">${esc(p.price)}<small> 元 / 月</small></span><span class="d">${esc(p.fix?p.note:p.lines===2?"留学面 + 求职面都能用":"加到上面选的那一项")}</span></button>`).join("")}</div>
  <p class="formmsg" id="bMsg" aria-live="polite"></p>
  <p class="note">点了会跳到爱发电付款，支持微信和支付宝。在爱发电可以一次买几个月，每个月加 30 天。付完回到这个页面，会自动确认到账。</p>
  <details class="claim"><summary>付完了但天数没加上？</summary><form class="form" id="cf"><label>爱发电订单号<input class="inp" id="cOtn" autocomplete="off" placeholder="在爱发电「我的订单」里复制"></label><p class="formmsg" id="cMsg" aria-live="polite"></p><button class="btn btn-line">领取</button></form></details>
- <div class="sec-h"><h2>已有兑换码</h2></div>`:`<div class="sec-h"><h2>兑换会员</h2><a class="note" href="/pricing" target="_blank" rel="noopener">看价格</a></div>`}
+ <div class="sec-h"><h2>已有兑换码</h2></div>`:`<div class="sec-h"><h2>${Y.alipay?"已有兑换码":"兑换会员"}</h2><a class="note" href="/pricing" target="_blank" rel="noopener">看价格</a></div>`}
  <form class="form" id="rf"><label>兑换码<input class="inp" id="rCode" autocomplete="off" placeholder="如 APM-ABCD1234" style="text-transform:uppercase"></label><p class="formmsg" id="rMsg" aria-live="polite"></p><button class="btn btn-ink">兑换</button>
  <p class="note">${esc(Y.buy)} 以前买的 IV- / IVS- / AP- 码也能兑换，剩余天数和练习记录会一起搬过来。</p></form>
  <div class="sec-h"><h2>邀请好友</h2><span>已成功邀请 ${me.invCount} 人</span></div>
@@ -1242,6 +1245,11 @@ async function meView(){
  $("#rf").onsubmit=async e=>{e.preventDefault();const c=$("#rCode").value.trim();if(!c)return msgIn($("#rMsg"),"先粘贴兑换码");msgIn($("#rMsg"),"兑换中…",true);
   try{const j=await api("/api/yp/redeem",{code:c});ME=j.me;D.ap=D.job=null;const a=j.added;msgIn($("#rMsg"),`兑换成功：${a.lines.map(l=>LN[l]).join(" + ")}加了 ${a.days} 天${a.bonus?`，邀请奖励再加 ${a.bonus} 天`:""}。`,true);setTimeout(meView,1600)}catch(er){msgIn($("#rMsg"),er.message)}};
  let bl=LINE==="job"?"job":"ap";$$("[data-bl]").forEach(x=>x.onclick=()=>{bl=x.dataset.bl;$$("[data-bl]").forEach(y=>y.setAttribute("aria-pressed",y===x))});
+ $$("[data-alipay]").forEach(x=>x.onclick=async()=>{
+  const buttons=$$("[data-alipay]");buttons.forEach(b=>b.disabled=true);msgIn($("#alipayMsg"),"正在打开支付宝…",true);
+  try{const j=await api("/api/yp/alipay/buy",{plan:x.dataset.alipay});LS.set("yp_alipay_paying",j.otn);if(j.paid){vibeWatch();return}location.href=j.url}
+  catch(er){msgIn($("#alipayMsg"),er.message);buttons.forEach(b=>b.disabled=false)}
+ });
  $$("[data-buy]").forEach(x=>x.onclick=async()=>{msgIn($("#bMsg"),"正在打开付款页…",true);try{const j=await api("/api/yp/buy",{plan:x.dataset.buy,line:bl});LS.set("yp_paying",JSON.stringify({t:Date.now(),d:ME?ME.ap.days+ME.job.days:0}));location.href=j.url}catch(er){msgIn($("#bMsg"),er.message)}});
  if($("#cf"))$("#cf").onsubmit=async e=>{e.preventDefault();const o=$("#cOtn").value.trim();if(!o)return msgIn($("#cMsg"),"先粘贴订单号");msgIn($("#cMsg"),"查询中…",true);
   try{const j=await api("/api/yp/claim",{otn:o,line:bl});ME=j.me;D.ap=D.job=null;const a=j.added;msgIn($("#cMsg"),`已到账：${a.lines.map(l=>LN[l]).join(" + ")}加了 ${a.days} 天${a.bonus?`，邀请奖励再加 ${a.bonus} 天`:""}。`,true);setTimeout(meView,1600)}catch(er){msgIn($("#cMsg"),er.message)}};
@@ -1250,6 +1258,34 @@ async function meView(){
  $("#pwf").onsubmit=async e=>{e.preventDefault();try{await api("/api/yp/password",{old:$("#pwO")?$("#pwO").value:"",pw:$("#pwN").value});msgIn($("#pwMsg"),"已保存。其他设备需要用新密码重新登录。",true);if($("#pwO"))$("#pwO").value="";$("#pwN").value="";if(ME)ME.hasPw=true}catch(er){msgIn($("#pwMsg"),er.message)}};
  $("#lo").onclick=async()=>{try{await api("/api/yp/logout",{})}catch(e){}TOK="";LS.del("yp_tok");D.ap=D.job=null;go("#/login")};
  payWatch();
+ vibeWatch();
+}
+// 支付宝按订单号确认到账，避免误把另一笔会员变动当作这笔付款成功。
+let VP=0, VOTN="";
+function vibeWatch(){
+ const otn=LS.get("yp_alipay_paying");if(!/^YP[0-9a-f]{32}$/.test(otn||"")||!TOK||VP)return;
+ VOTN=otn;let n=0;
+ const el=()=>$("#alipayMsg")||$("#vibeTip");
+ if(!el()){const d=document.createElement("p");d.id="vibeTip";d.className="paytip";d.setAttribute("aria-live","polite");document.body.appendChild(d)}
+ msgIn(el(),"正在确认支付宝付款，到账后会提示…",true);
+ const stop=()=>{clearInterval(VP);VP=0;VOTN=""};
+ const tick=async()=>{
+  if(LS.get("yp_alipay_paying")!==VOTN||!TOK){stop();return}
+  n++;
+  try{
+   const j=await api("/api/yp/alipay/status",{otn});
+   if(LS.get("yp_alipay_paying")!==otn)return;
+   if(j.status==="paid"){
+    stop();LS.del("yp_alipay_paying");ME=j.me;D.ap=D.job=null;
+    msgIn(el(),`支付宝付款已到账：本次会员增加 ${j.days} 天。`,true);if(/^#\/me/.test(location.hash))setTimeout(meView,1500);return;
+   }
+   if(j.status==="closed"||j.status==="refund_review"){
+    stop();LS.del("yp_alipay_paying");msgIn(el(),j.status==="closed"?"这笔支付宝订单已关闭，可以重新购买。":"这笔订单需要人工核对，请联系 Cherry Pick。");$$("[data-alipay]").forEach(b=>b.disabled=false);return;
+   }
+  }catch(e){if(e.status===404){stop();LS.del("yp_alipay_paying");msgIn(el(),"当前账号未找到这笔支付宝订单。");return}}
+  if(n>=24){stop();msgIn(el(),"还在等待付款确认。若已支付，可刷新本页重新核对，请勿重复付款。");$$("[data-alipay]").forEach(b=>b.disabled=false)}
+ };
+ VP=setInterval(tick,5000);setTimeout(tick,0);
 }
 // 从爱发电付完回来：自动查到账（30 分钟内点过付款的话），每 5 秒查一次、最多 2 分钟，到账就提示
 let PW=0;
@@ -1264,9 +1300,15 @@ function payWatch(){
    msgIn(el(),`已到账：留学面还剩 ${j.me.ap.days} 天，求职面还剩 ${j.me.job.days} 天。`,true);if(/^#\/me/.test(location.hash))setTimeout(meView,1500);return}}catch(e){}
   if(n>=24){clearInterval(PW);PW=0;msgIn(el(),"还没查到这笔付款。刚付完的话稍等一分钟再刷新；一直没到账，在「我的」最下面填爱发电订单号领取。")}},5000);
 }
-document.addEventListener("visibilitychange",()=>{if(!document.hidden)payWatch()});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){payWatch();vibeWatch()}});
 
-route();setTimeout(payWatch,2500);
+const returnedAlipay=new URLSearchParams(location.search).get("alipay_order");
+if(/^YP[0-9a-f]{32}$/.test(returnedAlipay||"")){
+ LS.set("yp_alipay_paying",returnedAlipay);
+ if(TOK) location.hash="#/me";
+ history.replaceState(null,"",location.pathname+location.hash);
+}
+route();setTimeout(()=>{payWatch();vibeWatch()},2500);
 window.YPT={go,D,get iv(){return iv}}; // 测试用
 }
 </script>

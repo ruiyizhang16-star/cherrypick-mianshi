@@ -496,6 +496,7 @@ export default {
         if (url.pathname === "/api/info") return json(isIV(url) ? await ivInfo(env) : await seatInfo(env));
         if (req.method !== "POST") return err("method", 405);
         if (url.pathname === "/api/admin") return await handleAdmin(req, env, isIV(url));
+        if (isIV(url) && url.pathname === "/api/alipay/notify") return await alipayNotify(req, env, Date.now());
         if (isIV(url) && url.pathname === "/api/afdian/webhook") return await afdWebhook(req, env, Date.now());
         if (isIV(url)) { // 樱答账号：带 tok 的请求和 /api/yp/* 走账号逻辑；带兑换码的旧版页面照旧
           const p = await req.clone().json().catch(() => ({}));
