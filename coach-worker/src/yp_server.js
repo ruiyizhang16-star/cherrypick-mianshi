@@ -140,6 +140,7 @@ const afdPlans = (env) => Object.fromEntries(Object.entries(afdCfg(env)).map(([k
 // 页面上能直接付款的套餐（只列配了方案 ID 的），价格按月
 const afdList = (env) => Object.entries(afdCfg(env)).map(([k, v]) => { const p = afdDef(k); return { id: k, name: p.name, price: v.price || p.price, lines: p.lines, fix: p.fix || "", note: p.note, hot: !!p.hot }; });
 const afdOn = (env) => !!(env.AFDIAN_USER_ID && env.AFDIAN_TOKEN && Object.keys(afdPlans(env)).length);
+const afdSalesOn = env => afdOn(env) && env.AFDIAN_SALES_ENABLED !== "0" && !nowpayOn(env);
 async function md5hex(t) { return hex(await crypto.subtle.digest("MD5", new TextEncoder().encode(t))); }
 async function afdQuery(env, otn) {
   const params = JSON.stringify({ out_trade_no: otn }), ts = Math.floor(Date.now() / 1000), uid = env.AFDIAN_USER_ID;
@@ -391,7 +392,7 @@ async function ypAccount(req, env, path, p, now) {
   }
   // 爱发电：生成付款链接（链接里带「YP-邀请码-线」，付款后自动认出是谁）
   if (path === "/api/yp/buy") {
-    if (!afdOn(env)) return err("网页付款还没开通，请先在小红书 / 抖音下单兑换码");
+    if (!afdSalesOn(env)) return err("爱发电的新购入口已关闭，请使用当前会员购买入口");
     const ids = afdPlans(env), plan = ids[p.plan] ? afdDef(p.plan) : null;
     if (!plan || !ids[plan.id]) return err("没有这个套餐");
     const line = plan.fix || (plan.lines === 2 ? "all" : p.line === "ap" ? "ap" : "job"), tag = `YP-${u.inv}-${line}`;
@@ -594,9 +595,9 @@ ${coSrc(F)}<section class="wrap band cta-end"><p class="sub">题目按公开面�
 }
 
 function ypPricing(url, env) {
-  const channels = [alipayOn(env) || nowpayOn(env) ? "支付宝官方支付" : "", afdOn(env) ? "爱发电（支持微信和支付宝）" : ""].filter(Boolean);
+  const channels = [alipayOn(env) || nowpayOn(env) ? "支付宝官方支付" : "", afdSalesOn(env) ? "爱发电（支持微信和支付宝）" : ""].filter(Boolean);
   const buyTxt = channels.length ? "注册登录后，在「我的」里选套餐，通过" + channels.join("或") + "付款，付完天数自动到账。也可以在小红书 / 抖音搜「Cherry Pick 樱答」下单兑换码。" : YP_BUY;
-  const body = `<section class="wrap pagehead"><p class="crumb"><a href="/">樱答</a> / 会员</p><h1>会员价格</h1><p class="lead">注册就有免费体验。${nowpayOn(env) ? "即刻收月卡按自然月计算，到期后可重新购买；兑换码和爱发电购买按原规则增加天数。" : "会员按月买，一次可以买几个月；到期前再买，天数会接着往后加。"}</p></section>
+  const body = `<section class="wrap pagehead"><p class="crumb"><a href="/">樱答</a> / 会员</p><h1>会员价格</h1><p class="lead">注册就有免费体验。${nowpayOn(env) ? "即刻收月卡按自然月计算，到期后可重新购买；已有兑换码仍可在账号内兑换。" : "会员按月买，一次可以买几个月；到期前再买，天数会接着往后加。"}</p></section>
 <section class="wrap band"><div class="plans">
 <div class="plan"><h2>免费体验</h2><p class="price">0<small>元</small></p><ul><li>留学面 5 次打分，正好一套 Kira 全真模拟</li><li>求职面 3 次打分</li><li>上传简历出题 1 次，贴 JD 出题 1 次</li><li>全部题库和面经规律都能看</li></ul><a class="btn btn-line" href="/app#/signup">免费注册</a></div>
 ${YP_PLANS.map((p) => `<div class="plan${p.hot ? " plan-hot" : ""}"><h2>${H(p.name)}</h2><p class="price">${H(p.price)}<small>元 / 月</small></p><ul><li>${H(nowpayOn(env) ? (p.id === "all" ? "留学面 + 求职面会员" : LINE_N[p.id] + "会员") : p.note)}</li><li>每月 ${YP_PAID_CAP} 次 AI 打分和出题</li><li>${p.lines === 2 ? "申请项目最多存 30 个，目标岗位 3 个" : p.id === "ap" ? "申请项目最多同时存 30 个" : "目标岗位最多同时存 3 个"}</li></ul><span class="plan-code">兑换码前缀 ${H(p.prefix)}</span></div>`).join("")}
@@ -613,7 +614,7 @@ const YP_FAQ = [
   ["题目是学校的原题吗？", "不是。题库是根据小红书博主分享的面经、留学机构汇总和学校官网说明里反复出现的题型规律改写的，用来练思路和表达。具体形式以学校或公司的邮件为准。"],
   ["国内手机能用吗？微信里能打开吗？", "能。网页语音识别用不了的手机（很多安卓和微信内置浏览器）会自动改成录音模式：录完由服务器转成文字；也可以用输入法键盘上的语音键，或者直接打字。"],
   ["一个账号能在几台设备上用？", `最多 ${YP_MAX_DEV} 台，比如手机、电脑和平板，同一时间最多 ${YP_ON_DEV} 台在练习。满了可以在登录页或「我的」里自己移除旧设备，每 7 天最多 ${YP_RM_PER_WEEK} 次。`],
-  ["会自动续费吗？", "支付宝即刻收属于单次购买，月卡到期后可主动续购。兑换码、爱发电等渠道按购买规则增加会员天数。"],
+  ["会自动续费吗？", "支付宝即刻收属于单次购买，月卡到期后可主动续购。已有兑换码仍可按购买规则增加会员天数。"],
   ["以前买的兑换码还能用吗？", "能。在「我的」里兑换到账号，剩余天数和以前的练习记录、目标岗位、错句本会一起搬过来。"],
   ["会帮我写文书或在面试时提示答案吗？", "不会。樱答只陪练，不陪考：不代写申请材料，不提供面试中的实时辅助。练习提纲只给思路，不是背诵稿。"],
   ["我的简历和录音会被保存吗？", "简历原文不保存，只保存 AI 提炼的几条背景要点，用来写练习提纲。录音只用来转文字，不保存。上传前请删掉电话和证件号。"],
@@ -681,7 +682,7 @@ function ypSitemap(url) {
 function ypAppData(env) {
   return { bank: YP_BANK, kira: { fmt: YP_KIRA.fmt, laws: YP_KIRA.laws, traps: YP_KIRA.traps, live: YP_KIRA.live, chk: YP_KIRA.chk }, progN: YP_PROGS.length, coChk: YP_CO_CHK, cats: YP_CATS, ty: YP_TY, tyn: YP_TYN, plans: YP_PLANS, buy: YP_BUY, maxDev: YP_MAX_DEV, invDays: YP_INV_DAYS,
     regs: Object.entries(AP_REG).map(([id, r]) => ({ id, t: r.t, place: r.place, kp: r.kp, ks: r.ks, f: r.f })), rubs: Object.fromEntries(Object.keys(ALLRUB).map((k) => [k, rubOut(k)])),
-    scn: Object.entries(SCN).map(([id, c]) => ({ id, t: c.t, secs: c.secs, prep: c.prep, rub: c.rub, questions: c.questions })), afd: afdOn(env), afdPlans: afdOn(env) ? afdList(env) : [], alipay: alipayOn(env), alipayPlans: alipayOn(env) ? YP_PLANS.map(({id,name,price,note,hot}) => ({id,name,price,note,hot})) : [], nowpay: nowpayOn(env), nowpayPlans: nowpayPlans(env), google: googleOn(env) };
+    scn: Object.entries(SCN).map(([id, c]) => ({ id, t: c.t, secs: c.secs, prep: c.prep, rub: c.rub, questions: c.questions })), afd: afdSalesOn(env), afdPlans: afdSalesOn(env) ? afdList(env) : [], alipay: alipayOn(env), alipayPlans: alipayOn(env) ? YP_PLANS.map(({id,name,price,note,hot}) => ({id,name,price,note,hot})) : [], nowpay: nowpayOn(env), nowpayPlans: nowpayPlans(env), google: googleOn(env) };
 }
 
 async function ypRoute(req, env, url) {
