@@ -74,6 +74,10 @@ async function main() {
     return api("/api/yp/nowpay/status", { ...u, plan, decision: "ALLOW" });
   };
   const inviter = await register("inviter"), buyer = await register("buyer", inviter.me.inv), other = await register("other");
+  const withLegacy = { ...env, AFDIAN_USER_ID: "legacy", AFDIAN_TOKEN: "test", AFDIAN_PLANS: JSON.stringify({ ap: "legacy-plan" }) };
+  assert.equal((await api("/api/yp/buy", { ...buyer, plan: "ap" }, withLegacy))[0], 400);
+  const app = await worker.fetch(new Request("https://mianshi.cherrypick.cc/app"), withLegacy);
+  assert.match(await app.text(), /"afd":false/);
   assert.equal((await buy(buyer, "ap", { ...env, NOWPAY_ENABLED: "0" }))[0], 400);
   assert.equal((await buy(buyer, "forged"))[0], 400);
   badPrice = true;
