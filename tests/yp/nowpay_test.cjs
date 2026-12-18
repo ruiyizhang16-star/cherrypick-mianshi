@@ -78,6 +78,12 @@ async function main() {
   assert.equal((await api("/api/yp/buy", { ...buyer, plan: "ap" }, withLegacy))[0], 400);
   const app = await worker.fetch(new Request("https://mianshi.cherrypick.cc/app"), withLegacy);
   assert.match(await app.text(), /"afd":false/);
+  for (const route of ["/", "/pricing"]) {
+    const page = await worker.fetch(new Request("https://mianshi.cherrypick.cc" + route), env);
+    const html = await page.text();
+    for (const plan of Object.keys(products)) assert.ok(html.includes(`/app#/buy/${plan}"`), `${route} links directly to ${plan} checkout`);
+    assert.ok(html.includes('/app#/signup"'));
+  }
   assert.equal((await buy(buyer, "ap", { ...env, NOWPAY_ENABLED: "0" }))[0], 400);
   assert.equal((await buy(buyer, "forged"))[0], 400);
   badPrice = true;
