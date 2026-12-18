@@ -1220,16 +1220,19 @@ async function meView(){
  const link=location.origin+"/app?inv="+me.inv;
  const line=l=>me[l].days?`<b>会员</b> · 还剩 ${me[l].days} 天（到 ${esc(me[l].exp)}）`:`免费体验`;
  setView(`<div class="vh"><h1>我的</h1></div><dl class="kv" style="margin-top:12px"><dt>账号</dt><dd>${esc(me.email)}</dd><dt>留学面</dt><dd>${line("ap")}</dd><dt>求职面</dt><dd>${line("job")}</dd></dl>
+ ${Y.nowpay?`<div class="sec-h"><h2>支付宝开通会员</h2><a class="note" href="/pricing" target="_blank" rel="noopener">看价格说明</a></div>
+ <div class="buyplans">${(Y.nowpayPlans||[]).map(p=>`<button class="buyp${p.hot?" hot":""}" data-nowpay="${esc(p.id)}"><b>${esc(p.name)}</b><span class="pr">${esc(p.price)}<small> 元 / 月</small></span><span class="d">自然月时长包</span></button>`).join("")}</div>
+ <div id="nowpayCheckout"></div><p class="formmsg" id="nowpayMsg" aria-live="polite"></p><p class="note">支付宝即刻收确认权益后自动开通相应会员。月卡到期后可再次购买。</p>`:""}
  ${Y.alipay?`<div class="sec-h"><h2>支付宝直接付款</h2><a class="note" href="/pricing" target="_blank" rel="noopener">看价格说明</a></div>
  <div class="buyplans">${(Y.alipayPlans||[]).map(p=>`<button class="buyp${p.hot?" hot":""}" data-alipay="${esc(p.id)}"><b>${esc(p.name)}</b><span class="pr">${esc(p.price)}<small> 元 / 月</small></span><span class="d">${esc(p.note)}</span></button>`).join("")}</div>
  <p class="formmsg" id="alipayMsg" aria-live="polite"></p><p class="note">跳转到支付宝官方收银台，付款后天数自动到账。每次购买一个月，到期前可以主动续费。</p>`:""}
- ${Y.afd?`<div class="sec-h"><h2>${Y.alipay?"通过爱发电付款":"开通会员"}</h2><a class="note" href="/pricing" target="_blank" rel="noopener">看价格说明</a></div>
+ ${Y.afd?`<div class="sec-h"><h2>${Y.alipay||Y.nowpay?"通过爱发电付款":"开通会员"}</h2><a class="note" href="/pricing" target="_blank" rel="noopener">看价格说明</a></div>
  ${(Y.afdPlans||[]).some(p=>!p.fix&&p.lines!==2)?`<div class="buyline" role="group" aria-label="加到哪条线"><span>加到</span><button class="seg-b" data-bl="ap" aria-pressed="${LINE!=="job"}">留学面</button><button class="seg-b" data-bl="job" aria-pressed="${LINE==="job"}">求职面</button></div>`:""}
  <div class="buyplans">${(Y.afdPlans||[]).map(p=>`<button class="buyp${p.hot?" hot":""}" data-buy="${esc(p.id)}"><b>${esc(p.name)}</b><span class="pr">${esc(p.price)}<small> 元 / 月</small></span><span class="d">${esc(p.fix?p.note:p.lines===2?"留学面 + 求职面都能用":"加到上面选的那一项")}</span></button>`).join("")}</div>
  <p class="formmsg" id="bMsg" aria-live="polite"></p>
  <p class="note">点了会跳到爱发电付款，支持微信和支付宝。在爱发电可以一次买几个月，每个月加 30 天。付完回到这个页面，会自动确认到账。</p>
  <details class="claim"><summary>付完了但天数没加上？</summary><form class="form" id="cf"><label>爱发电订单号<input class="inp" id="cOtn" autocomplete="off" placeholder="在爱发电「我的订单」里复制"></label><p class="formmsg" id="cMsg" aria-live="polite"></p><button class="btn btn-line">领取</button></form></details>
- <div class="sec-h"><h2>已有兑换码</h2></div>`:`<div class="sec-h"><h2>${Y.alipay?"已有兑换码":"兑换会员"}</h2><a class="note" href="/pricing" target="_blank" rel="noopener">看价格</a></div>`}
+ <div class="sec-h"><h2>已有兑换码</h2></div>`:`<div class="sec-h"><h2>${Y.alipay||Y.nowpay?"已有兑换码":"兑换会员"}</h2><a class="note" href="/pricing" target="_blank" rel="noopener">看价格</a></div>`}
  <form class="form" id="rf"><label>兑换码<input class="inp" id="rCode" autocomplete="off" placeholder="如 APM-ABCD1234" style="text-transform:uppercase"></label><p class="formmsg" id="rMsg" aria-live="polite"></p><button class="btn btn-ink">兑换</button>
  <p class="note">${esc(Y.buy)} 以前买的 IV- / IVS- / AP- 码也能兑换，剩余天数和练习记录会一起搬过来。</p></form>
  <div class="sec-h"><h2>邀请好友</h2><span>已成功邀请 ${me.invCount} 人</span></div>
@@ -1250,6 +1253,14 @@ async function meView(){
   try{const j=await api("/api/yp/alipay/buy",{plan:x.dataset.alipay});LS.set("yp_alipay_paying",j.otn);if(j.paid){vibeWatch();return}location.href=j.url}
   catch(er){msgIn($("#alipayMsg"),er.message);buttons.forEach(b=>b.disabled=false)}
  });
+ $$("[data-nowpay]").forEach(x=>x.onclick=async()=>{
+  const buttons=$$("[data-nowpay]");buttons.forEach(b=>b.disabled=true);msgIn($("#nowpayMsg"),"正在打开支付宝…",true);
+  try{const j=await api("/api/yp/nowpay/buy",{plan:x.dataset.nowpay});
+   if(j.active){ME=j.me;D.ap=D.job=null;msgIn($("#nowpayMsg"),"当前会员有效，到期后可重新购买。",true);buttons.forEach(b=>b.disabled=false);return}
+   LS.set("yp_nowpay_paying",j.plan);nowpayCheckout(j);nowpayWatch();
+   if(/Android|iPhone|iPad|HarmonyOS|Mobile/i.test(navigator.userAgent)) location.href=j.url;
+  }catch(er){msgIn($("#nowpayMsg"),er.message);buttons.forEach(b=>b.disabled=false)}
+ });
  $$("[data-buy]").forEach(x=>x.onclick=async()=>{msgIn($("#bMsg"),"正在打开付款页…",true);try{const j=await api("/api/yp/buy",{plan:x.dataset.buy,line:bl});LS.set("yp_paying",JSON.stringify({t:Date.now(),d:ME?ME.ap.days+ME.job.days:0}));location.href=j.url}catch(er){msgIn($("#bMsg"),er.message)}});
  if($("#cf"))$("#cf").onsubmit=async e=>{e.preventDefault();const o=$("#cOtn").value.trim();if(!o)return msgIn($("#cMsg"),"先粘贴订单号");msgIn($("#cMsg"),"查询中…",true);
   try{const j=await api("/api/yp/claim",{otn:o,line:bl});ME=j.me;D.ap=D.job=null;const a=j.added;msgIn($("#cMsg"),`已到账：${a.lines.map(l=>LN[l]).join(" + ")}加了 ${a.days} 天${a.bonus?`，邀请奖励再加 ${a.bonus} 天`:""}。`,true);setTimeout(meView,1600)}catch(er){msgIn($("#cMsg"),er.message)}};
@@ -1259,6 +1270,33 @@ async function meView(){
  $("#lo").onclick=async()=>{try{await api("/api/yp/logout",{})}catch(e){}TOK="";LS.del("yp_tok");D.ap=D.job=null;go("#/login")};
  payWatch();
  vibeWatch();
+ nowpayWatch();
+}
+// 即刻收托管购买页：电脑扫码，手机唤起支付宝；返回网页后向服务端确认对应商品权益。
+function nowpayCheckout(j){
+ const box=$("#nowpayCheckout");if(!box)return;
+ box.innerHTML=`<div class="claim" style="text-align:center;margin-top:12px"><p class="note">请用支付宝扫码支付</p><a href="${esc(j.qr)}" target="_blank" rel="noopener"><img alt="支付宝购买二维码" src="${esc(j.qr)}" style="display:block;width:168px;max-width:100%;height:auto;margin:10px auto"></a><a class="btn btn-cherry" href="${esc(j.url)}">打开支付宝</a><p class="note">支付后保持当前账号登录，系统会自动确认会员。</p></div>`;
+}
+let NP=0, NPLAN="";
+function nowpayWatch(){
+ const plan=LS.get("yp_nowpay_paying");if(!["ap","job","all"].includes(plan)||!TOK||NP)return;
+ NPLAN=plan;let n=0,running=false;
+ const el=()=>$("#nowpayMsg")||$("#nowpayTip");
+ if(!el()){const d=document.createElement("p");d.id="nowpayTip";d.className="paytip";d.setAttribute("aria-live","polite");document.body.appendChild(d)}
+ const stop=()=>{clearInterval(NP);NP=0;NPLAN="";$$('[data-nowpay]').forEach(b=>b.disabled=false)};
+ msgIn(el(),"正在确认支付宝权益，请勿重复付款…",true);
+ const tick=async()=>{
+  if(LS.get("yp_nowpay_paying")!==NPLAN||!TOK){stop();return}
+  if(running)return;running=true;n++;
+  try{const j=await api("/api/yp/nowpay/status",{plan});
+   if(LS.get("yp_nowpay_paying")!==plan)return;
+   if(j.status==="paid"){stop();LS.del("yp_nowpay_paying");ME=j.me;D.ap=D.job=null;msgIn(el(),"支付宝会员已开通。",true);if($("#nowpayCheckout"))$("#nowpayCheckout").innerHTML="";if(/^#\/me/.test(location.hash))setTimeout(meView,1000);return}
+   if(j.status==="denied"){stop();LS.del("yp_nowpay_paying");msgIn(el(),"即刻收权益尚未生效，请联系 Cherry Pick 确认。");return}
+  }catch(e){if(e.status===404){stop();LS.del("yp_nowpay_paying");msgIn(el(),"当前账号没有这笔购买记录。");return}}
+  finally{running=false}
+  if(n>=24){stop();msgIn(el(),"还在等待付款确认。若已支付，请刷新页面重新确认。");}
+ };
+ NP=setInterval(tick,5000);setTimeout(tick,0);
 }
 // 支付宝按订单号确认到账，避免误把另一笔会员变动当作这笔付款成功。
 let VP=0, VOTN="";
@@ -1300,7 +1338,7 @@ function payWatch(){
    msgIn(el(),`已到账：留学面还剩 ${j.me.ap.days} 天，求职面还剩 ${j.me.job.days} 天。`,true);if(/^#\/me/.test(location.hash))setTimeout(meView,1500);return}}catch(e){}
   if(n>=24){clearInterval(PW);PW=0;msgIn(el(),"还没查到这笔付款。刚付完的话稍等一分钟再刷新；一直没到账，在「我的」最下面填爱发电订单号领取。")}},5000);
 }
-document.addEventListener("visibilitychange",()=>{if(!document.hidden){payWatch();vibeWatch()}});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){payWatch();vibeWatch();nowpayWatch()}});
 
 const returnedAlipay=new URLSearchParams(location.search).get("alipay_order");
 if(/^YP[0-9a-f]{32}$/.test(returnedAlipay||"")){
@@ -1308,7 +1346,13 @@ if(/^YP[0-9a-f]{32}$/.test(returnedAlipay||"")){
  if(TOK) location.hash="#/me";
  history.replaceState(null,"",location.pathname+location.hash);
 }
-route();setTimeout(()=>{payWatch();vibeWatch()},2500);
+const returnedNowpay=new URLSearchParams(location.search).get("nowpay_plan");
+if(["ap","job","all"].includes(returnedNowpay)){
+ LS.set("yp_nowpay_paying",returnedNowpay);
+ if(TOK) location.hash="#/me";
+ history.replaceState(null,"",location.pathname+location.hash);
+}
+route();setTimeout(()=>{payWatch();vibeWatch();nowpayWatch()},2500);
 window.YPT={go,D,get iv(){return iv}}; // 测试用
 }
 </script>

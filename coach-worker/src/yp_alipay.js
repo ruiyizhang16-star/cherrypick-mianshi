@@ -159,7 +159,7 @@ async function ypAlipayStatus(env, user, otn, now) {
   try { current = await alipayReconcile(env, order, now); }
   catch (e) { console.log("alipay query", order.otn, e.message); }
   const fresh = await env.DB.prepare("SELECT * FROM yp_users WHERE id=?").bind(user.id).first();
-  return json({ status: current.status, me: userOut(fresh, now), days: current.days, plan: current.plan });
+  return json({ status: current.status, me: userOut(await nowpayUser(env, fresh, now), now), days: current.days, plan: current.plan });
 }
 
 async function alipayNotify(req, env, now) {

@@ -26,9 +26,10 @@ async function ypInit(env) {
     env.DB.prepare("CREATE TABLE IF NOT EXISTS yp_tick (t TEXT PRIMARY KEY, uid INTEGER, exp INTEGER)"),
     env.DB.prepare("CREATE TABLE IF NOT EXISTS yp_alipay (otn TEXT PRIMARY KEY, uid INTEGER NOT NULL, plan TEXT NOT NULL, amount INTEGER NOT NULL, days INTEGER NOT NULL, ap INTEGER NOT NULL, job INTEGER NOT NULL, app_id TEXT NOT NULL, seller_id TEXT NOT NULL, created INTEGER NOT NULL, checked_at INTEGER DEFAULT 0, status TEXT NOT NULL DEFAULT 'pending', trade_no TEXT UNIQUE, paid_at INTEGER)"),
     env.DB.prepare("CREATE UNIQUE INDEX IF NOT EXISTS yp_alipay_pending ON yp_alipay(uid, plan) WHERE status='pending'"),
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS yp_nowpay (uid INTEGER NOT NULL, product_id TEXT NOT NULL, plan TEXT NOT NULL, app_id TEXT NOT NULL, decision TEXT NOT NULL DEFAULT 'PENDING', valid_from INTEGER NOT NULL DEFAULT 0, valid_until INTEGER NOT NULL DEFAULT 0, checked_at INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(uid,product_id))"),
   ]);
   try { await env.DB.prepare("ALTER TABLE codes ADD COLUMN used_by TEXT").run(); } catch (e) {}
-  for (const c of ["rc TEXT", "rc_exp INTEGER DEFAULT 0", "rc_tries INTEGER DEFAULT 0", "rc_log TEXT DEFAULT '[]'", "g_sub TEXT"]) { try { await env.DB.prepare("ALTER TABLE yp_users ADD COLUMN " + c).run(); } catch (e) {} }
+  for (const c of ["rc TEXT", "rc_exp INTEGER DEFAULT 0", "rc_tries INTEGER DEFAULT 0", "rc_log TEXT DEFAULT '[]'", "g_sub TEXT", "ap_np_anchor INTEGER DEFAULT 0", "iv_np_anchor INTEGER DEFAULT 0"]) { try { await env.DB.prepare("ALTER TABLE yp_users ADD COLUMN " + c).run(); } catch (e) {} }
   try { await env.DB.prepare("ALTER TABLE yp_afd ADD COLUMN buyer TEXT").run(); } catch (e) {}
   YP_READY = true;
 }
@@ -92,22 +93,31 @@ async function addDays(env, uid, lines, days, now) {
 
 function ypGrantDaysStatement(env, uid, lines, days, now, otn = null) {
   const gate = otn ? " AND EXISTS (SELECT 1 FROM yp_alipay WHERE otn=? AND status='applying')" : "";
-  return env.DB.prepare("UPDATE yp_users SET ap_exp=CASE WHEN ? THEN MAX(COALESCE(ap_exp,0),?)+? ELSE ap_exp END, iv_exp=CASE WHEN ? THEN MAX(COALESCE(iv_exp,0),?)+? ELSE iv_exp END WHERE id=?" + gate)
-    .bind(+lines.includes("ap"), now, days * DAY, +lines.includes("job"), now, days * DAY, uid, ...(otn ? [otn] : []));
+  return env.DB.prepare("UPDATE yp_users SET " + ypGrantExpr("yp_users") + " WHERE id=?" + gate)
+    .bind(...ypGrantArgs(lines, now, days * DAY), uid, ...(otn ? [otn] : []));
+}
+
+function ypGrantExpr(alias) {
+  const ap = nowpayExpirySQL(alias,"ap"), job = nowpayExpirySQL(alias,"job");
+  return `ap_exp=CASE WHEN ? THEN MAX(COALESCE(ap_exp,0),?,${ap})+? ELSE ap_exp END, iv_exp=CASE WHEN ? THEN MAX(COALESCE(iv_exp,0),?,${job})+? ELSE iv_exp END, ap_np_anchor=CASE WHEN ? AND ${ap}>MAX(COALESCE(ap_exp,0),?) THEN ${ap} ELSE ap_np_anchor END, iv_np_anchor=CASE WHEN ? AND ${job}>MAX(COALESCE(iv_exp,0),?) THEN ${job} ELSE iv_np_anchor END`;
+}
+
+function ypGrantArgs(lines, now, duration) {
+  const ap = +lines.includes("ap"), job = +lines.includes("job");
+  return [ap, now, duration, job, now, duration, ap, now, job, now];
 }
 
 // 第一次付费：同一事务内判断邀请奖励、给双方加天数、标记首付。
 function ypFirstPaidStatements(env, uid, lines, now, otn = null) {
   const gate = otn ? " AND EXISTS (SELECT 1 FROM yp_alipay WHERE otn=? AND status='applying')" : "";
   const guard = otn ? [otn] : [];
-  const m = month(), ap = +lines.includes("ap"), job = +lines.includes("job"), bonus = YP_INV_DAYS * DAY;
+  const m = month(), grantArgs = ypGrantArgs(lines, now, YP_INV_DAYS * DAY);
   const eligible = "(SELECT COUNT(*) FROM json_each(COALESCE(NULLIF(inviter.invlog,''),'[]')) WHERE json_extract(value,'$.m')=?)<?";
-  const grant = "ap_exp=CASE WHEN ? THEN MAX(COALESCE(ap_exp,0),?)+? ELSE ap_exp END, iv_exp=CASE WHEN ? THEN MAX(COALESCE(iv_exp,0),?)+? ELSE iv_exp END";
   return [
-    env.DB.prepare("UPDATE yp_users AS buyer SET " + grant + " WHERE buyer.id=? AND COALESCE(buyer.paid,0)=0 AND EXISTS (SELECT 1 FROM yp_users AS inviter WHERE inviter.id=buyer.ref AND inviter.id<>buyer.id AND " + eligible + ")" + gate)
-      .bind(ap, now, bonus, job, now, bonus, uid, m, YP_INV_MONTH, ...guard),
-    env.DB.prepare("UPDATE yp_users AS inviter SET " + grant + ", invlog=json_insert(COALESCE(NULLIF(invlog,''),'[]'),'$[#]',json_object('m',?,'at',?,'uid',?)) WHERE inviter.id=(SELECT ref FROM yp_users WHERE id=? AND COALESCE(paid,0)=0) AND inviter.id<>? AND " + eligible + gate)
-      .bind(ap, now, bonus, job, now, bonus, m, now, uid, uid, uid, m, YP_INV_MONTH, ...guard),
+    env.DB.prepare("UPDATE yp_users AS buyer SET " + ypGrantExpr("buyer") + " WHERE buyer.id=? AND COALESCE(buyer.paid,0)=0 AND EXISTS (SELECT 1 FROM yp_users AS inviter WHERE inviter.id=buyer.ref AND inviter.id<>buyer.id AND " + eligible + ")" + gate)
+      .bind(...grantArgs, uid, m, YP_INV_MONTH, ...guard),
+    env.DB.prepare("UPDATE yp_users AS inviter SET " + ypGrantExpr("inviter") + ", invlog=json_insert(COALESCE(NULLIF(invlog,''),'[]'),'$[#]',json_object('m',?,'at',?,'uid',?)) WHERE inviter.id=(SELECT ref FROM yp_users WHERE id=? AND COALESCE(paid,0)=0) AND inviter.id<>? AND " + eligible + gate)
+      .bind(...grantArgs, m, now, uid, uid, uid, m, YP_INV_MONTH, ...guard),
     env.DB.prepare("UPDATE yp_users SET paid=1 WHERE id=? AND COALESCE(paid,0)=0" + gate).bind(uid, ...guard),
   ];
 }
@@ -308,7 +318,7 @@ async function ypAccount(req, env, path, p, now) {
     await env.DB.batch([env.DB.prepare("UPDATE yp_users SET pw=?, rc=NULL, rc_tries=0, fails=0, lock=0 WHERE id=?").bind(await pwHash(pw), u.id), env.DB.prepare("DELETE FROM yp_sess WHERE uid=?").bind(u.id)]);
     if (p.rm) { try { await rmDevice(env, u, s(p.rm, 10), now); } catch (e) { return err(e.message); } }
     if (!(await ypDevice(env, u, dev, ua, now))) return json({ ...devFull(u, now), error: "密码已经改好了。" + devFull(u, now).error }, 409);
-    return json({ tok: await newSess(env, u, dev, now), me: userOut(u, now) });
+    return json({ tok: await newSess(env, u, dev, now), me: userOut(await nowpayUser(env, u, now, true), now) });
   }
   if (path === "/api/yp/gfinish") { // Google 登录最后一步：票据 + 设备 → 登录态；设备满了可以带 rm 再来一次
     const tk = String(p.ticket || "");
@@ -321,7 +331,7 @@ async function ypAccount(req, env, path, p, now) {
     if (p.rm) { try { await rmDevice(env, u, s(p.rm, 10), now); } catch (e) { return err(e.message); } }
     if (!(await ypDevice(env, u, dev, ua, now))) return json(devFull(u, now), 409);
     await env.DB.prepare("DELETE FROM yp_tick WHERE t=?").bind(tk).run();
-    return json({ tok: await newSess(env, u, dev, now), me: userOut(u, now), email: u.email });
+    return json({ tok: await newSess(env, u, dev, now), me: userOut(await nowpayUser(env, u, now, true), now), email: u.email });
   }
   if (path === "/api/yp/login") {
     const email = normEmail(p.email), pw = String(p.pw || "");
@@ -339,11 +349,14 @@ async function ypAccount(req, env, path, p, now) {
     if (dev.length < 8) return err("浏览器没有生成设备标识，刷新页面再试");
     if (p.rm) { try { await rmDevice(env, u, s(p.rm, 10), now); } catch (e) { return err(e.message); } }
     if (!(await ypDevice(env, u, dev, ua, now))) return json(devFull(u, now), 409);
-    return json({ tok: await newSess(env, u, dev, now), me: userOut(u, now) });
+    return json({ tok: await newSess(env, u, dev, now), me: userOut(await nowpayUser(env, u, now, true), now) });
   }
-  const u = await ypUser(env, p.tok);
+  let u = await ypUser(env, p.tok);
   if (!u) return json({ error: "登录已失效，请重新登录", relogin: true }, 401);
   if (!JSON.parse(u.devices || "[]").some((d) => d.id === dev)) { await env.DB.prepare("DELETE FROM yp_sess WHERE tok=?").bind(p.tok).run(); return json({ error: "这台设备已经被移除，请重新登录", relogin: true }, 401); }
+  if (path === "/api/yp/nowpay/buy") return await ypNowpayBuy(env, u, p.plan, now);
+  if (path === "/api/yp/nowpay/status") return await ypNowpayStatus(env, u, p.plan, now);
+  u = await nowpayUser(env, u, now, true);
   if (path === "/api/yp/me") return json({ me: userOut(u, now), rmLeft: rmLeft(u, now) });
   if (path === "/api/yp/alipay/buy") return await ypAlipayBuy(env, u, p.plan, now);
   if (path === "/api/yp/alipay/status") return await ypAlipayStatus(env, u, p.otn, now);
@@ -374,7 +387,7 @@ async function ypAccount(req, env, path, p, now) {
       env.DB.prepare("UPDATE iv_runs SET code=? WHERE code=?").bind(me, code), env.DB.prepare("UPDATE iv_jobs SET code=? WHERE code=?").bind(me, code), env.DB.prepare("UPDATE mistakes SET code=? WHERE code=?").bind(me, code)]);
     const bonus = await ypFirstPaid(env, u, lines, now);
     const nu = await env.DB.prepare("SELECT * FROM yp_users WHERE id=?").bind(u.id).first();
-    return json({ me: userOut(nu, now), added: { lines, days, bonus } });
+    return json({ me: userOut(await nowpayUser(env, nu, now), now), added: { lines, days, bonus } });
   }
   // 爱发电：生成付款链接（链接里带「YP-邀请码-线」，付款后自动认出是谁）
   if (path === "/api/yp/buy") {
@@ -397,7 +410,7 @@ async function ypAccount(req, env, path, p, now) {
     const r = await afdCredit(env, o, u.id, (tag && tag.line) || p.line, now);
     if (r.error) return json(r, 400);
     const nu = await env.DB.prepare("SELECT * FROM yp_users WHERE id=?").bind(u.id).first();
-    return json({ me: userOut(nu, now), added: r });
+    return json({ me: userOut(await nowpayUser(env, nu, now), now), added: r });
   }
   // ===== 练习：同一时间最多 2 台设备在练（10 分钟内有练习算在用），和兑换码规则一致 =====
   { const list = JSON.parse(u.devices || "[]"), me = list.find((d) => d.id === dev);
@@ -417,14 +430,14 @@ async function ypAccount(req, env, path, p, now) {
 async function ypAdmin(env, b, now) {
   const email = normEmail(b.email);
   if (b.action === "users") {
-    const rows = (await env.DB.prepare("SELECT id, email, created, ap_exp, iv_exp, paid, devices, ref, invlog FROM yp_users ORDER BY id DESC LIMIT 200").all()).results;
+    const rows = (await env.DB.prepare(`SELECT id,email,created,MAX(COALESCE(ap_exp,0),${nowpayExpirySQL("yp_users","ap")}) AS ap_exp,MAX(COALESCE(iv_exp,0),${nowpayExpirySQL("yp_users","job")}) AS iv_exp,paid,devices,ref,invlog FROM yp_users ORDER BY id DESC LIMIT 200`).all()).results;
     return json({ rows: rows.map((r) => ({ id: r.id, email: r.email, created: day(r.created), ap: r.ap_exp > now ? day(r.ap_exp) : "-", job: r.iv_exp > now ? day(r.iv_exp) : "-", paid: r.paid, devices: JSON.parse(r.devices || "[]").length, ref: r.ref || "", invited: JSON.parse(r.invlog || "[]").length })) });
   }
   const u = await env.DB.prepare("SELECT * FROM yp_users WHERE email=?").bind(email).first();
   if (!u) return err("没有这个邮箱的账号");
   if (b.action === "userReset") { const pw = rnd(4); await env.DB.batch([env.DB.prepare("UPDATE yp_users SET pw=?, fails=0, lock=0 WHERE id=?").bind(await pwHash(pw), u.id), env.DB.prepare("DELETE FROM yp_sess WHERE uid=?").bind(u.id)]); return json({ ok: true, temp: pw }); }
   if (b.action === "userDevices") { await env.DB.batch([env.DB.prepare("UPDATE yp_users SET devices='[]', rmlog='[]' WHERE id=?").bind(u.id), env.DB.prepare("DELETE FROM yp_sess WHERE uid=?").bind(u.id)]); return json({ ok: true }); }
-  if (b.action === "userDays") { const days = Math.max(1, Math.min(400, +b.days || 7)), lines = b.line === "all" ? ["ap", "job"] : [b.line === "ap" ? "ap" : "job"]; await addDays(env, u.id, lines, days, now); return json({ ok: true, me: userOut(await env.DB.prepare("SELECT * FROM yp_users WHERE id=?").bind(u.id).first(), now) }); }
+  if (b.action === "userDays") { const days = Math.max(1, Math.min(400, +b.days || 7)), lines = b.line === "all" ? ["ap", "job"] : [b.line === "ap" ? "ap" : "job"]; await addDays(env, u.id, lines, days, now); return json({ ok: true, me: userOut(await nowpayUser(env, await env.DB.prepare("SELECT * FROM yp_users WHERE id=?").bind(u.id).first(), now), now) }); }
   return err("unknown action");
 }
 
@@ -581,12 +594,12 @@ ${coSrc(F)}<section class="wrap band cta-end"><p class="sub">题目按公开面�
 }
 
 function ypPricing(url, env) {
-  const channels = [alipayOn(env) ? "支付宝官方支付" : "", afdOn(env) ? "爱发电（支持微信和支付宝）" : ""].filter(Boolean);
+  const channels = [alipayOn(env) || nowpayOn(env) ? "支付宝官方支付" : "", afdOn(env) ? "爱发电（支持微信和支付宝）" : ""].filter(Boolean);
   const buyTxt = channels.length ? "注册登录后，在「我的」里选套餐，通过" + channels.join("或") + "付款，付完天数自动到账。也可以在小红书 / 抖音搜「Cherry Pick 樱答」下单兑换码。" : YP_BUY;
-  const body = `<section class="wrap pagehead"><p class="crumb"><a href="/">樱答</a> / 会员</p><h1>会员价格</h1><p class="lead">注册就有免费体验。会员按月买，一次可以买几个月；到期前再买，天数会接着往后加。</p></section>
+  const body = `<section class="wrap pagehead"><p class="crumb"><a href="/">樱答</a> / 会员</p><h1>会员价格</h1><p class="lead">注册就有免费体验。${nowpayOn(env) ? "即刻收月卡按自然月计算，到期后可重新购买；兑换码和爱发电购买按原规则增加天数。" : "会员按月买，一次可以买几个月；到期前再买，天数会接着往后加。"}</p></section>
 <section class="wrap band"><div class="plans">
 <div class="plan"><h2>免费体验</h2><p class="price">0<small>元</small></p><ul><li>留学面 5 次打分，正好一套 Kira 全真模拟</li><li>求职面 3 次打分</li><li>上传简历出题 1 次，贴 JD 出题 1 次</li><li>全部题库和面经规律都能看</li></ul><a class="btn btn-line" href="/app#/signup">免费注册</a></div>
-${YP_PLANS.map((p) => `<div class="plan${p.hot ? " plan-hot" : ""}"><h2>${H(p.name)}</h2><p class="price">${H(p.price)}<small>元 / 月</small></p><ul><li>${H(p.note)}</li><li>每月 ${YP_PAID_CAP} 次 AI 打分和出题</li><li>${p.lines === 2 ? "申请项目最多存 30 个，目标岗位 3 个" : p.id === "ap" ? "申请项目最多同时存 30 个" : "目标岗位最多同时存 3 个"}</li></ul><span class="plan-code">兑换码前缀 ${H(p.prefix)}</span></div>`).join("")}
+${YP_PLANS.map((p) => `<div class="plan${p.hot ? " plan-hot" : ""}"><h2>${H(p.name)}</h2><p class="price">${H(p.price)}<small>元 / 月</small></p><ul><li>${H(nowpayOn(env) ? (p.id === "all" ? "留学面 + 求职面会员" : LINE_N[p.id] + "会员") : p.note)}</li><li>每月 ${YP_PAID_CAP} 次 AI 打分和出题</li><li>${p.lines === 2 ? "申请项目最多存 30 个，目标岗位 3 个" : p.id === "ap" ? "申请项目最多同时存 30 个" : "目标岗位最多同时存 3 个"}</li></ul><span class="plan-code">兑换码前缀 ${H(p.prefix)}</span></div>`).join("")}
 </div>
 <div class="rules"><h2 class="h2">怎么买、怎么用</h2><ol class="flow small"><li><b>下单</b><span>${H(buyTxt)}</span></li><li><b>开通</b><span>${channels.length ? "网页付款确认后会员自动到账。已有兑换码，也可以在「我的」粘贴兑换。" : "登录后打开「我的」，粘贴兑换码，天数立刻加到账号上。"}</span></li><li><b>多设备</b><span>一个账号最多登录 ${YP_MAX_DEV} 台设备（比如手机、电脑、平板），同一时间最多 ${YP_ON_DEV} 台在练习，满了可以自己移除旧设备，每 7 天最多 ${YP_RM_PER_WEEK} 次。</span></li></ol>
 <h2 class="h2">邀请好友</h2><p class="sub">在「我的」里复制你的邀请链接。好友用它注册，并第一次兑换付费码后，你们俩各加 ${YP_INV_DAYS} 天（每人每月最多奖励 ${YP_INV_MONTH} 次）。</p>
@@ -600,7 +613,7 @@ const YP_FAQ = [
   ["题目是学校的原题吗？", "不是。题库是根据小红书博主分享的面经、留学机构汇总和学校官网说明里反复出现的题型规律改写的，用来练思路和表达。具体形式以学校或公司的邮件为准。"],
   ["国内手机能用吗？微信里能打开吗？", "能。网页语音识别用不了的手机（很多安卓和微信内置浏览器）会自动改成录音模式：录完由服务器转成文字；也可以用输入法键盘上的语音键，或者直接打字。"],
   ["一个账号能在几台设备上用？", `最多 ${YP_MAX_DEV} 台，比如手机、电脑和平板，同一时间最多 ${YP_ON_DEV} 台在练习。满了可以在登录页或「我的」里自己移除旧设备，每 7 天最多 ${YP_RM_PER_WEEK} 次。`],
-  ["会自动续费吗？", "支付宝官方网页支付属于单次购买。会员按月买天数，到期前主动购买，天数会接着往后加。其他付款方式以实际付款页面公布的规则为准。"],
+  ["会自动续费吗？", "支付宝即刻收属于单次购买，月卡到期后可主动续购。兑换码、爱发电等渠道按购买规则增加会员天数。"],
   ["以前买的兑换码还能用吗？", "能。在「我的」里兑换到账号，剩余天数和以前的练习记录、目标岗位、错句本会一起搬过来。"],
   ["会帮我写文书或在面试时提示答案吗？", "不会。樱答只陪练，不陪考：不代写申请材料，不提供面试中的实时辅助。练习提纲只给思路，不是背诵稿。"],
   ["我的简历和录音会被保存吗？", "简历原文不保存，只保存 AI 提炼的几条背景要点，用来写练习提纲。录音只用来转文字，不保存。上传前请删掉电话和证件号。"],
@@ -615,7 +628,7 @@ const YP_LEGAL = {
     ["我们是谁", "樱答（Yingda）是 Cherry Pick 做的英文面试 AI 陪练网站（mianshi.cherrypick.cc），同一团队还运营英语口语陪练樱说（kouyu.cherrypick.cc）。有任何问题，请在小红书或抖音私信「Cherry Pick」。"],
     ["我们收集的信息", "注册邮箱；密码只保存加密后的摘要，看不到原文。用 Google 登录时，只向 Google 申请你的邮箱和账号标识（openid、email 两项权限），不读取通讯录、云盘等其他任何数据。登录过的设备：浏览器随机生成的设备编号和设备类型（例如 iPhone · Safari），用来执行一个账号最多 3 台设备的规则。练习内容：你作答的文字、AI 给的分数和批改、你填写的申请项目或岗位描述和简历摘要，用来出题、评分和显示练习记录。会员和付款：到期日、兑换码、订单号、金额、购买方案和到账状态。"],
     ["录音怎么处理", "录音只在你点「提交」时上传，用来转成文字；转写完成后我们不保存录音文件，只保存转出来的文字。浏览器自带的实时语音识别由你的浏览器厂商处理。"],
-    ["交给谁处理", "Cloudflare：网站托管和数据库。Google Gemini：把录音转成文字、给回答评分和出题，只发送完成这些需要的内容。支付宝或爱发电：根据你选择的方式处理付款。网站保存订单号、金额、购买方案和到账状态，不保存支付密码、银行卡信息及支付宝买家账号标识。Resend：发送找回密码的验证码邮件。我们不出售个人信息，也不用来投放广告。"],
+    ["交给谁处理", "Cloudflare：网站托管和数据库。Google Gemini：把录音转成文字、给回答评分和出题，只发送完成这些需要的内容。支付宝或爱发电：根据你选择的方式处理付款。使用支付宝即刻收时提供站内用户编号，用于关联商品和会员权益。网站保存交易及会员权益状态，不保存支付密码、银行卡信息及支付宝买家账号标识。Resend：发送找回密码的验证码邮件。我们不出售个人信息，也不用来投放广告。"],
     ["本地保存", "登录状态、设备编号、界面设置保存在你自己的浏览器里。樱说的 Presentation 讲稿只保存在你的浏览器，不上传。"],
     ["保存多久、怎么删除", "账号存在期间保存上面的信息。想删除账号和全部练习记录，请用注册邮箱在小红书或抖音私信「Cherry Pick」，我们核实后 7 天内删除。付款记录可能按法律要求保留更久。"],
     ["未成年人", "樱答面向准备留学或求职的学生和职场人。未满 14 周岁请在监护人同意下使用。"],
@@ -625,7 +638,7 @@ const YP_LEGAL = {
     ["服务内容", "樱答提供英文面试的模拟练习：题库、限时作答、AI 评分和修改建议。AI 的评分和建议仅供练习参考，不代表任何学校或公司的真实评价，也不保证录取或拿到 offer。"],
     ["只陪练，不陪考", "请不要在真实面试或考试过程中使用樱答获取实时帮助，也不要用它代写申请材料。题库按公开面经的题型规律改写，不是学校或公司的原题。"],
     ["账号", "一个账号最多登录 3 台设备，同一时间最多 2 台在练习。请保管好你的密码，不要把账号转借或转卖给他人。发现账号被他人使用，请尽快改密码或联系我们。"],
-    ["会员和付款", "会员按月计算天数，从付款或兑换成功时开始算，到期前再买会接着往后加。网页提供已开通的付款渠道，支付宝官方网页支付为单次购买；其他渠道以实际付款页面的规则为准。兑换码一经兑换不能转让。虚拟服务开通后一般不退款；如果因为我们的故障导致无法使用，请私信我们处理，我们会补天数或退款。"],
+    ["会员和付款", "支付宝即刻收时长包为单次购买，会员有效期以支付宝确认的自然月起止时间为准，到期后可再次购买。其他渠道按照付款或兑换时公布的天数及规则增加会员权益。兑换码一经兑换不能转让。虚拟服务开通后一般不退款；如果因为我们的故障导致无法使用，请私信我们处理，我们会补天数或退款。"],
     ["邀请奖励", "好友用你的邀请链接注册并第一次付费后，双方各加 14 天，每人每月最多奖励 10 次。刷单、批量注册等行为获得的奖励会被收回。"],
     ["使用规则", "请不要上传违法、侵权或他人隐私的内容，不要输入公司机密、证件号等敏感信息，不要用程序批量调用或攻击网站。违反规则的账号可能被暂停。"],
     ["服务变化", "我们会持续改进功能，可能调整题库、功能和价格；涉及已付费会员权益的变化会提前在网站说明，已买的天数不受影响。"],
@@ -668,7 +681,7 @@ function ypSitemap(url) {
 function ypAppData(env) {
   return { bank: YP_BANK, kira: { fmt: YP_KIRA.fmt, laws: YP_KIRA.laws, traps: YP_KIRA.traps, live: YP_KIRA.live, chk: YP_KIRA.chk }, progN: YP_PROGS.length, coChk: YP_CO_CHK, cats: YP_CATS, ty: YP_TY, tyn: YP_TYN, plans: YP_PLANS, buy: YP_BUY, maxDev: YP_MAX_DEV, invDays: YP_INV_DAYS,
     regs: Object.entries(AP_REG).map(([id, r]) => ({ id, t: r.t, place: r.place, kp: r.kp, ks: r.ks, f: r.f })), rubs: Object.fromEntries(Object.keys(ALLRUB).map((k) => [k, rubOut(k)])),
-    scn: Object.entries(SCN).map(([id, c]) => ({ id, t: c.t, secs: c.secs, prep: c.prep, rub: c.rub, questions: c.questions })), afd: afdOn(env), afdPlans: afdOn(env) ? afdList(env) : [], alipay: alipayOn(env), alipayPlans: alipayOn(env) ? YP_PLANS.map(({id,name,price,note,hot}) => ({id,name,price,note,hot})) : [], google: googleOn(env) };
+    scn: Object.entries(SCN).map(([id, c]) => ({ id, t: c.t, secs: c.secs, prep: c.prep, rub: c.rub, questions: c.questions })), afd: afdOn(env), afdPlans: afdOn(env) ? afdList(env) : [], alipay: alipayOn(env), alipayPlans: alipayOn(env) ? YP_PLANS.map(({id,name,price,note,hot}) => ({id,name,price,note,hot})) : [], nowpay: nowpayOn(env), nowpayPlans: nowpayPlans(env), google: googleOn(env) };
 }
 
 async function ypRoute(req, env, url) {
