@@ -6,16 +6,20 @@ const APP_HTML = __APP_HTML__;
 const ADMIN_HTML = __ADMIN_HTML__;
 const IV_ADMIN_HTML = __IV_ADMIN_HTML__;
 const IV_HTML = __IV_HTML__; // 面试冲刺站（mianshi.cherrypick.cc）独立页面
-const isIV = (url) => /^mianshi\./.test(url.hostname);
+const isIV = (url) => /^mianshi[.-]/.test(url.hostname); // mianshi.cherrypick.cc，或预览地址 mianshi-xxx.workers.dev
 const BUILTIN = __SCENARIOS__;
 const ICONS = {"180": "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", "192": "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", "512": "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"};
 const MANIFEST = {name:"留子口语陪练 · Cherry Pick",short_name:"口语陪练",start_url:"/",display:"minimal-ui",background_color:"#121419",theme_color:"#121419",lang:"zh-CN",icons:[{src:"/icon-192.png",sizes:"192x192",type:"image/png"},{src:"/icon-512.png",sizes:"512x512",type:"image/png",purpose:"any maskable"}]};
 
 const MODEL = "gpt-4.1-mini";  // 想反馈更准可改 gpt-4.1（贵约 5 倍）
 const DEFAULT_CAP = 600;       // 每个兑换码每月 AI 调用次数上限
-const MAX_DEVICES = 2;         // 一个兑换码最多绑定几台设备（手机+电脑）
+const MAX_DEVICES = 3;         // 一个兑换码最多绑定几台设备（手机+电脑+平板）
+const MAX_ONLINE = 2;          // 同一时间最多几台设备在用
+const ONLINE_MS = 10 * 60 * 1000; // 10 分钟内有操作算「在用」
 const REVIEW_GAPS = [1, 3, 7, 21];
 // __IV_SERVER__
+// __PRES_SERVER__
+// __SEO_SERVER__
 const DEFAULT_COHORT = { name: "第 1 期内测", seats: 30, buy: "小红书主页店铺下单，自动发兑换码" };
 
 const LEVELS = {
@@ -45,6 +49,7 @@ async function init(env) {
     env.DB.prepare("CREATE TABLE IF NOT EXISTS settings (k TEXT PRIMARY KEY, v TEXT)"),
   ]);
   try { await env.DB.prepare("ALTER TABLE codes ADD COLUMN days INTEGER").run(); } catch (e) {}
+  try { await env.DB.prepare("ALTER TABLE codes ADD COLUMN seen TEXT").run(); } catch (e) {} // 每台设备最后一次使用时间
   await env.DB.prepare("CREATE TABLE IF NOT EXISTS iv_jobs (id INTEGER PRIMARY KEY AUTOINCREMENT, code TEXT, at INTEGER, del INTEGER DEFAULT 0, data TEXT)").run();
   await env.DB.prepare("CREATE TABLE IF NOT EXISTS iv_runs (id INTEGER PRIMARY KEY AUTOINCREMENT, code TEXT, sc TEXT, round INTEGER, score INTEGER, at INTEGER, data TEXT)").run();
   ready = true;
@@ -76,10 +81,19 @@ async function checkCode(env, code, device, bind = false) {
   if (!rec.exp) { rec.exp = Date.now() + (rec.days || 31) * DAY; await env.DB.prepare("UPDATE codes SET exp=? WHERE code=?").bind(rec.exp, code).run(); } // 店铺卡密：首次使用才开始计时
   if (Date.now() > rec.exp) throw new Error(rec.kind === "aptrial" ? "申请面试体验已结束，想继续练可以购买申请面试冲刺卡（29.9 元 / 14 天）" : rec.kind === "apply" ? "申请面试冲刺卡的 14 天已结束，祝面试顺利、早日拿到 offer！" : rec.kind === "ivtrial" ? "面试冲刺体验已结束，想继续练可以购买冲刺卡（14 天）或春招季卡（90 天）" : rec.kind === "trial" ? "试用已结束，喜欢的话可以加入正式会员" : rec.kind === "interview" ? "面试冲刺卡的 14 天已结束，祝面试顺利！想继续练可以买春招季卡（90 天）" : rec.kind === "ivseason" ? "春招季卡已到期，祝求职顺利！" : "会员已到期，续费后可继续使用");
   const devs = JSON.parse(rec.devices || "[]");
+  // 同时在线：10 分钟内用过的其他设备算在用，最多 MAX_ONLINE 台
+  let seen = {}; try { seen = JSON.parse(rec.seen || "{}") || {}; } catch (e) {}
+  const nowT = Date.now(), others = Object.entries(seen).filter(([d, t]) => d !== device && devs.includes(d) && nowT - t < ONLINE_MS);
+  if (others.length >= MAX_ONLINE) throw new Error("这个兑换码现在已经有 " + MAX_ONLINE + " 台设备在用了（同一时间最多 " + MAX_ONLINE + " 台）。请先在其中一台上停一会儿，10 分钟没有操作就会自动让出位置。");
   if (!devices_ok(devs, device)) {
-    if (!bind || devs.length >= MAX_DEVICES) throw new Error("这个兑换码已经在 " + MAX_DEVICES + " 个浏览器上登录过了（每个浏览器算一台设备，比如 Safari 和微信里打开就算两台）。请回到第一次打开的那个浏览器使用，或者联系卖家解绑。");
+    if (!bind || devs.length >= MAX_DEVICES) throw new Error("这个兑换码已经在 " + MAX_DEVICES + " 个浏览器上登录过了（每个浏览器算一台设备，比如同一部手机的 Safari 和微信里打开就算两台）。请回到之前用过的浏览器，或者联系卖家解绑。");
     devs.push(device);
     await env.DB.prepare("UPDATE codes SET devices=? WHERE code=?").bind(JSON.stringify(devs), code).run();
+  }
+  if (!seen[device] || nowT - seen[device] > 60000) {
+    for (const d of Object.keys(seen)) if (!devs.includes(d)) delete seen[d];
+    seen[device] = nowT;
+    await env.DB.prepare("UPDATE codes SET seen=? WHERE code=?").bind(JSON.stringify(seen), code).run();
   }
   const u = await env.DB.prepare("SELECT turns FROM usage WHERE code=? AND month=?").bind(code, month()).first();
   const used = u ? u.turns : 0;
@@ -166,14 +180,11 @@ async function saveMistake(env, code, sid, sc, m) {
 }
 
 // 录音转文字（口语站）：国内手机浏览器常常用不了网页语音识别，改成录音后交给 Gemini 转写。不扣次数
-async function sttRoute(env, p) {
-  const audio = String(p.audio || "");
-  if (!audio) return err("没有录到声音");
-  if (audio.length > 6e6) return err("录音太长了，请控制在 2 分钟内");
-  let mime = String(p.mime || "audio/webm").split(";")[0].toLowerCase();
+// 录音转文字（口语站 /api/stt 与面试站 /api/iv/stt 共用）。返回 {ok, text, last}
+async function transcribe(env, audio, mimeIn) {
+  let mime = String(mimeIn || "audio/webm").split(";")[0].toLowerCase();
   if (/mp4|m4a|aac/.test(mime)) mime = "audio/aac";
   else if (!/^audio\/(webm|ogg|wav|mpeg|mp3|opus|flac)$/.test(mime)) mime = "audio/webm";
-  if (!env.GEMINI_API_KEY) return err("GEMINI_API_KEY missing");
   const body = JSON.stringify({
     contents: [{ role: "user", parts: [
       { inline_data: { mime_type: mime, data: audio } },
@@ -181,23 +192,43 @@ async function sttRoute(env, p) {
     ] }],
     generationConfig: { temperature: 0 },
   });
-  let text = "", last = 0;
-  for (const m of [IV_MODEL, "gemini-flash-lite-latest"]) {
+  // 依次试几个模型；503/超时（Gemini 免费档高峰常见）稍等再试；都不行再用 Workers AI 的 Whisper（有 AI 绑定时）
+  let text = "", last = 0, ok = false;
+  const tries = env.GEMINI_API_KEY ? [[IV_MODEL, 0], ["gemini-flash-lite-latest", 0], [IV_MODEL, 1200], ["gemini-flash-latest", 0], ["gemini-flash-lite-latest", 2500]] : [];
+  const t0 = Date.now();
+  for (const [m, wait] of tries) {
+    if (Date.now() - t0 > 40000) break;
+    if (wait) await new Promise((res) => setTimeout(res, wait));
     try {
       const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {
-        method: "POST", headers: { "x-goog-api-key": env.GEMINI_API_KEY, "content-type": "application/json" }, body, signal: AbortSignal.timeout(25000),
+        method: "POST", headers: { "x-goog-api-key": env.GEMINI_API_KEY, "content-type": "application/json" }, body, signal: AbortSignal.timeout(15000),
       });
       last = r.status;
-      if (!r.ok) continue;
+      if (!r.ok) { console.log("stt", m, r.status); if (r.status === 400 || r.status === 413) break; continue; }
       const j = await r.json();
       text = (j.candidates?.[0]?.content?.parts || []).map((x) => x.text || "").join("").trim();
+      ok = true;
       break;
-    } catch (e) { last = last || 1; }
+    } catch (e) { console.log("stt", m, String((e && e.name) || e)); last = last || 1; }
   }
-  if (last === 429 && !text) return err("今天大家练得太多，AI 免费额度暂时用完了，可以先用输入法的语音键或打字");
-  if (!text && last !== 200) return err("录音转文字失败了（" + last + "），再录一次试试，或用输入法的语音键");
+  if (!ok && env.AI) {
+    try {
+      const out = await env.AI.run("@cf/openai/whisper-large-v3-turbo", { audio, language: "en" });
+      if (out) { text = String(out.text || "").trim() || "[silence]"; ok = true; last = 200; }
+    } catch (e) { console.log("stt whisper", String((e && e.message) || e)); }
+  }
   if (/^\[silence\]$/i.test(text)) text = "";
-  return json({ text });
+  return { ok, text, last };
+}
+
+async function sttRoute(env, p) {
+  const audio = String(p.audio || "");
+  if (!audio) return err("没有录到声音");
+  if (audio.length > 6e6) return err("录音太长了，请控制在 2 分钟内");
+  const r = await transcribe(env, audio, p.mime);
+  if (r.ok) return json({ text: r.text });
+  if (r.last === 429) return err("今天大家练得太多，AI 免费额度暂时用完了，可以先打字，或用输入法的语音键", 503);
+  return err("转文字服务这会儿很忙（" + r.last + "），录音还在，再点一次提交就行；也可以打字", 503);
 }
 
 async function handleApi(req, env, path, iv) {
@@ -229,6 +260,7 @@ async function handleApi(req, env, path, iv) {
 
   if (q.left <= 0) return err("本月次数已用完，下个月 1 号自动恢复");
   if (path === "/api/stt") return await sttRoute(env, p);
+  if (path.startsWith("/api/pres/")) return await handlePres(env, path, p, code, q);
 
   // 复习 / 小测
   if (path === "/api/quiz") {
@@ -388,7 +420,7 @@ async function handleAdmin(req, env, iv) {
       await env.DB.prepare("UPDATE codes SET disabled=1 WHERE code=?").bind(c).run();
       return json({ ok: true });
     case "unbind":
-      await env.DB.prepare("UPDATE codes SET devices='[]' WHERE code=?").bind(c).run();
+      await env.DB.prepare("UPDATE codes SET devices='[]', seen='{}' WHERE code=?").bind(c).run();
       return json({ ok: true });
     case "extend": {
       const days = Math.min(400, Math.max(1, +b.days || 31));
@@ -427,8 +459,11 @@ export default {
   async fetch(req, env) {
     const url = new URL(req.url);
     try {
-      if (req.method === "GET" && url.pathname === "/") return new Response(isIV(url) ? IV_HTML : APP_HTML, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache" } });
-      if (req.method === "GET" && url.pathname === "/manifest.webmanifest") return new Response(JSON.stringify(isIV(url) ? { ...MANIFEST, name: "留子面试冲刺 · Cherry Pick", short_name: "面试冲刺" } : MANIFEST), { headers: { "content-type": "application/manifest+json", "cache-control": "public, max-age=86400" } });
+      // 面试站两条线的入口页：/qiuzhi 求职、/liuxue 留学申请（同一个页面，前端按路径切换文案和题库）
+      if (req.method === "GET" && isIV(url) && /^\/(qiuzhi|liuxue)\/?$/.test(url.pathname)) return new Response(seoPage(IV_HTML, url), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache" } });
+      if (req.method === "GET") { const f = seoFiles(url); if (f) return new Response(f[0], { headers: { "content-type": f[1] + "; charset=utf-8", "cache-control": "public, max-age=3600" } }); }
+      if (req.method === "GET" && url.pathname === "/") return new Response(seoPage(isIV(url) ? IV_HTML : APP_HTML, url), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache" } });
+      if (req.method === "GET" && url.pathname === "/manifest.webmanifest") return new Response(JSON.stringify(isIV(url) ? { ...MANIFEST, name: "樱聘 · Cherry Pick", short_name: "樱聘" } : MANIFEST), { headers: { "content-type": "application/manifest+json", "cache-control": "public, max-age=86400" } });
       { const m = req.method === "GET" && url.pathname.match(/^\/icon-(180|192|512)\.png$/); if (m) return new Response(Uint8Array.from(atob(ICONS[m[1]]), (c) => c.charCodeAt(0)), { headers: { "content-type": "image/png", "cache-control": "public, max-age=604800" } }); }
       if (req.method === "GET" && url.pathname === "/admin") return new Response(isIV(url) ? IV_ADMIN_HTML : ADMIN_HTML, { headers: { "content-type": "text/html; charset=utf-8", "x-robots-tag": "noindex" } });
       if (url.pathname.startsWith("/api/")) {

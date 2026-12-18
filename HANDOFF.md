@@ -26,6 +26,17 @@
 ## 官网订阅
 - [无记录] 目前没有官网、没有在线支付或自动续费；收款全靠小红书卡密。若要做，需先定支付渠道（cc 在美国，学员多在国内）和是否接受固定成本。
 
+## 2026-12-15 作答/评分流程修复（分支 fix/iv-scoring-flow，未部署）
+- 录音没声音、转写失败、回答 <4 词、评分返回缺字段（如 score:0 无 fix）时：停在原题、保留回答、可重录或打字，显示「评分暂未完成，可重试」；只在报告生成成功后才记历史和完成次数。服务器端同样不记历史、不扣次数。[已验证：本地 wrangler + 假 AI，见 tests/iv-flow]
+- 作答页按键、结果页布局重做（下一次重点卡片、改句卡片两列按键、底部固定「再答一遍」）。[待验证：真手机]
+
+## 2026-12-15 第二批（同一分支，未部署）
+- 口语站新增 Presentation 陪练（pres_server.js + app.html 末尾 Presentation 模块）。[已验证：本地假 AI 全流程；待验证：真 Gemini 生成质量、真手机录音、PPTX 实际文件]
+- 面试站分两条线：/ 选方向、/qiuzhi 求职、/liuxue 留学；品牌暂定「樱聘 by Cherry Pick」（iv.html BRAND 常量）。[已验证：本地截图]
+- 兑换码：3 台设备、同时 2 台在用（cc 12-15 决定）。[已验证：本地 devices_test.sh]
+- GEO：入口页服务器端写入标题/描述/canonical/JSON-LD/静态介绍+FAQ，新增 /llms.txt /robots.txt /sitemap.xml（seo_server.js）。[待做：上线后到百度/必应站长平台提交 sitemap]
+- cc 12-15 决定：暂不做自动续费。
+
 ## 鸿蒙录音与评分问题
 - 已做：华为/国内浏览器自动降级到录音模式或键盘🎤；无 TTS 时文字提示并教装英文 TTS 引擎；空回答不提交、不打 0 分。
 - [待验证] 从没在真华为/鸿蒙机、真微信内置浏览器上测过。
@@ -61,3 +72,9 @@
 - 策划 https://claude.ai/artifact/WeTmM2gL3WRHunfCB3G2J2 · 求职系列 https://claude.ai/artifact/UKhc5NWfLjpSgEyJYuLhL4
 - 面试站 v2 方案 https://claude.ai/artifact/8Rn3rNYS2zreLCcxxUu6dZ · 申请面试评估 https://claude.ai/artifact/EzAABGdTpNKq23tqwPPUzW
 - 新系列剧本 https://claude.ai/artifact/8EtrveUhZwbozYoNm6CHEH
+
+## 2026-12-15 上线记录
+- cc 同意「直接更新线上」后，把 fix/iv-scoring-flow 的 c9670de 版 worker.js 部署到 Worker liuzi-coach（新版本 f7f0817f，14:52 UTC+8）。只替换了脚本内容（PUT content），D1 绑定和两个密钥保持不变；ICONS 行沿用线上 canvas 版。
+- 部署前比对：线上旧版与 main 只差 ICONS 行和 BUILTIN 的 JSON 排版（内容相同），没有仓库外的改动。
+- 回滚：Cloudflare 后台 liuzi-coach → Deployments 选上一版 fd803bdd 即可。
+- 线上检查通过：mianshi / qiuzhi / liuxue / llms.txt / sitemap / robots、kouyu 首页与 Presentation 入口。

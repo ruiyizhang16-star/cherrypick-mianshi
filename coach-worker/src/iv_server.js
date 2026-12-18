@@ -405,34 +405,10 @@ Q5: ...` }], 0.4, IV_MODEL, true);
     const audio = String(p.audio || "");
     if (!audio) return err(L(lang, "没有录到声音", "No audio received"));
     if (audio.length > 6e6) return err(L(lang, "录音太长了，请控制在 2 分钟内", "Recording is too long (keep it under 2 minutes)"));
-    let mime = String(p.mime || "audio/webm").split(";")[0].toLowerCase();
-    if (/mp4|m4a|aac/.test(mime)) mime = "audio/aac";
-    else if (!/^audio\/(webm|ogg|wav|mpeg|mp3|opus|flac)$/.test(mime)) mime = "audio/webm";
-    if (!env.GEMINI_API_KEY) return err("GEMINI_API_KEY missing");
-    const body = JSON.stringify({
-      contents: [{ role: "user", parts: [
-        { inline_data: { mime_type: mime, data: audio } },
-        { text: "Transcribe the speech in this audio clip, word for word, in English. The speaker is a non-native English speaker. Keep filler words (um, uh, like, you know) and repetitions; do not fix grammar. If they said a few words in Chinese, write them in pinyin. Only write words you can actually hear. Never guess, complete or invent content. If the clip is silent, only noise, or unintelligible, output exactly: [silence]. Output only the transcript." },
-      ] }],
-      generationConfig: { temperature: 0 },
-    });
-    let text = "", last = 0;
-    for (const m of [IV_MODEL, "gemini-flash-lite-latest"]) {
-      try {
-        const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {
-          method: "POST", headers: { "x-goog-api-key": env.GEMINI_API_KEY, "content-type": "application/json" }, body, signal: AbortSignal.timeout(25000),
-        });
-        last = r.status;
-        if (!r.ok) continue;
-        const j = await r.json();
-        text = (j.candidates?.[0]?.content?.parts || []).map((x) => x.text || "").join("").trim();
-        break;
-      } catch (e) { last = last || 1; }
-    }
-    if (last === 429 && !text) return err(L(lang, "今天大家练得太多，AI 免费额度暂时用完了，可以先用输入法语音键或打字作答", "The free AI quota is used up for now. Use your keyboard's mic key or type instead."));
-    if (!text && last !== 200) return err(L(lang, "录音转文字失败了（" + last + "），点「再提交一次」，或用输入法语音键作答", "Couldn't transcribe the recording (" + last + "). Tap resubmit, or use your keyboard's mic key."));
-    if (/^\[silence\]$/i.test(text)) text = "";
-    return json({ text });
+    const r = await transcribe(env, audio, p.mime);
+    if (r.ok) return json({ text: r.text });
+    if (r.last === 429) return err(L(lang, "今天大家练得太多，AI 免费额度暂时用完了，可以先打字作答，或用输入法语音键", "The free AI quota is used up for now. Type your answer, or use your keyboard's mic key."), 503);
+    return err(L(lang, "转文字服务这会儿很忙（" + r.last + "），录音还在，点「再提交一次」就行；也可以改为打字", "The transcription service is busy (" + r.last + "). Your recording is kept: tap Submit again, or type instead."), 503);
   }
 
   // 申请面试：给任意一道题生成个性化练习提纲（用申请项目的背景要点），不是背诵稿
@@ -470,10 +446,10 @@ O: <point 1>; <point 2>; <point 3> | <reminder>` }], 0.4);
     const R = ALLRUB[Q.rub].items, SK = Q.skills || [];
     const answer = s(p.answer, 3000).trim();
     const words = answer.split(/\s+/).filter(Boolean).length;
+    // 空转写 / 太短：不打分、不记历史、不扣次数，让学员留在这道题重录或打字
+    if (words < 4) return err(L(lang, "回答太短了（不到 4 个英文单词），AI 没法评分，这次不计次数。请重新录音或改为打字后再提交。", "That answer is too short (under 4 English words) to score. This attempt isn't counted. Record again or type your answer, then submit."));
     let r;
-    if (words < 4) {
-      r = { score: words ? 1 : 0, rubric: {}, notes: {}, skills: {}, snotes: {}, good_zh: "", fix: [], next_zh: L(lang, "这次几乎没有说出内容。先用中文想好 3 个要点，再用英文一句一句说出来。", "You barely said anything this time. Jot down 3 points first, then say them one sentence at a time.") };
-    } else {
+    {
       const prev = round === 2 && p.prev ? `\nTheir FIRST attempt (scored ${+p.prev.score || 0}/10) was: "${s(p.prev.answer, 2000)}"\nScore the new attempt on exactly the same scale, independently and honestly. If it really is better, the score should show it; if not, do not inflate it.` : "";
       const skl = SK.length ? `\nThe ${Q.ap ? "program" : "job description"} stresses these ${Q.ap ? "qualities" : "abilities"}: ${SK.map((x, i) => `${i + 1}. ${x.en}`).join("; ")}. Check whether the answer gives concrete evidence of each.` : "";
       const RG = Q.ap ? (AP_REG[Q.reg] || AP_REG.hk) : null, fu = Q.ap && Q.mode === "live";
@@ -518,7 +494,6 @@ NEXT: <one short sentence: the single most important thing to do in the next att
         snotes: Object.fromEntries(SK.map((x, i) => ["s" + (i + 1), o["SNOTE" + (i + 1)] || ""])),
         fix: [1, 2, 3].map((i) => ({ quote: (o["Q" + i] || "").replace(/^["“]|["”]$/g, ""), hint_zh: o["HINT" + i], better: o["BETTER" + i], meaning_zh: o["MEANING" + i] })),
         fu: fu && o.FOLLOWUP ? (([en, z]) => ({ en: s(en, 300), zh: zh(z, 200) }))(String(o.FOLLOWUP).split("|").map((y) => y.trim())) : null };
-      await addTurn(env, code);
     }
     const score = Math.max(0, Math.min(10, Math.round(+r.score || 0)));
     const fix = (Array.isArray(r.fix) ? r.fix : []).slice(0, 3).map((f) => ({ quote: s(f.quote, 300), hint_zh: zh(f.hint_zh, 200) || L(lang, "先自己想想这句哪里可以说得更地道，再点「看参考说法」", "Think about how to say this more naturally, then tap “Show a better version”."), better: s(f.better, 400), meaning_zh: zh(f.meaning_zh, 200) })).filter((f) => f.quote && f.better);
@@ -527,6 +502,9 @@ NEXT: <one short sentence: the single most important thing to do in the next att
       ? L(lang, `讲到了「${d}」。想更好：说得更具体，比如 ${e}`, `You covered ${de}. To make it stronger, be more specific, e.g. "${e}"`)
       : L(lang, `这一块还没讲到：${d}。可以这样说：${e}`, `Missing: ${de}. You could say: "${e}"`))]));
     const skills = SK.map((x, i) => { const k = "s" + (i + 1), y = !!(r.skills && r.skills[k]); return { en: x.en, zh: x.zh, y, note: zh(r.snotes && r.snotes[k], 260) || (y ? L(lang, `体现了「${x.zh || x.en}」，再加一个数字会更有说服力。`, `You showed ${x.en}. Add a number to make it more convincing.`) : L(lang, `还没体现${Q.ap ? "项目" : " JD "}看重的「${x.zh || x.en}」。挑一段最能证明它的经历，用一句话讲清你做了什么、结果如何。`, `You haven't shown "${x.en}" yet. Pick one experience that proves it and say what you did and the result in one sentence.`)) }; });
+    // 报告要用的字段（分数、改句、点评）不齐 = 评分没完成：不记历史、不扣次数，让学员重试
+    if (!Number.isFinite(+r.score) || !fix.length || !(r.good_zh || r.next_zh)) return err(L(lang, "评分暂未完成，可重试。你的回答已保留。", "Scoring isn't finished yet. Please try again. Your answer is kept."), 502);
+    await addTurn(env, code);
     await env.DB.prepare("INSERT INTO iv_runs (code, sc, round, score, at, data) VALUES (?,?,?,?,?,?)").bind(code, s(p.sc, 10), round, score, now, JSON.stringify({ key: Q.key, title: Q.title, qi: +p.qi || 0, words })).run();
     const fu = r.fu && r.fu.en && r.fu.en.length > 8 ? r.fu : null;
     return json({ score, rubric, notes, skills, good_zh: zh(r.good_zh, 240), fix, next_zh: zh(r.next_zh, 240), fu, m: r._m || "" });

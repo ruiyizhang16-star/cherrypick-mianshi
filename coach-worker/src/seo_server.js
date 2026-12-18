@@ -1,0 +1,76 @@
+// ===== GEO / SEO：让搜索引擎和 AI 助手（豆包、DeepSeek、Kimi、ChatGPT 等）不跑 JS 也能读懂每个页面 =====
+// 每个入口页由服务器在 HTML 里写好：标题、描述、canonical、JSON-LD（产品 + FAQ）、一段可见的静态介绍和 FAQ。
+// 另外提供 /llms.txt、/robots.txt、/sitemap.xml。改文案只改这个文件里的 SEO 对象。
+const SEO_BRAND = { iv: "樱聘", ko: "留子口语陪练", org: "Cherry Pick" };
+const SEO = {
+  "mianshi:/": {
+    title: "樱聘 by Cherry Pick｜留学生英文面试 AI 陪练（求职面试 · 留学申请面试）",
+    desc: "樱聘是 Cherry Pick 出品的英文面试 AI 陪练，分两条线：求职面试（贴 JD 出题、行为面试 STAR、限时作答打分）和留学申请面试（港新美英加硕士、Kira 机面、教授真人面）。只陪练，不陪考。",
+    h1: "樱聘：留学生的英文面试 AI 陪练",
+    intro: ["樱聘（by Cherry Pick）帮中国留学生练英文面试，分两条线：", "求职面试 /qiuzhi：实习和全职面试，贴上岗位 JD，AI 面试官出 5 道针对性的题，限时作答后按招聘官标准打 0–10 分，挑出 3 句最拖分的话让你改，再答一遍看分数变化。", "留学申请面试 /liuxue：香港、新加坡、美国、英国、加拿大硕士面试，按你的申请项目和简历出 7 道题，支持 Kira 机面（准备 30 秒、作答 60 秒、一次机会）和教授真人面（答完会追问）。", "两条线共用同一套 AI 面试官和评分，题库、计时和价格各自独立。"],
+    faq: [
+      ["樱聘适合谁用？", "在海外读书、要参加英文面试的中国学生：找实习或全职工作的求职面试，以及申请港新美英加硕士的录取面试。"],
+      ["求职面试和留学申请面试有什么不同？", "求职面试按岗位 JD 和招聘官标准（STAR、结果、和岗位的联系）出题打分；留学申请面试按项目介绍和你的简历出题，侧重动机、学术经历和为什么选这个项目和地区，并模拟 Kira 机面和教授面。"],
+      ["一个兑换码能在几台设备上用？", "一个码最多绑定 3 台设备（比如手机、电脑、平板），同一时间最多 2 台在用。"],
+      ["多少钱？", "求职面试：体验码免费，冲刺卡 29.9 元 / 14 天，春招季卡 69 元 / 90 天（限量）。留学申请面试：体验码免费，冲刺卡 29.9 元 / 14 天。在小红书店铺下单，自动发兑换码，不自动续费。"],
+      ["会帮我代写答案或在面试时实时提示吗？", "不会。樱聘只陪练、不陪考：不代写申请材料，不提供面试中的实时辅助，也不保证结果。"],
+    ],
+  },
+  "mianshi:/qiuzhi": {
+    title: "樱聘·求职面｜留学生英文求职面试 AI 模拟：贴 JD 出题、STAR 打分、改 3 句再答",
+    desc: "樱聘·求职面帮在美国等地找实习和全职的中国留学生练英文面试：贴 JD 出 5 道题、行为面试 STAR、Career Fair 30 秒自我介绍、sponsorship 怎么说。限时作答，AI 按招聘官标准打分，改 3 句再答一遍。",
+    h1: "樱聘·求职面：英文求职面试 AI 模拟",
+    intro: ["贴上岗位描述（JD），AI 面试官约 30 秒出 5 道针对这个岗位的题，并标出岗位最看重的 3 个能力。", "题目会读出来，准备 30 秒、作答 90–120 秒，时间到自动提交；国内手机用不了网页语音识别时，会自动改成录音模式，也可以打字。", "打分 0–10，给出要点清单（结论、例子、结果、和岗位的联系）、语速、填充词（um、like）和长停顿；挑出最拖分的 3 句，只给中文提示，你重说，它判对错；第二次作答显示分数变化。", "内置市场运营、金融会计、数据分析、软件开发 4 个方向题库，以及 Career Fair 30 秒自我介绍和 sponsorship 表达练习（只练表达，不是移民建议）。"],
+    faq: [
+      ["没有 JD 能练吗？", "可以，直接用 4 个方向的内置题库，或者先练自我介绍、行为面试题。"],
+      ["行为面试 STAR 怎么练？", "选行为题作答后，要点清单会标出情境、任务、行动、结果哪一块缺了，并给出可以直接用的英文例句。"],
+      ["评分失败或者没录到声音怎么办？", "会停在原题、保留你的回答，可以重新录音或改为打字后再提交，这次不计次数。"],
+      ["价格和设备？", "体验码免费（完整练 1 题），冲刺卡 29.9 元 / 14 天，春招季卡 69 元 / 90 天。一个码 3 台设备、同时 2 台在用，不自动续费。"],
+    ],
+  },
+  "mianshi:/liuxue": {
+    title: "樱聘·留学面｜港新美英加硕士申请面试 AI 模拟：Kira 机面、教授面、按简历出题",
+    desc: "樱聘·留学面帮中国学生准备香港、新加坡、美国、英国、加拿大硕士申请的英文面试：填申请项目和简历，AI 出 7 道定制题和练习提纲，模拟 Kira 机面（一次机会）和教授真人面（会追问）。",
+    h1: "樱聘·留学面：硕士申请面试 AI 模拟",
+    intro: ["选申请地区和项目类型，粘贴项目介绍、上传简历（PDF、图片或文字），约 20 秒拿到 7 道针对性的题，以及这个项目最看重的 3 点。", "Kira 机面模式：准备 30 秒、作答 60 秒、只有一次机会，可以 5 题连考全真模拟。真人面模式：答完 AI 面试官会顺着你的回答追问。", "每题可以生成用你自己经历写的提纲（不是背诵稿）。题库按公开面经的题型规律改写，不是学校原题。", "简历原文不保存，只保存 AI 提炼的几条背景要点。"],
+    faq: [
+      ["支持哪些地区和学校？", "香港、新加坡、美国、英国、加拿大的授课型硕士面试；学校和项目由你自己填写，题目按项目介绍和简历生成。"],
+      ["Kira 面试怎么练？", "选 Kira 机面模式：看题后准备 30 秒、作答 60 秒、不能重录，和真实 Kira 一样；也可以 5 题连考，考完一起看分数。"],
+      ["会帮我写个人陈述或面试稿吗？", "不会。只给练习提纲和改句提示，答案要用你自己的话说出来。"],
+      ["价格？", "体验码免费（1 个项目、1 次 5 题模拟），申请面试冲刺卡 29.9 元 / 14 天。不自动续费。"],
+    ],
+  },
+  "kouyu:/": {
+    title: "留子口语陪练 by Cherry Pick｜留学生英语口语 AI 陪练 + Presentation 陪练",
+    desc: "留学生英语口语 AI 陪练：12 个留学真实场景（seminar、教授 office hour、租房、看病），我先说它后改，错题按 1/3/7/21 天复习；新增 Presentation 陪练：讲稿改成口语版、分页计时练讲、模拟 Q&A、上台前 5 分钟速练。",
+    h1: "留子口语陪练：留学生英语口语和 Presentation AI 陪练",
+    intro: ["场景对话：12 个留学真实场景，AI 扮演 seminar 同学、教授、室友、GP 等先开口；你说错了它只给中文提示不给答案，你重说，它判改对没有。结束出 3 道题，错题按 1、3、7、21 天间隔复习。", "Presentation 陪练：贴讲稿或上传 PPT，AI 把它改成好开口的口语版并标出难读的词；一页一页计时练讲，看语速、填充词和可能读不清的词；AI 扮演教授和同学模拟 Q&A；上台前还有只练开场和结尾的 5 分钟速练。", "讲稿只保存在你自己的手机上，服务器不保存原文。只用 AI 练口语，不代写任何作业。"],
+    faq: [
+      ["Presentation 前很紧张，怎么用它练？", "先把讲稿贴进来生成口语版，用「分页练讲」每页讲 1–2 遍，再做「模拟 Q&A」；上台前 5 分钟打开「速练」，只讲开场和结尾。"],
+      ["能上传 PPT 吗？", "可以上传 PPTX（在手机上直接读出每页文字）、PDF 或图片，也可以直接粘贴讲稿。"],
+      ["国内手机能语音作答吗？", "网页语音识别用不了时会自动改成录音模式，由 AI 把录音转成文字；也可以用输入法的语音键或打字。"],
+      ["一个码能在几台设备上用？", "最多绑定 3 台设备，同一时间最多 2 台在用。"],
+    ],
+  },
+};
+const seoEsc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+function seoKey(url) { const site = isIV(url) ? "mianshi" : "kouyu"; const p = url.pathname.replace(/\/+$/, "") || "/"; return SEO[site + ":" + p] ? site + ":" + p : site + ":/"; }
+// 把标题、描述、JSON-LD 和静态介绍写进页面
+function seoPage(html, url) {
+  const k = seoKey(url), d = SEO[k], origin = "https://" + url.host, path = k.split(":")[1], canon = origin + (path === "/" ? "/" : path);
+  const ld = [
+    { "@context": "https://schema.org", "@type": "SoftwareApplication", name: d.h1.split("：")[0], alternateName: k.startsWith("mianshi") ? [SEO_BRAND.iv, "Cherry Pick 面试"] : [SEO_BRAND.ko, "Cherry Pick 口语"], applicationCategory: "EducationalApplication", operatingSystem: "Web", url: canon, description: d.desc, inLanguage: ["zh-CN", "en"], publisher: { "@type": "Organization", name: SEO_BRAND.org } },
+    { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: d.faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) },
+  ];
+  const head = `<title>${seoEsc(d.title)}</title>\n<meta name="description" content="${seoEsc(d.desc)}">\n<link rel="canonical" href="${seoEsc(canon)}">\n<meta property="og:title" content="${seoEsc(d.title)}">\n<meta property="og:description" content="${seoEsc(d.desc)}">\n<meta property="og:type" content="website">\n<meta property="og:url" content="${seoEsc(canon)}">\n<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>`;
+  const body = `<section class="seo" id="seo" aria-label="介绍"><h2>${seoEsc(d.h1)}</h2>${d.intro.map((x) => `<p>${seoEsc(x)}</p>`).join("")}<h3>常见问题</h3><dl>${d.faq.map(([q, a]) => `<dt>${seoEsc(q)}</dt><dd>${seoEsc(a)}</dd>`).join("")}</dl></section>`;
+  return html.replace(/<title>[^<]*<\/title>/, head).replace("<!--SEO-->", body);
+}
+function seoFiles(url) {
+  const iv = isIV(url), o = "https://" + url.host;
+  const keys = Object.keys(SEO).filter((k) => k.startsWith(iv ? "mianshi" : "kouyu"));
+  if (url.pathname === "/robots.txt") return [`User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nSitemap: ${o}/sitemap.xml\n`, "text/plain"];
+  if (url.pathname === "/sitemap.xml") return [`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${keys.map((k) => `<url><loc>${o}${k.split(":")[1]}</loc></url>`).join("\n")}\n</urlset>\n`, "application/xml"];
+  if (url.pathname === "/llms.txt") return [`# ${iv ? "樱聘 by Cherry Pick" : "留子口语陪练 by Cherry Pick"}\n\n> ${SEO[keys[0]].desc}\n\n` + keys.map((k) => { const d = SEO[k]; return `## ${d.h1}\n\nURL: ${o}${k.split(":")[1]}\n\n${d.intro.map((x) => "- " + x).join("\n")}\n\n### 常见问题\n\n${d.faq.map(([q, a]) => `- ${q} ${a}`).join("\n")}\n`; }).join("\n") + `\n## 相关\n\n- ${iv ? "英语口语与 Presentation 陪练：https://kouyu.cherrypick.cc/" : "英文面试陪练（樱聘）：https://mianshi.cherrypick.cc/"}\n`, "text/plain"];
+  return null;
+}

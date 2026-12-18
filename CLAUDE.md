@@ -7,6 +7,8 @@
 coach-worker/            一个 Cloudflare Worker（线上名 liuzi-coach）同时服务两个站，按 hostname 区分
   src/worker_src.js      口语站后端 + 路由 + 兑换码/席位/后台逻辑；含 // __IV_SERVER__ 占位
   src/iv_server.js       面试站后端（handleIV：求职面试 IV/IVS/IVT + 申请面试 AP/APT）
+  src/pres_server.js     口语站 Presentation 陪练后端（handlePres）
+  src/seo_server.js      GEO/SEO：入口页静态内容、JSON-LD、llms.txt、robots、sitemap
   src/app.html           口语站前端 kouyu.cherrypick.cc（CSS 也被面试站复用）
   src/iv.html            面试站前端 mianshi.cherrypick.cc（/*__BASE_CSS__*/ 由 build 从 app.html 拷入）
   src/admin.html         口语站后台 /admin
@@ -35,7 +37,7 @@ scripts/check.sh         本地检查
 - **部署、推送、改线上数据都要 cc 明确同意。**
 
 ## 产品规则
-- 兑换码前缀：口语 LX-（会员，31 天，占席位）/ TRY-（试用 3 天 60 轮，不占席）；面试 IV-（29.9/14 天/400 次/3 岗位）、IVS-（春招季卡 69/90 天/限席，默认 50）、IVT-（体验）；申请面试 AP-（29.9/14 天/3 项目）、APT-（体验 3 天/1 项目）。跨站码互相拒绝。一码最多 2 台设备。可勾「首次使用才计时」。
+- 兑换码前缀：口语 LX-（会员，31 天，占席位）/ TRY-（试用 3 天 60 轮，不占席）；面试 IV-（29.9/14 天/400 次/3 岗位）、IVS-（春招季卡 69/90 天/限席，默认 50）、IVT-（体验）；申请面试 AP-（29.9/14 天/3 项目）、APT-（体验 3 天/1 项目）。跨站码互相拒绝。一码最多 3 台设备、同时 2 台在线。可勾「首次使用才计时」。
 - 销售：小红书店铺虚拟商品 + 卡密自动发货（后台「导出卡密」）。
 - AI：Gemini 免费 key。面试接口用 gemini-3.5-flash-lite + 逐行文本格式（flash-lite-latest 的 JSON 模式中文常出错字），失败回退 gemini-flash-lite-latest。不要把静音录音送转写（Gemini 会编句子）。
 - 定位：「只陪练，不陪考」，不代写、不保结果、sponsorship 只练表达不是移民建议。题库自写，不搬小红书原文。
