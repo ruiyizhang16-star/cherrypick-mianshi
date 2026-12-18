@@ -470,7 +470,7 @@ ${(ld || []).map((x) => `<script type="application/ld+json">${JSON.stringify(x).
 const coBlock = (F) => F.co ? `<section class="wrap band"><h2 class="h2">面试流程（官方和公开报道）</h2><ol class="flow small costeps">${F.steps.map((x) => `<li><span>${H(x)}</span></li>`).join("")}</ol><p class="sub">整理自下方来源，${YP_CO_CHK} 核对。公司每年会调整流程，以官网和邮件通知为准。</p></section>` : "";
 const coSrc = (F) => F.co ? `<section class="wrap band"><h2 class="h2">来源</h2><ul class="cosrc">${F.src.map(([t, u, k]) => `<li><span class="srck">${H(k)}</span><a href="${H(u)}" rel="nofollow noopener" target="_blank">${H(t)}</a></li>`).join("")}</ul><p class="sub">「面经」是个人分享，只代表当时某个岗位的经历；标了年份的旧面经仅供参考。</p></section>` : "";
 // 以前用兑换码练过、还没注册账号的学员：首页顶部提示可以继续用旧版，或注册后把码兑换进来
-const OLD_JS = `document.addEventListener("click",e=>{const a=e.target.closest("[data-back]");if(a&&document.referrer.indexOf(location.origin)===0&&history.length>1){e.preventDefault();history.back()}});(()=>{try{const L=localStorage;if(L.getItem("yp_tok"))return;if(!Object.keys(L).some(k=>k==="code"||/^code_/.test(k)&&L.getItem(k)))return;const d=document.createElement("div");d.className="oldbar";d.innerHTML='<div class="wrap">你之前用兑换码练过。可以<a href="/classic">继续用旧版</a>，或<a href="/app#/signup">注册账号</a>后在「我的」里兑换，练习记录会一起转过来。</div>';document.body.prepend(d)}catch(e){}})()`;
+const OLD_JS = `document.addEventListener("click",e=>{const a=e.target.closest("[data-back]");if(a&&document.referrer.indexOf(location.origin)===0&&history.length>1){e.preventDefault();history.back()}});(()=>{try{const L=localStorage;if(L.getItem("yp_tok")||sessionStorage.getItem("yp_session_tok"))return;if(!Object.keys(L).some(k=>k==="code"||/^code_/.test(k)&&L.getItem(k)))return;const d=document.createElement("div");d.className="oldbar";d.innerHTML='<div class="wrap">你之前用兑换码练过。可以<a href="/classic">继续用旧版</a>，或<a href="/app#/signup">注册账号</a>后在「我的」里兑换，练习记录会一起转过来。</div>';document.body.prepend(d)}catch(e){}})()`;
 const ORG_LD = (url) => ({ "@context": "https://schema.org", "@type": "Organization", name: "Cherry Pick", alternateName: ["樱答", "Yingda", "樱答 AI 面试", "樱说", "Yingshuo"], url: "https://" + url.host + "/", description: "樱答是 Cherry Pick 出品的 AI 英文面试陪练：留学面（港新英美加硕士申请面试）和求职面（海外实习和全职英文面试）。" });
 
 // 首页的「试题卡」和示范批改稿
@@ -487,7 +487,7 @@ function regStats() {
     return { n: REG_ZH[r], s: Object.keys(cnt).length, p: ps.length, top };
   }).filter((r) => r.p);
 }
-function ypHome(url) {
+function ypHome(url, env) {
   const cat = (line) => ypCats(line).map((c) => `<div class="idx-cat"><h3>${H(c.n)}</h3><ul>${c.fs.map((f) => `<li><a href="/bank/${f.id}">${H(f.name)}</a><span>${f.qs.length} 题</span></li>`).join("")}</ul></div>`).join("");
   const body = `
 <section class="hero wrap">
@@ -498,12 +498,18 @@ function ypHome(url) {
       <a class="entry-a" href="/liuxue"><span class="entry-k">我要申请硕士</span><span class="entry-n">留学面</span><span class="entry-d">商科、工科、传媒、教育、法学 ${ypCount("ap")} 道高频题型 · Kira 机面 / 真人面</span></a>
       <a class="entry-a" href="/qiuzhi"><span class="entry-k">我要找工作</span><span class="entry-n">求职面</span><span class="entry-d">投行、咨询、数据、产品、运营、工程、医药 + ${YP_BANK.filter((f) => f.co).length} 家企业专题 ${ypCount("job")} 道 · 贴 JD 出定制题</span></a>
     </div>
+    <div class="hero-cta"><a class="btn btn-cherry" href="/app#/signup">免费注册</a><a class="hero-members" href="#membership">会员 ¥${Math.min(...YP_PLANS.map(p => Number(p.price)))}/月起 <span aria-hidden="true">↓</span></a></div>
   </div>
   <figure class="slip" aria-label="面试题示例" data-hero='${H(JSON.stringify(HERO_QS))}'>
     <figcaption class="slip-meta"><span class="rec" aria-hidden="true"></span><span id="hm">${H(HERO_QS[0][0])}</span></figcaption>
     <blockquote class="slip-q" id="hq">${H(HERO_QS[0][1])}</blockquote>
     <div class="slip-bar"><span class="slip-lab">准备时间</span><span class="bar"><i id="hb"></i></span><span class="slip-t" id="ht">00:${HERO_QS[0][2]}</span></div>
   </figure>
+</section>
+
+<section class="wrap band membership-section" id="membership">
+  <div class="membership-heading"><div><h2 class="h2">选择你的会员</h2><p class="sub">先免费体验，按需要开通留学面、求职面或双轨会员。</p></div><span class="membership-note">按月使用 · 自主续购</span></div>
+  ${ypMemberCards(env)}
 </section>
 
 <section class="wrap band">
@@ -545,7 +551,7 @@ function ypHome(url) {
 <section class="wrap band cta-end">
   <h2 class="h2">注册就能免费练</h2>
   <p class="sub">留学面送 5 次打分（正好一套 Kira 全真模拟），求职面送 3 次。同一个账号手机、电脑都能用。</p>
-  <a class="btn btn-cherry" href="/app#/signup">免费注册</a> <a class="btn btn-line" href="/pricing">看会员价格</a>
+  <a class="btn btn-cherry" href="/app#/signup">免费注册</a> <a class="btn btn-line" href="#membership">选择会员</a>
 </section>
 <script>${HERO_JS}</script>`;
   return ypPage(url, { title: "樱答 Yingda · AI 英文面试陪练：留学申请面试和求职面试 | Cherry Pick", desc: "樱答（Yingda，Cherry Pick 出品）是 AI 英文面试陪练：港新英美加硕士申请面试（Kira 机面、真人面）和海外求职英文面试。按专业和岗位细分的面经题库，限时作答，AI 打分、追问、逐句批改，还能按简历生成面试小抄。", path: "/", body, active: "", kw: "樱答官网,樱答面试,AI英文面试陪练",
@@ -594,14 +600,24 @@ ${coSrc(F)}<section class="wrap band cta-end"><p class="sub">题目按公开面�
   return ypPage(url, { title: F.co ? `${F.name}面试流程和高频题（${F.en} interview process）| 樱答` : `${F.name}${isAp ? "硕士面试" : "面试"}高频题和面经规律（${F.en}）| 樱答`, desc: F.co ? `${F.name}校招和实习面试流程（整理自官方招聘页和公开报道，附来源）、考察重点和 ${F.qs.length} 道高频题，每道题都写了面试官想听什么。` : `${F.name}（${F.who}）${isAp ? "申请面试" : "求职面试"}的 ${F.qs.length} 道高频英文题、面经规律和常见坑，每道题都写了面试官想听什么。`, path: "/bank/" + F.id, body, active: F.line, ld });
 }
 
+function ypMemberCards(env) {
+  const products = nowpayOn(env) ? nowpayProducts(env) : {};
+  const free = `<div class="plan"><h2>免费体验</h2><p class="price">0<small>元</small></p><ul><li>留学面 5 次打分，正好一套 Kira 全真模拟</li><li>求职面 3 次打分</li><li>上传简历出题 1 次，贴 JD 出题 1 次</li><li>全部题库和面经规律都能看</li></ul><a class="btn btn-line btn-wide" href="/app#/signup">免费注册</a></div>`;
+  const paid = ["ap", "job", "all"].map(id => YP_PLANS.find(p => p.id === id)).map(p => {
+    const direct = !!products[p.id];
+    const scope = p.id === "all" ? "留学面 + 求职面会员" : LINE_N[p.id] + "会员";
+    const href = direct ? `/app#/buy/${p.id}` : "/app#/me";
+    const label = direct ? "立即开通" : "开通会员";
+    return `<div class="plan${p.hot ? " plan-hot" : ""}"><h2>${H(p.name)}</h2><p class="price">${H(p.price)}<small>元 / 月</small></p><ul><li>${H(scope)}</li><li>每月 ${YP_PAID_CAP} 次 AI 打分和出题</li><li>${p.lines === 2 ? "申请项目与目标岗位管理" : p.id === "ap" ? "申请项目管理与定制题" : "目标岗位管理与定制题"}</li></ul><a class="btn ${p.hot ? "btn-cherry" : "btn-ink"} btn-wide" href="${href}">${label}</a></div>`;
+  }).join("");
+  return `<div class="plans">${free}${paid}</div>`;
+}
+
 function ypPricing(url, env) {
   const channels = [alipayOn(env) || nowpayOn(env) ? "支付宝官方支付" : "", afdSalesOn(env) ? "爱发电（支持微信和支付宝）" : ""].filter(Boolean);
-  const buyTxt = channels.length ? "注册登录后，在「我的」里选套餐，通过" + channels.join("或") + "付款，付完天数自动到账。也可以在小红书 / 抖音搜「Cherry Pick 樱答」下单兑换码。" : YP_BUY;
+  const buyTxt = channels.length ? "点击上方套餐，登录或注册后即可通过" + channels.join("或") + "完成付款。" : YP_BUY;
   const body = `<section class="wrap pagehead"><p class="crumb"><a href="/">樱答</a> / 会员</p><h1>会员价格</h1><p class="lead">注册就有免费体验。${nowpayOn(env) ? "即刻收月卡按自然月计算，到期后可重新购买；已有兑换码仍可在账号内兑换。" : "会员按月买，一次可以买几个月；到期前再买，天数会接着往后加。"}</p></section>
-<section class="wrap band"><div class="plans">
-<div class="plan"><h2>免费体验</h2><p class="price">0<small>元</small></p><ul><li>留学面 5 次打分，正好一套 Kira 全真模拟</li><li>求职面 3 次打分</li><li>上传简历出题 1 次，贴 JD 出题 1 次</li><li>全部题库和面经规律都能看</li></ul><a class="btn btn-line" href="/app#/signup">免费注册</a></div>
-${YP_PLANS.map((p) => `<div class="plan${p.hot ? " plan-hot" : ""}"><h2>${H(p.name)}</h2><p class="price">${H(p.price)}<small>元 / 月</small></p><ul><li>${H(nowpayOn(env) ? (p.id === "all" ? "留学面 + 求职面会员" : LINE_N[p.id] + "会员") : p.note)}</li><li>每月 ${YP_PAID_CAP} 次 AI 打分和出题</li><li>${p.lines === 2 ? "申请项目最多存 30 个，目标岗位 3 个" : p.id === "ap" ? "申请项目最多同时存 30 个" : "目标岗位最多同时存 3 个"}</li></ul><span class="plan-code">兑换码前缀 ${H(p.prefix)}</span></div>`).join("")}
-</div>
+<section class="wrap band membership-section">${ypMemberCards(env)}
 <div class="rules"><h2 class="h2">怎么买、怎么用</h2><ol class="flow small"><li><b>下单</b><span>${H(buyTxt)}</span></li><li><b>开通</b><span>${channels.length ? "网页付款确认后会员自动到账。已有兑换码，也可以在「我的」粘贴兑换。" : "登录后打开「我的」，粘贴兑换码，天数立刻加到账号上。"}</span></li><li><b>多设备</b><span>一个账号最多登录 ${YP_MAX_DEV} 台设备（比如手机、电脑、平板），同一时间最多 ${YP_ON_DEV} 台在练习，满了可以自己移除旧设备，每 7 天最多 ${YP_RM_PER_WEEK} 次。</span></li></ol>
 <h2 class="h2">邀请好友</h2><p class="sub">在「我的」里复制你的邀请链接。好友用它注册，并第一次兑换付费码后，你们俩各加 ${YP_INV_DAYS} 天（每人每月最多奖励 ${YP_INV_MONTH} 次）。</p>
 <p class="sub">以前买的 IV- / IVS- / AP- 兑换码也能兑换到账号里，剩余天数和练习记录会一起搬过来。</p></div></section>`;
@@ -688,7 +704,7 @@ function ypAppData(env) {
 async function ypRoute(req, env, url) {
   const P = url.pathname;
   if (req.method === "GET") {
-    if (P === "/") return ypHome(url);
+    if (P === "/") return ypHome(url, env);
     if (P === "/liuxue") return ypLine(url, "ap");
     if (P === "/qiuzhi") return ypLine(url, "job");
     if (P === "/pricing") return ypPricing(url, env);

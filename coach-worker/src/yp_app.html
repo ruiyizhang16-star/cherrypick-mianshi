@@ -155,6 +155,7 @@ details.fmt summary{cursor:pointer;color:var(--ink);font-weight:600;font-size:13
 /* 表单 */
 .form{display:grid;gap:14px;max-width:520px}
 .form label{display:grid;gap:4px;font-size:14px;font-weight:600}
+.form label.remember-line{display:flex;align-items:center;gap:8px;font-weight:500}.remember-line input{width:18px;height:18px;accent-color:var(--ink);margin:0}
 .inp,textarea.inp,select.inp{width:100%;border:1.5px solid var(--rule);border-radius:8px;background:var(--sheet);padding:11px 12px;font-size:16px;font-weight:400}
 .inp:focus{border-color:var(--ink);outline:0}
 textarea.inp{min-height:150px;line-height:1.6;resize:vertical}
@@ -165,6 +166,7 @@ textarea.inp{min-height:150px;line-height:1.6;resize:vertical}
 .authbox h1{font-size:28px;font-weight:800;margin-bottom:6px}
 .gor{display:flex;align-items:center;gap:12px;margin:20px 0 14px;color:var(--mute);font-size:13px}.gor::before,.gor::after{content:"";flex:1;height:1px;background:var(--rule)}
 .paytip{position:fixed;left:16px;right:16px;bottom:76px;z-index:50;background:var(--sheet);border:1px solid var(--rule);border-radius:12px;padding:12px 14px;box-shadow:0 6px 24px rgba(24,33,58,.12)}.paytip:empty{display:none}
+.checkout-page{max-width:540px;margin:18px auto 0}.checkout-card{background:var(--sheet);border:1px solid var(--rule);border-radius:12px;padding:24px;box-shadow:0 6px 24px rgba(24,33,58,.06);margin-top:14px}.checkout-summary{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding-bottom:18px;border-bottom:1px solid var(--rule)}.checkout-summary h2{font-size:19px}.checkout-price{font-size:30px;font-weight:800;line-height:1;color:var(--ink);white-space:nowrap}.checkout-price small{font-size:13px;font-weight:400;color:var(--mute)}.checkout-method{display:grid;justify-items:center;text-align:center;gap:12px;padding:20px 0 8px}.checkout-method h3{font-size:18px}.checkout-method .note{margin:0}.checkout-qr{display:block;padding:10px;border:1px solid var(--rule);border-radius:6px;background:#fff}.checkout-qr img{display:block;width:184px;max-width:100%;height:auto}.checkout-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.checkout-actions>*{flex:1}.checkout-finish{padding:22px 0;text-align:center}.checkout-finish h3{font-size:22px;color:var(--pine)}@media(max-width:520px){.checkout-card{padding:18px}.checkout-summary{gap:8px}.checkout-price{font-size:24px}}
 .gbtn{display:flex;align-items:center;justify-content:center;gap:10px}.gnote{margin-top:8px}
 .atabs{display:flex;gap:18px;margin:18px 0 16px;border-bottom:1px solid var(--rule)}
 .atabs button{border:0;background:none;padding:8px 0;font-size:16px;color:var(--mute);cursor:pointer}
@@ -355,9 +357,16 @@ textarea.inp{min-height:150px;line-height:1.6;resize:vertical}
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const SESSION={get(k){try{return sessionStorage.getItem(k)}catch(e){return null}},set(k,v){try{sessionStorage.setItem(k,v)}catch(e){}},del(k){try{sessionStorage.removeItem(k)}catch(e){}}};
 const lang="zh",Y=window.YP;
 const LN={ap:"留学面",job:"求职面"};
-let TOK=LS.get("yp_tok")||"";
+let TOK=LS.get("yp_tok")||SESSION.get("yp_session_tok")||"";
+const rememberDefault=()=>LS.get("yp_remember")!=="0";
+function setLoginToken(token,remember){TOK=token;LS.set("yp_remember",remember?"1":"0");LS.del("yp_tok");SESSION.del("yp_session_tok");if(remember)LS.set("yp_tok",token);else SESSION.set("yp_session_tok",token)}
+function clearLoginToken(){TOK="";LS.del("yp_tok");SESSION.del("yp_session_tok")}
+function saveNext(hash){if(/^#\/(?!signup(?:\/|$)|login(?:\/|$)|forgot(?:\/|$)|g(?:\/|$))/.test(hash||""))SESSION.set("yp_next",hash)}
+function getNext(){const h=SESSION.get("yp_next")||LS.get("yp_next")||"";return /^#\/(?!signup(?:\/|$)|login(?:\/|$)|forgot(?:\/|$)|g(?:\/|$))/.test(h)?h:""}
+function takeNext(){const h=getNext();SESSION.del("yp_next");LS.del("yp_next");return h||"#/home/"+LINE}
 const DEV=LS.get("yp_dev")||(()=>{const d=[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,"0")).join("");LS.set("yp_dev",d);return d})();
 let LINE=LS.get("yp_line")==="job"?"job":"ap";
 const D={ap:null,job:null};let ME=null,iv=null,ivTimer=0,ivRec=null,current="";
@@ -368,7 +377,7 @@ async function api(path,body,line){
  let r;try{r=await fetch(path,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({tok:TOK,dev:DEV,line:line||LINE,lang,...body})})}
  catch(e){throw new Error("网络连不上，检查一下网络再试")}
  const j=await r.json().catch(()=>({error:"服务器没有正常返回（"+r.status+"），稍后再试"}));
- if(j.relogin){TOK="";LS.del("yp_tok");D.ap=D.job=null;LS.set("yp_next",location.hash);go("#/login");throw new Error(j.error)}
+ if(j.relogin){clearLoginToken();D.ap=D.job=null;saveNext(location.hash);go("#/login");throw new Error(j.error)}
  if(!r.ok||j.error){const e=new Error(j.error||("出错了（"+r.status+"）"));e.data=j;e.status=r.status;throw e}
  const L=D[line||LINE];if(j.left!=null&&L)L.left=j.left;
  return j;
@@ -422,10 +431,13 @@ const loadingHTML=t=>`<div class="loading" style="margin-top:30px"><i></i><i></i
 async function route(){
  stopRoom(true);
  const h=location.hash.replace(/^#\/?/,"").split("/");const r=h[0]||"home";
- if(r==="signup"||r==="login")return authView(r);
+ if(r==="signup"||r==="login"){
+  if(TOK){const hash=location.hash;try{const j=await api("/api/yp/me",{});ME=j.me;if(TOK&&location.hash===hash)return go(takeNext());return}catch(e){if(!TOK||location.hash!==hash)return}}
+  return authView(r);
+ }
  if(r==="forgot")return forgotView();
  if(r==="g")return gView(h[1]||"");
- if(!TOK){LS.set("yp_next",location.hash||"#/home");return go(LS.get("yp_email")?"#/login":"#/signup")}
+ if(!TOK){saveNext(location.hash||"#/home");return go(LS.get("yp_email")?"#/login":"#/signup")}
  try{
   if(r==="home"){if(h[1]==="ap"||h[1]==="job"){LINE=h[1];LS.set("yp_line",LINE)}setView(loadingHTML(),"home");await load(LINE);if(LINE==="ap")await progs();return home()}
   if(r==="s"||r==="p"){LINE="ap";LS.set("yp_line","ap");setView(loadingHTML(),"home");await load("ap");await progs();return r==="s"?schoolView(decodeURIComponent(h[1]||"")):progView(h[1]||"")}
@@ -438,6 +450,7 @@ async function route(){
   if(r==="mock"){LINE="ap";await load("ap");return kiraMock(h[1]&&FIELD(h[1])?h[1]:undefined)}
   if(r==="rec"){setView(loadingHTML(),"rec");await load(LINE);return recView()}
   if(r==="me"){setView(loadingHTML(),"me");await load(LINE);return meView()}
+  if(r==="buy"){return checkoutView(h[1],h[2]==="return")}
   go("#/home");
  }catch(e){if(!TOK)return;setView(`<p class="warnline">${esc(e.message)}</p><button class="btn btn-ink" onclick="location.reload()">重新加载</button>`,"home")}
 }
@@ -449,27 +462,29 @@ $$("[data-nav]").forEach(a=>a.addEventListener("click",e=>{if(a.dataset.nav==="h
 // ---------- 注册 / 登录 ----------
 function authView(mode){
  const inv=LS.get("yp_inv")||"";
- setView(`<div class="authbox"><h1>${mode==="signup"?"注册樱答":"登录樱答"}</h1><p class="note">一个账号，留学面和求职面都能用。注册就有免费体验：留学面 5 次打分，求职面 3 次。</p>
+ const selected=(Y.nowpayPlans||[]).find(p=>getNext().split("/")[2]===p.id&&getNext().startsWith("#/buy/"));
+ setView(`<div class="authbox"><h1>${mode==="signup"?"注册樱答":"登录樱答"}</h1><p class="note">一个账号，留学面和求职面都能用。注册就有免费体验：留学面 5 次打分，求职面 3 次。</p>${selected?`<div class="status"><b>${esc(selected.name)}</b><span class="grow">¥${esc(selected.price)} / 月</span><span class="note">登录或注册后继续付款</span></div>`:""}
  <div class="atabs" role="tablist"><button data-m="signup" aria-pressed="${mode==="signup"}">注册</button><button data-m="login" aria-pressed="${mode==="login"}">登录</button></div>
  <form class="form" id="af" novalidate>
   <label>邮箱<input class="inp" id="aEm" type="email" autocomplete="email" inputmode="email" value="${esc(LS.get("yp_email")||"")}" required></label>
   <label>密码<input class="inp" id="aPw" type="password" autocomplete="${mode==="signup"?"new-password":"current-password"}" minlength="6" required><span class="hint">${mode==="signup"?"至少 6 位。忘记密码时，用这个邮箱收验证码重设，请填常用邮箱。":`<a href="#/forgot">忘记密码？用邮箱验证码重设</a>`}</span></label>
   ${mode==="signup"?`<label>邀请码（选填）<input class="inp" id="aInv" value="${esc(inv)}" maxlength="8" style="text-transform:uppercase"><span class="hint">好友邀请你的话填上。你第一次开通会员后，你们俩各加 ${Y.invDays} 天。</span></label>`:""}
+  <label class="remember-line"><input type="checkbox" id="aRemember" ${rememberDefault()?"checked":""}>下次自动登录（本设备）</label>
   <div id="aDev"></div>
   <p class="formmsg" id="aMsg" aria-live="polite"></p>
   <button class="btn btn-ink btn-wide" id="aGo">${mode==="signup"?"注册并开始":"登录"}</button>
   <p class="note">在微信里打开也可以。练习需要麦克风，第一次会弹出权限，点允许。</p>
  </form>${Y.google?gBtn():""}</div>`,"");
  {const ge=new URLSearchParams(location.search).get("gerr");if(ge){msgIn($("#aMsg"),G_ERR[ge]||G_ERR.fail);history.replaceState(null,"",location.pathname+location.hash)}}
- if($("#gGo"))$("#gGo").onclick=()=>{const v=$("#aInv")?$("#aInv").value.trim():(LS.get("yp_inv")||"");location.href="/auth/google"+(v?"?inv="+encodeURIComponent(v.toUpperCase()):"")};
+ if($("#gGo"))$("#gGo").onclick=()=>{const v=$("#aInv")?$("#aInv").value.trim():(LS.get("yp_inv")||"");LS.set("yp_remember",$("#aRemember").checked?"1":"0");location.href="/auth/google"+(v?"?inv="+encodeURIComponent(v.toUpperCase()):"")};
  $$(".atabs button").forEach(b=>b.onclick=()=>go("#/"+b.dataset.m));
  $("#af").onsubmit=async e=>{e.preventDefault();const b=$("#aGo"),em=$("#aEm").value.trim(),pw=$("#aPw").value,rm=($("input[name=rmdev]:checked")||{}).value;
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em))return msgIn($("#aMsg"),"邮箱格式不对");
   if(pw.length<6)return msgIn($("#aMsg"),"密码至少 6 位");
   b.disabled=true;msgIn($("#aMsg"),mode==="signup"?"正在注册…":"正在登录…",true);
   try{const j=await api(mode==="signup"?"/api/yp/register":"/api/yp/login",{email:em,pw,inv:mode==="signup"?$("#aInv").value.trim():undefined,rm});
-   TOK=j.tok;LS.set("yp_tok",TOK);LS.set("yp_email",em);ME=j.me;D.ap=D.job=null;
-   const nx=LS.get("yp_next");LS.del("yp_next");go(nx&&!/signup|login/.test(nx)?nx:"#/home/"+LINE)}
+   setLoginToken(j.tok,$("#aRemember").checked);LS.set("yp_email",em);ME=j.me;D.ap=D.job=null;
+   go(takeNext())}
   catch(er){b.disabled=false;msgIn($("#aMsg"),er.message);
    if(er.status===409&&mode==="signup")setTimeout(()=>go("#/login"),1200);
    if(er.data&&er.data.need==="device"){const d=er.data;$("#aDev").innerHTML=`<p class="note" style="color:var(--ink)">选一台不用的设备移除（这 7 天还能移除 ${d.rmLeft} 次）：</p><div class="devs">${d.devices.map(x=>`<label><input type="radio" name="rmdev" value="${esc(x.id)}">${esc(x.name)}<span class="note" style="margin-left:auto">最近 ${esc(x.at)}</span></label>`).join("")}</div>`;b.textContent="移除这台设备并登录";msgIn($("#aMsg"),d.rmLeft>0?"":er.message)}}
@@ -483,9 +498,9 @@ const gBtn=()=>`<div class="gor"><span>或</span></div>${INAPP?`<p class="note g
 async function gView(tk,rm){
  setView(`<div class="authbox"><h1>正在用 Google 登录</h1><div id="gDev"></div><p class="formmsg ok" id="gMsg" aria-live="polite">稍等一下…</p><p class="note"><a href="#/login">改用邮箱登录</a></p></div>`,"");
  try{const j=await api("/api/yp/gfinish",{ticket:tk,rm});
-  TOK=j.tok;LS.set("yp_tok",TOK);LS.set("yp_email",j.email||"");ME=j.me;D.ap=D.job=null;
+  setLoginToken(j.tok,rememberDefault());LS.set("yp_email",j.email||"");ME=j.me;D.ap=D.job=null;
   const fresh=new URLSearchParams(location.search).has("new");if(fresh)history.replaceState(null,"",location.pathname+location.hash);
-  const nx=LS.get("yp_next");LS.del("yp_next");go(nx&&!/signup|login|\/g\//.test(nx)?nx:"#/home/"+LINE)}
+  go(takeNext())}
  catch(er){msgIn($("#gMsg"),er.message);
   if(er.data&&er.data.need==="device"){const d=er.data;$("#gDev").innerHTML=`<p class="note" style="color:var(--ink)">选一台不用的设备移除（这 7 天还能移除 ${d.rmLeft} 次）：</p><div class="devs">${d.devices.map(x=>`<label><input type="radio" name="rmdev" value="${esc(x.id)}">${esc(x.name)}<span class="note" style="margin-left:auto">最近 ${esc(x.at)}</span></label>`).join("")}</div><button class="btn btn-ink btn-wide" id="gRm" style="margin-top:12px">移除这台设备并登录</button>`;
    $("#gRm").onclick=()=>{const v=($("input[name=rmdev]:checked")||{}).value;if(!v)return msgIn($("#gMsg"),"先选一台要移除的设备");gView(tk,v)}}}
@@ -499,6 +514,7 @@ function forgotView(){
   <div class="frow"><button type="button" class="btn btn-ghost" id="fSend">发送验证码</button><span class="note" id="fSent" aria-live="polite"></span></div>
   <label>验证码<input class="inp" id="fCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 位数字"></label>
   <label>新密码<input class="inp" id="fPw" type="password" autocomplete="new-password" minlength="6"><span class="hint">至少 6 位。改好后其他设备会退出，这台直接登录。</span></label>
+  <label class="remember-line"><input type="checkbox" id="fRemember" ${rememberDefault()?"checked":""}>下次自动登录（本设备）</label>
   <p class="formmsg" id="fMsg" aria-live="polite"></p>
   <button class="btn btn-ink btn-wide" id="fGo">重设密码并登录</button>
   <p class="note"><a href="#/login">想起来了，回去登录</a></p>
@@ -513,7 +529,7 @@ function forgotView(){
   if(code.length!==6)return msgIn($("#fMsg"),"验证码是 6 位数字");
   if(pw.length<6)return msgIn($("#fMsg"),"新密码至少 6 位");
   const b=$("#fGo");b.disabled=true;msgIn($("#fMsg"),"正在重设…",true);
-  try{const j=await api("/api/yp/reset",{email:em(),code,pw,rm});TOK=j.tok;LS.set("yp_tok",TOK);LS.set("yp_email",em());ME=j.me;D.ap=D.job=null;clearInterval(timer);go("#/home/"+LINE)}
+  try{const j=await api("/api/yp/reset",{email:em(),code,pw,rm});setLoginToken(j.tok,$("#fRemember").checked);LS.set("yp_email",em());ME=j.me;D.ap=D.job=null;clearInterval(timer);go(takeNext())}
   catch(er){b.disabled=false;msgIn($("#fMsg"),er.message);
    if(er.data&&er.data.need==="device"){clearInterval(timer);msgIn($("#fMsg"),"密码已经改好了。这个账号已经登录了 "+Y.maxDev+" 台设备，正在转到登录页：用新密码登录，再选一台不用的设备移除。",true);setTimeout(()=>go("#/login"),2500)}}};
 }
@@ -523,7 +539,8 @@ function statusBar(){
  const L=D[LINE],m=ME&&ME[LINE];
  if(L.paid)return`<div class="status"><span class="grow"><b>${LN[LINE]}会员</b> · 还剩 ${m.days} 天（到 ${esc(m.exp)}）· 本月还能用 ${L.left} 次</span><a class="btn btn-ghost btn-sm" href="#/me">续费 / 兑换</a></div>`;
  const runs=L.hist.filter(h=>h.round===1&&(LINE==="ap"?/^(bka|bkk|prog|fu|ap):/.test(h.key):!/^(bka|bkk|prog|fu|ap):/.test(h.key))).length,lim=LINE==="ap"?5:3;
- return`<div class="status free"><span class="grow"><b>免费体验</b> · ${LINE==="ap"?"留学面":"求职面"}打分已用 ${Math.min(runs,lim)} / ${lim} 次</span><a class="btn btn-cherry btn-sm" href="#/me">开通会员</a></div>`;
+ const plan=(Y.nowpayPlans||[]).find(p=>p.id===LINE);
+ return`<div class="status free"><span class="grow"><b>免费体验</b> · ${LINE==="ap"?"留学面":"求职面"}打分已用 ${Math.min(runs,lim)} / ${lim} 次</span><a class="btn btn-cherry btn-sm" href="${plan?"#/buy/"+LINE:"#/me"}">${plan?"开通会员 · ¥"+esc(plan.price):"开通会员"}</a></div>`;
 }
 function catList(line){
  return Y.cats[line].map(([cid,cn])=>{const fs=Y.bank.filter(f=>f.line===line&&f.cat===cid);if(!fs.length)return"";
@@ -1221,8 +1238,8 @@ async function meView(){
  const line=l=>me[l].days?`<b>会员</b> · 还剩 ${me[l].days} 天（到 ${esc(me[l].exp)}）`:`免费体验`;
  setView(`<div class="vh"><h1>我的</h1></div><dl class="kv" style="margin-top:12px"><dt>账号</dt><dd>${esc(me.email)}</dd><dt>留学面</dt><dd>${line("ap")}</dd><dt>求职面</dt><dd>${line("job")}</dd></dl>
  ${Y.nowpay?`<div class="sec-h"><h2>支付宝开通会员</h2><a class="note" href="/pricing" target="_blank" rel="noopener">看价格说明</a></div>
- <div class="buyplans">${(Y.nowpayPlans||[]).map(p=>`<button class="buyp${p.hot?" hot":""}" data-nowpay="${esc(p.id)}"><b>${esc(p.name)}</b><span class="pr">${esc(p.price)}<small> 元 / 月</small></span><span class="d">自然月时长包</span></button>`).join("")}</div>
- <div id="nowpayCheckout"></div><p class="formmsg" id="nowpayMsg" aria-live="polite"></p><p class="note">支付宝即刻收确认权益后自动开通相应会员。月卡到期后可再次购买。</p>`:""}
+ <div class="buyplans">${(Y.nowpayPlans||[]).map(p=>`<a class="buyp${p.hot?" hot":""}" href="#/buy/${esc(p.id)}" style="text-decoration:none"><b>${esc(p.name)}</b><span class="pr">${esc(p.price)}<small> 元 / 月</small></span><span class="d">立即开通 ›</span></a>`).join("")}</div>
+ <p class="formmsg" id="nowpayMsg" aria-live="polite"></p><p class="note">支付宝即刻收确认权益后自动开通相应会员。月卡到期后可再次购买。</p>`:""}
  ${Y.alipay?`<div class="sec-h"><h2>支付宝直接付款</h2><a class="note" href="/pricing" target="_blank" rel="noopener">看价格说明</a></div>
  <div class="buyplans">${(Y.alipayPlans||[]).map(p=>`<button class="buyp${p.hot?" hot":""}" data-alipay="${esc(p.id)}"><b>${esc(p.name)}</b><span class="pr">${esc(p.price)}<small> 元 / 月</small></span><span class="d">${esc(p.note)}</span></button>`).join("")}</div>
  <p class="formmsg" id="alipayMsg" aria-live="polite"></p><p class="note">跳转到支付宝官方收银台，付款后天数自动到账。每次购买一个月，到期前可以主动续费。</p>`:""}
@@ -1253,48 +1270,54 @@ async function meView(){
   try{const j=await api("/api/yp/alipay/buy",{plan:x.dataset.alipay});LS.set("yp_alipay_paying",j.otn);if(j.paid){vibeWatch();return}location.href=j.url}
   catch(er){msgIn($("#alipayMsg"),er.message);buttons.forEach(b=>b.disabled=false)}
  });
- $$("[data-nowpay]").forEach(x=>x.onclick=async()=>{
-  const buttons=$$("[data-nowpay]");buttons.forEach(b=>b.disabled=true);msgIn($("#nowpayMsg"),"正在打开支付宝…",true);
-  try{const j=await api("/api/yp/nowpay/buy",{plan:x.dataset.nowpay});
-   if(j.active){ME=j.me;D.ap=D.job=null;msgIn($("#nowpayMsg"),"当前会员有效，到期后可重新购买。",true);buttons.forEach(b=>b.disabled=false);return}
-   LS.set("yp_nowpay_paying",j.plan);nowpayCheckout(j);nowpayWatch();
-   if(/Android|iPhone|iPad|HarmonyOS|Mobile/i.test(navigator.userAgent)) location.href=j.url;
-  }catch(er){msgIn($("#nowpayMsg"),er.message);buttons.forEach(b=>b.disabled=false)}
- });
  $$("[data-buy]").forEach(x=>x.onclick=async()=>{msgIn($("#bMsg"),"正在打开付款页…",true);try{const j=await api("/api/yp/buy",{plan:x.dataset.buy,line:bl});LS.set("yp_paying",JSON.stringify({t:Date.now(),d:ME?ME.ap.days+ME.job.days:0}));location.href=j.url}catch(er){msgIn($("#bMsg"),er.message)}});
  if($("#cf"))$("#cf").onsubmit=async e=>{e.preventDefault();const o=$("#cOtn").value.trim();if(!o)return msgIn($("#cMsg"),"先粘贴订单号");msgIn($("#cMsg"),"查询中…",true);
   try{const j=await api("/api/yp/claim",{otn:o,line:bl});ME=j.me;D.ap=D.job=null;const a=j.added;msgIn($("#cMsg"),`已到账：${a.lines.map(l=>LN[l]).join(" + ")}加了 ${a.days} 天${a.bonus?`，邀请奖励再加 ${a.bonus} 天`:""}。`,true);setTimeout(meView,1600)}catch(er){msgIn($("#cMsg"),er.message)}};
  $("#invC").onclick=()=>{const i=$("#invL");(navigator.clipboard?navigator.clipboard.writeText(i.value):Promise.reject()).then(()=>{$("#invC").textContent="已复制"}).catch(()=>{i.select();$("#invC").textContent="已选中，长按复制"})};
  $$("[data-rm]").forEach(b=>b.onclick=async()=>{if(!confirm2(b,"再点一次移除"))return;try{const j=await api("/api/yp/device",{rm:b.dataset.rm});ME=j.me;meView()}catch(er){b.textContent=er.message}});
  $("#pwf").onsubmit=async e=>{e.preventDefault();try{await api("/api/yp/password",{old:$("#pwO")?$("#pwO").value:"",pw:$("#pwN").value});msgIn($("#pwMsg"),"已保存。其他设备需要用新密码重新登录。",true);if($("#pwO"))$("#pwO").value="";$("#pwN").value="";if(ME)ME.hasPw=true}catch(er){msgIn($("#pwMsg"),er.message)}};
- $("#lo").onclick=async()=>{try{await api("/api/yp/logout",{})}catch(e){}TOK="";LS.del("yp_tok");D.ap=D.job=null;go("#/login")};
+ $("#lo").onclick=async()=>{try{await api("/api/yp/logout",{})}catch(e){}clearLoginToken();SESSION.del("yp_next");LS.del("yp_next");LS.del("yp_nowpay_paying");D.ap=D.job=null;go("#/login")};
  payWatch();
  vibeWatch();
  nowpayWatch();
 }
-// 即刻收托管购买页：电脑扫码，手机唤起支付宝；返回网页后向服务端确认对应商品权益。
-function nowpayCheckout(j){
- const box=$("#nowpayCheckout");if(!box)return;
- box.innerHTML=`<div class="claim" style="text-align:center;margin-top:12px"><p class="note">请用支付宝扫码支付</p><a href="${esc(j.qr)}" target="_blank" rel="noopener"><img alt="支付宝购买二维码" src="${esc(j.qr)}" style="display:block;width:168px;max-width:100%;height:auto;margin:10px auto"></a><a class="btn btn-cherry" href="${esc(j.url)}">打开支付宝</a><p class="note">支付后保持当前账号登录，系统会自动确认会员。</p></div>`;
+// 即刻收官方托管购买入口：桌面浏览器展示支付宝二维码，支持支付宝 App 的设备唤起支付。
+const nowpayMobile=()=>/Android|iPhone|iPad|HarmonyOS|Mobile|AlipayClient/i.test(navigator.userAgent);
+function checkoutFinished(message){const box=$("#nowpayCheckout");if(!box)return;box.innerHTML=`<div class="checkout-finish"><h3>${esc(message)}</h3><p class="note">会员权益可以在「我的」查看。</p><a class="btn btn-cherry btn-wide" href="#/home/${LINE}">开始练习</a></div>`;const actions=$("#nowpayActions");if(actions)actions.innerHTML='<a class="btn btn-line" href="#/me">查看我的会员</a>';}
+async function checkoutView(planId,returning){
+ const plan=(Y.nowpayPlans||[]).find(p=>p.id===planId);
+ if(!plan){setView(`<p class="warnline">该会员暂时无法购买。</p><a class="btn btn-line" href="/pricing">查看会员套餐</a>`,"me");return}
+ setView(`<section class="checkout-page"><div class="vh"><h1>开通会员</h1></div><div class="checkout-card"><div class="checkout-summary"><div><h2>${esc(plan.name)}</h2><p class="note" style="margin:5px 0 0">一个月 · 支付宝即刻收</p></div><div class="checkout-price">¥${esc(plan.price)}<small> / 月</small></div></div><div id="nowpayCheckout">${loadingHTML(returning?"正在确认付款…":"正在准备支付宝付款…")}</div><p class="formmsg" id="nowpayMsg" aria-live="polite"></p><div class="checkout-actions" id="nowpayActions"><button class="btn btn-line" type="button" id="nowpayRefresh" ${returning?"":"disabled"}>我已付款，查询结果</button><a class="btn btn-ghost" href="/pricing">更换套餐</a></div><p class="note" style="margin-top:12px">付款确认后自动开通当前账号的会员，月卡到期后可再次购买。</p></div></section>`,"me");
+ $("#nowpayRefresh").onclick=()=>{LS.set("yp_nowpay_paying",plan.id);nowpayWatch(true)};
+ if(returning){LS.set("yp_nowpay_paying",plan.id);$("#nowpayCheckout").innerHTML=`<div class="checkout-method"><h3>正在确认支付宝付款</h3><p class="note">已经付款请稍等。如果还没有付款，可重新打开支付入口。</p><a class="btn btn-line btn-wide" href="#/buy/${esc(plan.id)}">重新打开支付入口</a></div>`;nowpayWatch(true);return}
+ const hash=location.hash;
+ try{const j=await api("/api/yp/nowpay/buy",{plan:plan.id});if(location.hash!==hash)return;
+  if(j.active){if(LS.get("yp_nowpay_paying")===plan.id)LS.del("yp_nowpay_paying");ME=j.me;D.ap=D.job=null;checkoutFinished("当前会员已生效");return}
+  LS.set("yp_nowpay_paying",j.plan);
+  $("#nowpayCheckout").innerHTML=`<div class="checkout-method"><h3>${nowpayMobile()?"支付宝支付":"用手机支付宝扫码支付"}</h3><a class="checkout-qr" href="${esc(j.qr)}" target="_blank" rel="noopener"><img alt="支付宝付款二维码" src="${esc(j.qr)}"></a><a class="btn btn-cherry btn-wide" href="${esc(j.url)}">打开支付宝</a><p class="note">${nowpayMobile()?"若没有自动唤起支付宝，点上方按钮继续。":"电脑端由支付宝提供扫码付款；也可点上方按钮尝试唤起支付宝。"}</p></div>`;
+  $("#nowpayRefresh").disabled=false;
+  nowpayWatch(true);if(nowpayMobile())location.href=j.url;
+ }catch(e){if(location.hash===hash){$("#nowpayCheckout").innerHTML=`<div class="checkout-method"><p class="warnline">${esc(e.message)}</p><button class="btn btn-ink btn-wide" type="button" id="nowpayRetry">重新获取支付入口</button></div>`;$("#nowpayRetry").onclick=()=>checkoutView(plan.id,false)}}
 }
-let NP=0, NPLAN="";
-function nowpayWatch(){
- const plan=LS.get("yp_nowpay_paying");if(!["ap","job","all"].includes(plan)||!TOK||NP)return;
- NPLAN=plan;let n=0,running=false;
+let NP=0, NPLAN="", NGEN=0;
+function nowpayWatch(restart=false){
+ const plan=LS.get("yp_nowpay_paying"),token=TOK;if(!["ap","job","all"].includes(plan)||!token)return;
+ if(NP&&NPLAN===plan&&!restart)return;if(NP)clearInterval(NP);const gen=++NGEN;NPLAN=plan;let n=0,running=false;
  const el=()=>$("#nowpayMsg")||$("#nowpayTip");
  if(!el()){const d=document.createElement("p");d.id="nowpayTip";d.className="paytip";d.setAttribute("aria-live","polite");document.body.appendChild(d)}
- const stop=()=>{clearInterval(NP);NP=0;NPLAN="";$$('[data-nowpay]').forEach(b=>b.disabled=false)};
- msgIn(el(),"正在确认支付宝权益，请勿重复付款…",true);
+ const stop=()=>{if(gen!==NGEN)return;clearInterval(NP);NP=0;NPLAN=""};
+ const inThisCheckout=()=>location.hash.startsWith("#/buy/"+plan);
+ msgIn(el(),"等待支付宝付款确认…",true);
  const tick=async()=>{
-  if(LS.get("yp_nowpay_paying")!==NPLAN||!TOK){stop();return}
+  if(gen!==NGEN)return;if(LS.get("yp_nowpay_paying")!==plan||TOK!==token){stop();return}
   if(running)return;running=true;n++;
   try{const j=await api("/api/yp/nowpay/status",{plan});
-   if(LS.get("yp_nowpay_paying")!==plan)return;
-   if(j.status==="paid"){stop();LS.del("yp_nowpay_paying");ME=j.me;D.ap=D.job=null;msgIn(el(),"支付宝会员已开通。",true);if($("#nowpayCheckout"))$("#nowpayCheckout").innerHTML="";if(/^#\/me/.test(location.hash))setTimeout(meView,1000);return}
-   if(j.status==="denied"){stop();LS.del("yp_nowpay_paying");msgIn(el(),"即刻收权益尚未生效，请联系 Cherry Pick 确认。");return}
-  }catch(e){if(e.status===404){stop();LS.del("yp_nowpay_paying");msgIn(el(),"当前账号没有这笔购买记录。");return}}
+   if(gen!==NGEN||LS.get("yp_nowpay_paying")!==plan||TOK!==token)return;
+   if(j.status==="paid"){stop();LS.del("yp_nowpay_paying");ME=j.me;D.ap=D.job=null;msgIn(el(),"支付宝会员已开通。",true);if(inThisCheckout())checkoutFinished("支付成功，会员已开通");else if(/^#\/me/.test(location.hash))setTimeout(meView,1000);return}
+   if(j.status==="denied"){stop();LS.del("yp_nowpay_paying");msgIn(el(),"即刻收权益暂未生效，请联系 Cherry Pick 确认。");return}
+  }catch(e){if(gen===NGEN&&e.status===404){stop();LS.del("yp_nowpay_paying");msgIn(el(),"当前账号没有这笔购买记录。");return}}
   finally{running=false}
-  if(n>=24){stop();msgIn(el(),"还在等待付款确认。若已支付，请刷新页面重新确认。");}
+  if(n>=24&&gen===NGEN){stop();msgIn(el(),"还没有确认到账。已付款可点击「我已付款，查询结果」重新确认。");}
  };
  NP=setInterval(tick,5000);setTimeout(tick,0);
 }
@@ -1349,7 +1372,7 @@ if(/^YP[0-9a-f]{32}$/.test(returnedAlipay||"")){
 const returnedNowpay=new URLSearchParams(location.search).get("nowpay_plan");
 if(["ap","job","all"].includes(returnedNowpay)){
  LS.set("yp_nowpay_paying",returnedNowpay);
- if(TOK) location.hash="#/me";
+ location.hash="#/buy/"+returnedNowpay+"/return";
  history.replaceState(null,"",location.pathname+location.hash);
 }
 route();setTimeout(()=>{payWatch();vibeWatch();nowpayWatch()},2500);

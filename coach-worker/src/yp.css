@@ -58,6 +58,7 @@ button,input,textarea,select{font:inherit;color:inherit}
 .entry-n{font-size:24px;font-weight:800}
 .entry-n::after{content:" ›";font-weight:400;color:var(--cherry)}
 .entry-d{font-size:13px;color:var(--ink2);line-height:1.6;margin-top:4px}
+.hero-cta{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:20px}.hero-members{font-size:15px;font-weight:600;text-decoration:none;color:var(--ink)}.hero-members:hover{color:var(--cherry)}
 
 .slip{margin:0;background:var(--sheet);border:1px solid var(--rule);border-radius:6px;padding:22px 24px 20px;box-shadow:0 1px 0 var(--rule),0 24px 48px -28px rgba(24,33,58,.45);transform:rotate(.6deg)}
 .slip-meta{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}
@@ -134,14 +135,16 @@ mark[data-n]::after{content:attr(data-n);position:relative;top:-.7em;margin-left
 .qrow .btn{grid-column:2;grid-row:1/span 3;align-self:center}
 
 /* 会员 */
-.plans{display:grid;grid-template-columns:repeat(5,1fr);border:1.5px solid var(--ink);border-radius:var(--r);overflow:hidden;background:var(--sheet)}
-.plan{padding:22px 20px;display:flex;flex-direction:column;gap:6px}
+.plans{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1.5px solid var(--ink);border-radius:var(--r);overflow:hidden;background:var(--sheet)}
+.plan{padding:24px 20px;display:flex;flex-direction:column;gap:8px;position:relative;min-width:0}
 .plan+.plan{border-left:1px solid var(--rule)}
 .plan h2{font-size:17px}
 .price{font:500 40px/1.1 var(--en);margin:2px 0 6px;font-variant-numeric:tabular-nums}.price small{font:14px var(--sans);color:var(--mute);margin-left:4px}
 .plan ul{margin:0 0 12px;padding:0;list-style:none;display:grid;gap:6px;font-size:14px;color:var(--ink2);flex:1}
 .plan li{padding-left:14px;position:relative}.plan li::before{content:"";position:absolute;left:0;top:.75em;width:6px;height:1.5px;background:currentColor}
 .plan-hot{background:var(--ink);color:#fff}.plan-hot ul,.plan-hot .plan-code{color:#C9CFDC}
+.plan-hot .price small{color:#C9CFDC}.plan .btn{margin-top:auto}
+.membership-section{padding-top:26px}.membership-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}.membership-note{font-size:13px;color:var(--mute);white-space:nowrap;padding-top:5px}
 .plan-code{font-size:12.5px;color:var(--mute)}
 .rules{margin-top:40px}.rules .h2{margin-top:28px}
 .faq{margin:0;border-top:1.5px solid var(--ink)}
@@ -169,6 +172,7 @@ mark[data-n]::after{content:attr(data-n);position:relative;top:-.7em;margin-left
  .answer{font-size:17px}
  .qrow{grid-template-columns:1fr}.qrow .btn{grid-column:1;grid-row:auto;justify-self:start;margin-top:10px}
  .plans{grid-template-columns:1fr}
+ .membership-heading{display:block}.membership-note{display:block;margin-top:3px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
