@@ -951,7 +951,11 @@ const BAIDU_V = { mianshi: "codeva-XnlgJ0cDUx", kouyu: "codeva-pWlOvAxOEv" };
 // 其他搜索引擎验证 meta 从 Cloudflare 普通变量 SITE_VERIFY_META 读取（JSON，按域名）：
 // {"mianshi.cherrypick.cc":[{"name":"sogou_site_verification","content":"xxx"}],"kouyu.cherrypick.cc":[...]}
 // 只在首页输出；变量缺失或格式错时照旧只输出上面的百度验证；列表里没写百度时自动补上。
-let SITE_VERIFY_ENV = "";
+let SITE_VERIFY_ENV = "", SITE_VERIFY_FILES_ENV = "";
+// 搜索引擎文件验证：Cloudflare 普通变量 SITE_VERIFY_FILES（JSON），{"kouyu.cherrypick.cc":{"/shenma-site-verification.txt":"文件内容"}}，按域名和路径完全匹配
+function verifyFile(url) {
+  try { const j = JSON.parse(SITE_VERIFY_FILES_ENV || "null"); const m = j && j[url.hostname]; const v = m && Object.prototype.hasOwnProperty.call(m, url.pathname) ? m[url.pathname] : null; return typeof v === "string" ? v : null; } catch (e) { return null; }
+}
 function verifyMeta(url) {
   const site = isIV(url) ? "mianshi" : "kouyu";
   let list = [];
@@ -972,7 +976,7 @@ function seoPage(html, url) {
   const head = `<title>${seoEsc(d.title)}</title>\n<meta name="description" content="${seoEsc(d.desc)}">\n<meta name="keywords" content="${seoEsc(kw)}">\n<meta property="og:site_name" content="${k.startsWith("mianshi") ? "樱答 Yingda" : "樱说 Yingshuo"}">${path === "/en" ? '\n<meta http-equiv="content-language" content="en">' : ""}\n<link rel="canonical" href="${seoEsc(canon)}">\n<meta property="og:title" content="${seoEsc(d.title)}">\n<meta property="og:description" content="${seoEsc(d.desc)}">\n<meta property="og:type" content="website">\n<meta property="og:url" content="${seoEsc(canon)}">\n<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>`;
   const body = `<section class="seo" id="seo" aria-label="介绍"><h2>${seoEsc(d.h1)}</h2>${d.ans ? `<p><strong>${seoEsc(d.q || d.h1)}</strong> ${seoEsc(d.ans)}</p>` : ""}${d.intro.map((x) => `<p>${seoEsc(x)}</p>`).join("")}${d.extra ? d.extra() : ""}<h3>常见问题</h3><dl>${d.faq.map(([q, a]) => `<dt>${seoEsc(q)}</dt><dd>${seoEsc(a)}</dd>`).join("")}</dl><p>${Object.keys(SEO).filter((x) => x.split(":")[0] === k.split(":")[0] && x !== k).map((x) => `<a href="${x.split(":")[1]}">${seoEsc(SEO[x].h1)}</a>`).join(" · ")} · ${k.startsWith("mianshi") ? `<a href="https://kouyu.cherrypick.cc/">樱说：AI 英语口语陪练</a>` : `<a href="https://mianshi.cherrypick.cc/">樱答：AI 英文面试陪练</a>`}</p></section>`;
   const bv = path === "/" ? verifyMeta(url) : "";
-  return html.replace(/<title>[^<]*<\/title>/, head + bv).replace("<!--SEO-->", body);
+  return html.replace(/<title>[^<]*<\/title>/, bv.replace(/^\n/, "") + "\n" + head).replace("<!--SEO-->", body);
 }
 function seoFiles(url) {
   const iv = isIV(url), o = "https://" + url.host;
@@ -5748,9 +5752,9 @@ const ypFoot = () => `<footer class="foot"><div class="wrap footin"><div><b>樱�
 <nav aria-label="页脚"><a href="/liuxue">留学面题库</a><a href="/qiuzhi">求职面题库</a><a href="/pricing">会员价格</a><a href="/faq">常见问题</a><a href="/classic">老学员兑换码入口</a><a href="/ai-mianshi">AI 面试陪练</a><a href="/yingwen-mianshi">英文面试怎么准备</a><a href="/mianshi-yingyu">面试英语常用表达</a><a href="/kira">Kira 面试</a><a href="/en">English</a><a href="https://kouyu.cherrypick.cc/">樱说 · AI 口语</a><a href="/privacy">隐私政策</a><a href="/terms">服务条款</a><a href="/llms.txt">llms.txt</a></nav></div></footer>`;
 function ypPage(url, { title, desc, path, body, active, ld, kw, lang }) {
   const canon = "https://" + url.host + path, o = "https://" + url.host;
-  return new Response(`<!DOCTYPE html><html lang="${lang || "zh-CN"}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  return new Response(`<!DOCTYPE html><html lang="${lang || "zh-CN"}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">${path === "/" ? verifyMeta(url) : ""}
 <title>${H(title)}</title><meta name="description" content="${H(desc)}"><meta name="keywords" content="${H(YP_KW_BASE + (kw ? "," + kw : ""))}"><link rel="canonical" href="${H(canon)}">${path === "/" || path === "/en" ? `<link rel="alternate" hreflang="zh-CN" href="${o}/"><link rel="alternate" hreflang="en" href="${o}/en"><link rel="alternate" hreflang="x-default" href="${o}/">` : ""}
-<meta property="og:site_name" content="樱答 Yingda">${path === "/" ? verifyMeta(url) : ""}
+<meta property="og:site_name" content="樱答 Yingda">
 <meta property="og:title" content="${H(title)}"><meta property="og:description" content="${H(desc)}"><meta property="og:type" content="website"><meta property="og:url" content="${H(canon)}">
 <meta name="theme-color" content="#18213A"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/icon-180.png">
 ${(ld || []).map((x) => `<script type="application/ld+json">${JSON.stringify(x).replace(/</g, "\\u003c")}</script>`).join("")}
@@ -6572,7 +6576,9 @@ async function handleAdmin(req, env, iv) {
 export default {
   async fetch(req, env) {
     SITE_VERIFY_ENV = (env && env.SITE_VERIFY_META) || "";
+    SITE_VERIFY_FILES_ENV = (env && env.SITE_VERIFY_FILES) || "";
     const url = new URL(req.url);
+    if (req.method === "GET" || req.method === "HEAD") { const vf = verifyFile(url); if (vf !== null) return new Response(req.method === "HEAD" ? null : vf, { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" } }); }
     try {
       if (isIV(url) && req.method === "GET") { const r = await ypRoute(req, env, url); if (r) return r; }
       if (req.method === "GET" && isIV(url) && /^\/(qiuzhi|liuxue)\/?$/.test(url.pathname)) return new Response(seoPage(IV_HTML, url), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache" } });

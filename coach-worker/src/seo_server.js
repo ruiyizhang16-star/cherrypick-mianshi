@@ -94,7 +94,11 @@ const BAIDU_V = { mianshi: "codeva-XnlgJ0cDUx", kouyu: "codeva-pWlOvAxOEv" };
 // 其他搜索引擎验证 meta 从 Cloudflare 普通变量 SITE_VERIFY_META 读取（JSON，按域名）：
 // {"mianshi.cherrypick.cc":[{"name":"sogou_site_verification","content":"xxx"}],"kouyu.cherrypick.cc":[...]}
 // 只在首页输出；变量缺失或格式错时照旧只输出上面的百度验证；列表里没写百度时自动补上。
-let SITE_VERIFY_ENV = "";
+let SITE_VERIFY_ENV = "", SITE_VERIFY_FILES_ENV = "";
+// 搜索引擎文件验证：Cloudflare 普通变量 SITE_VERIFY_FILES（JSON），{"kouyu.cherrypick.cc":{"/shenma-site-verification.txt":"文件内容"}}，按域名和路径完全匹配
+function verifyFile(url) {
+  try { const j = JSON.parse(SITE_VERIFY_FILES_ENV || "null"); const m = j && j[url.hostname]; const v = m && Object.prototype.hasOwnProperty.call(m, url.pathname) ? m[url.pathname] : null; return typeof v === "string" ? v : null; } catch (e) { return null; }
+}
 function verifyMeta(url) {
   const site = isIV(url) ? "mianshi" : "kouyu";
   let list = [];
@@ -115,7 +119,7 @@ function seoPage(html, url) {
   const head = `<title>${seoEsc(d.title)}</title>\n<meta name="description" content="${seoEsc(d.desc)}">\n<meta name="keywords" content="${seoEsc(kw)}">\n<meta property="og:site_name" content="${k.startsWith("mianshi") ? "樱答 Yingda" : "樱说 Yingshuo"}">${path === "/en" ? '\n<meta http-equiv="content-language" content="en">' : ""}\n<link rel="canonical" href="${seoEsc(canon)}">\n<meta property="og:title" content="${seoEsc(d.title)}">\n<meta property="og:description" content="${seoEsc(d.desc)}">\n<meta property="og:type" content="website">\n<meta property="og:url" content="${seoEsc(canon)}">\n<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>`;
   const body = `<section class="seo" id="seo" aria-label="介绍"><h2>${seoEsc(d.h1)}</h2>${d.ans ? `<p><strong>${seoEsc(d.q || d.h1)}</strong> ${seoEsc(d.ans)}</p>` : ""}${d.intro.map((x) => `<p>${seoEsc(x)}</p>`).join("")}${d.extra ? d.extra() : ""}<h3>常见问题</h3><dl>${d.faq.map(([q, a]) => `<dt>${seoEsc(q)}</dt><dd>${seoEsc(a)}</dd>`).join("")}</dl><p>${Object.keys(SEO).filter((x) => x.split(":")[0] === k.split(":")[0] && x !== k).map((x) => `<a href="${x.split(":")[1]}">${seoEsc(SEO[x].h1)}</a>`).join(" · ")} · ${k.startsWith("mianshi") ? `<a href="https://kouyu.cherrypick.cc/">樱说：AI 英语口语陪练</a>` : `<a href="https://mianshi.cherrypick.cc/">樱答：AI 英文面试陪练</a>`}</p></section>`;
   const bv = path === "/" ? verifyMeta(url) : "";
-  return html.replace(/<title>[^<]*<\/title>/, head + bv).replace("<!--SEO-->", body);
+  return html.replace(/<title>[^<]*<\/title>/, bv.replace(/^\n/, "") + "\n" + head).replace("<!--SEO-->", body);
 }
 function seoFiles(url) {
   const iv = isIV(url), o = "https://" + url.host;

@@ -472,7 +472,9 @@ async function handleAdmin(req, env, iv) {
 export default {
   async fetch(req, env) {
     SITE_VERIFY_ENV = (env && env.SITE_VERIFY_META) || "";
+    SITE_VERIFY_FILES_ENV = (env && env.SITE_VERIFY_FILES) || "";
     const url = new URL(req.url);
+    if (req.method === "GET" || req.method === "HEAD") { const vf = verifyFile(url); if (vf !== null) return new Response(req.method === "HEAD" ? null : vf, { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" } }); }
     try {
       if (isIV(url) && req.method === "GET") { const r = await ypRoute(req, env, url); if (r) return r; }
       if (req.method === "GET" && isIV(url) && /^\/(qiuzhi|liuxue)\/?$/.test(url.pathname)) return new Response(seoPage(IV_HTML, url), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache" } });

@@ -430,9 +430,9 @@ const ypFoot = () => `<footer class="foot"><div class="wrap footin"><div><b>樱�
 <nav aria-label="页脚"><a href="/liuxue">留学面题库</a><a href="/qiuzhi">求职面题库</a><a href="/pricing">会员价格</a><a href="/faq">常见问题</a><a href="/classic">老学员兑换码入口</a><a href="/ai-mianshi">AI 面试陪练</a><a href="/yingwen-mianshi">英文面试怎么准备</a><a href="/mianshi-yingyu">面试英语常用表达</a><a href="/kira">Kira 面试</a><a href="/en">English</a><a href="https://kouyu.cherrypick.cc/">樱说 · AI 口语</a><a href="/privacy">隐私政策</a><a href="/terms">服务条款</a><a href="/llms.txt">llms.txt</a></nav></div></footer>`;
 function ypPage(url, { title, desc, path, body, active, ld, kw, lang }) {
   const canon = "https://" + url.host + path, o = "https://" + url.host;
-  return new Response(`<!DOCTYPE html><html lang="${lang || "zh-CN"}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  return new Response(`<!DOCTYPE html><html lang="${lang || "zh-CN"}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">${path === "/" ? verifyMeta(url) : ""}
 <title>${H(title)}</title><meta name="description" content="${H(desc)}"><meta name="keywords" content="${H(YP_KW_BASE + (kw ? "," + kw : ""))}"><link rel="canonical" href="${H(canon)}">${path === "/" || path === "/en" ? `<link rel="alternate" hreflang="zh-CN" href="${o}/"><link rel="alternate" hreflang="en" href="${o}/en"><link rel="alternate" hreflang="x-default" href="${o}/">` : ""}
-<meta property="og:site_name" content="樱答 Yingda">${path === "/" ? verifyMeta(url) : ""}
+<meta property="og:site_name" content="樱答 Yingda">
 <meta property="og:title" content="${H(title)}"><meta property="og:description" content="${H(desc)}"><meta property="og:type" content="website"><meta property="og:url" content="${H(canon)}">
 <meta name="theme-color" content="#18213A"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/icon-180.png">
 ${(ld || []).map((x) => `<script type="application/ld+json">${JSON.stringify(x).replace(/</g, "\\u003c")}</script>`).join("")}

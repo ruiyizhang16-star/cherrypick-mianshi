@@ -123,3 +123,5 @@
 - 其他搜索引擎（搜狗、360、神马等）用 Cloudflare 普通变量 SITE_VERIFY_META（JSON，按域名），只在两站首页 <head> 输出，name/content 已转义：
   `{"mianshi.cherrypick.cc":[{"name":"sogou_site_verification","content":"..."}],"kouyu.cherrypick.cc":[{"name":"...","content":"..."}]}`
 - 变量缺失或 JSON 写错时只输出百度验证；列表里没写百度时自动补上。改变量在 Cloudflare 后台 Settings → Variables 里加普通文本变量，不影响其他绑定和密钥。
+- 文件验证：普通变量 SITE_VERIFY_FILES（JSON），`{"kouyu.cherrypick.cc":{"/shenma-site-verification.txt":"文件内容"}}`，按域名和路径完全匹配，返回 text/plain、200、no-store；GET/HEAD 都行，优先级高于所有其他路由。
+- 验证 meta 现在紧跟 viewport、在 <title> 之前输出（之前樱说首页的 meta 在 JSON-LD 之后，位置靠后）。
