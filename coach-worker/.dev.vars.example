@@ -3,3 +3,12 @@ GEMINI_API_KEY=        # Google AI Studio key；填了就走 Gemini（线上用�
 OPENAI_API_KEY=        # 可选，备用 AI；两者都填时优先 Gemini
 ADMIN_PASSWORD=        # /admin 后台密码（口语站和面试站共用）
 AI_MODEL=              # 可选，覆盖默认模型名
+
+# 支付宝 Vibe Pay 网页基础收款：先在沙箱测试；真实值只放在 Cloudflare Secrets。
+ALIPAY_ENABLED=0
+ALIPAY_SANDBOX=0
+ALIPAY_APP_ID=
+ALIPAY_SELLER_ID=
+ALIPAY_PRIVATE_KEY=
+ALIPAY_PUBLIC_KEY=
+ALIPAY_PUBLIC_ORIGIN=https://mianshi.cherrypick.cc
