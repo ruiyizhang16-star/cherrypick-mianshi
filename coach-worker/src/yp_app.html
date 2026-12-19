@@ -1287,16 +1287,18 @@ function checkoutFinished(message){const box=$("#nowpayCheckout");if(!box)return
 async function checkoutView(planId,returning){
  const plan=(Y.nowpayPlans||[]).find(p=>p.id===planId);
  if(!plan){setView(`<p class="warnline">该会员暂时无法购买。</p><a class="btn btn-line" href="/pricing">查看会员套餐</a>`,"me");return}
- setView(`<section class="checkout-page"><div class="vh"><h1>开通会员</h1></div><div class="checkout-card"><div class="checkout-summary"><div><h2>${esc(plan.name)}</h2><p class="note" style="margin:5px 0 0">一个月 · 支付宝即刻收</p></div><div class="checkout-price">¥${esc(plan.price)}<small> / 月</small></div></div><div id="nowpayCheckout">${loadingHTML(returning?"正在确认付款…":"正在准备支付宝付款…")}</div><p class="formmsg" id="nowpayMsg" aria-live="polite"></p><div class="checkout-actions" id="nowpayActions"><button class="btn btn-line" type="button" id="nowpayRefresh" ${returning?"":"disabled"}>我已付款，查询结果</button><a class="btn btn-ghost" href="/pricing">更换套餐</a></div><p class="note" style="margin-top:12px">付款确认后自动开通当前账号的会员，月卡到期后可再次购买。</p></div></section>`,"me");
+ const mobile=nowpayMobile();
+ setView(`<section class="checkout-page"><div class="vh"><h1>开通会员</h1></div><div class="checkout-card"><div class="checkout-summary"><div><h2>${esc(plan.name)}</h2><p class="note" style="margin:5px 0 0">一个月 · 支付宝即刻收</p></div><div class="checkout-price">¥${esc(plan.price)}<small> / 月</small></div></div><div id="nowpayCheckout">${loadingHTML(returning?"正在确认付款…":"正在准备支付宝付款…")}</div><p class="formmsg" id="nowpayMsg" aria-live="polite"></p><div class="checkout-actions" id="nowpayActions"><button class="btn ${mobile?"btn-line":"btn-cherry"}" type="button" id="nowpayRefresh" ${returning?"":"disabled"}>${mobile?"我已付款，查询结果":"我已扫码付款，查询结果"}</button><a class="btn btn-ghost" href="/pricing">更换套餐</a></div><p class="note" style="margin-top:12px">付款确认后自动开通当前账号的会员，月卡到期后可再次购买。</p></div></section>`,"me");
  $("#nowpayRefresh").onclick=()=>{LS.set("yp_nowpay_paying",plan.id);nowpayWatch(true)};
  if(returning){LS.set("yp_nowpay_paying",plan.id);$("#nowpayCheckout").innerHTML=`<div class="checkout-method"><h3>正在确认支付宝付款</h3><p class="note">已经付款请稍等。如果还没有付款，可重新打开支付入口。</p><a class="btn btn-line btn-wide" href="#/buy/${esc(plan.id)}">重新打开支付入口</a></div>`;nowpayWatch(true);return}
  const hash=location.hash;
  try{const j=await api("/api/yp/nowpay/buy",{plan:plan.id});if(location.hash!==hash)return;
   if(j.active){if(LS.get("yp_nowpay_paying")===plan.id)LS.del("yp_nowpay_paying");ME=j.me;D.ap=D.job=null;checkoutFinished("当前会员已生效");return}
   LS.set("yp_nowpay_paying",j.plan);
-  $("#nowpayCheckout").innerHTML=`<div class="checkout-method"><h3>${nowpayMobile()?"支付宝支付":"用手机支付宝扫码支付"}</h3><a class="checkout-qr" href="${esc(j.qr)}" target="_blank" rel="noopener"><img alt="支付宝付款二维码" src="${esc(j.qr)}"></a><a class="btn btn-cherry btn-wide" href="${esc(j.url)}">打开支付宝</a><p class="note">${nowpayMobile()?"若没有自动唤起支付宝，点上方按钮继续。":"电脑端由支付宝提供扫码付款；也可点上方按钮尝试唤起支付宝。"}</p></div>`;
+  $("#nowpayCheckout").innerHTML=`<div class="checkout-method"><h3>${mobile?"支付宝支付":"用手机支付宝扫码支付"}</h3><a class="checkout-qr" href="${esc(j.qr)}" target="_blank" rel="noopener"><img alt="支付宝付款二维码" src="${esc(j.qr)}"></a>${mobile?`<a class="btn btn-cherry btn-wide" href="${esc(j.url)}">打开支付宝</a>`:`<p class="note">请在手机支付宝中打开「扫一扫」，扫描上方二维码并完成付款。</p><button class="btn btn-ghost btn-sm" type="button" id="nowpayNewQr">二维码失效？重新获取</button>`}${mobile?`<p class="note">若没有自动唤起支付宝，点上方按钮继续。</p>`:""}</div>`;
+  if($("#nowpayNewQr"))$("#nowpayNewQr").onclick=()=>checkoutView(plan.id,false);
   $("#nowpayRefresh").disabled=false;
-  nowpayWatch(true);if(nowpayMobile())location.href=j.url;
+  nowpayWatch(true);if(mobile)location.href=j.url;
  }catch(e){if(location.hash===hash){$("#nowpayCheckout").innerHTML=`<div class="checkout-method"><p class="warnline">${esc(e.message)}</p><button class="btn btn-ink btn-wide" type="button" id="nowpayRetry">重新获取支付入口</button></div>`;$("#nowpayRetry").onclick=()=>checkoutView(plan.id,false)}}
 }
 let NP=0, NPLAN="", NGEN=0;
