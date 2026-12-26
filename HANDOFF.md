@@ -125,3 +125,30 @@
 - 变量缺失或 JSON 写错时只输出百度验证；列表里没写百度时自动补上。改变量在 Cloudflare 后台 Settings → Variables 里加普通文本变量，不影响其他绑定和密钥。
 - 文件验证：普通变量 SITE_VERIFY_FILES（JSON），`{"kouyu.cherrypick.cc":{"/shenma-site-verification.txt":"文件内容"}}`，按域名和路径完全匹配，返回 text/plain、200、no-store；GET/HEAD 都行，优先级高于所有其他路由。
 - 验证 meta 现在紧跟 viewport、在 <title> 之前输出（之前樱说首页的 meta 在 JSON-LD 之后，位置靠后）。
+
+## 百度收录复核（2026-12-26，Claude 在 cc 的浏览器里查的）
+结论：两站在百度**验证正常、页面能抓，但百度一次都没来抓，索引量为 0**。问题不在网站代码，而在百度对「没有 ICP 备案的新站」基本不给配额、不主动抓。
+
+### 证据
+| 项目 | 樱答 mianshi | 樱说 kouyu |
+|---|---|---|
+| 百度站点验证 | 通过（站点列表「没有新消息或近期的严重问题」） | 通过（同左） |
+| 首页百度验证 meta | 线上仍在（codeva-XnlgJ0cDUx） | 线上仍在（codeva-pWlOvAxOEv） |
+| 线上 sitemap.xml | 200，121 个 loc | 200，6 个 loc |
+| 线上 robots.txt | Allow /；Disallow /app /admin /classic /auth/；有 Sitemap 行 | Allow /；Disallow /admin /api/；有 Sitemap 行 |
+| 百度索引量（12-16～12-24） | 每天 0 | 每天 0 |
+| 百度抓取频次（11-27～12-24） | 0 | 未单独截图，索引同为 0 |
+| 普通收录 · 数据反馈 | 只有 12-16 手动提交 10 条，之后没有；API 提交 0；sitemap 0 | 据 12-16 记录手动提交 5 条（本次没截图） |
+| sitemap 提交配额 | 0（新站、无备案，平台不开放） | 0 |
+
+其他平台（12-26 同日）：Google 已收录 9 页、49 次展示、平均排名 5.4；Bing 20 次展示、1 次点击，12-26 用 URL Submission 推了 100 个网址（还剩 /bank/job-pevc 之后 27 个）；搜狗、神马已验证并提交；360 因无备案无法验证。
+
+### 建议（给 Codex / 网站线程）
+1. **百度先别投入太多工程**：无 ICP 备案时，百度几乎不抓，提交再多也大概率是 0。真要做百度，先解决备案（需要国内主体和国内服务器/CDN 接入，cc 还没决定主体）。
+2. **可以零成本做的**：
+   - 百度「普通收录 → API 提交」：手动提交和 API 共用每日配额，可写个小脚本每天推几条新页面（尤其 /bank/*，从没推过）。接口地址里有 token，**只能放 Cloudflare Secret 或 cc 本地，不要进仓库**。
+   - 接 **IndexNow**（Bing、Yandex、Seznam 等共用；百度、Google 不支持）：在站点根目录放 `/<key>.txt`，内容等于 key，再在发版后 POST 网址列表到 api.indexnow.org。key 不算密钥，但建议放普通变量。仓库里目前没有 IndexNow 相关代码。
+   - Bing 提示「title / meta description 太短」：现在首页 title 47 字、描述 116 字（mianshi），kouyu 58 / 131 字。中文按字数其实不短，Bing 可能按字节或针对的是 /bank/* 子页面，建议先检查子页面的 title/desc 是否过短或重复。
+3. **外链**：Google、Bing 都提示外链少。/mnt/project-files/geo-articles-2026-12-17/ 有 8 篇知乎/小红书初稿，发出去带网址（知乎可带，小红书正文不放网址）。
+4. **不要动**：首页的百度/搜狗/神马验证 meta、Cloudflare 变量 SITE_VERIFY_META 和 SITE_VERIFY_FILES、DNS 里的 google-site-verification TXT。删了会掉验证。
+5. 下一次复核建议在 1～2 周后看百度索引量和抓取频次；如果仍是 0，就确认是备案问题，不再花时间。
