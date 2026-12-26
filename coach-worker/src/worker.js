@@ -990,7 +990,7 @@ function seoFiles(url) {
 // ===== IndexNow：网站每次更新后，自动把所有页面地址通知 Bing 等搜索引擎（Bing、Yandex、Naver、Seznam 共享）=====
 // 密钥文件 /<INDEXNOW_KEY>.txt 两站都能访问（密钥是公开的，不是密码）。每个域名、每个版本（BUILD_ID）只提交一次，记在 D1 settings 表。
 const INDEXNOW_KEY = "0805174e2515c313714115df583adeea";
-const BUILD_ID = "07b85ebf275e";
+const BUILD_ID = "e906f0bc3ee8";
 const INOW_DONE = {};
 const inowPaths = (url) => isIV(url) ? ypPaths() : Object.keys(SEO).filter((k) => k.startsWith("kouyu:")).map((k) => k.split(":")[1]);
 async function indexNowPing(env, url) {
