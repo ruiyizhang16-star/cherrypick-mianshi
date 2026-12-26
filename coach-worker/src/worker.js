@@ -990,7 +990,7 @@ function seoFiles(url) {
 // ===== IndexNow：网站每次更新后，自动把所有页面地址通知 Bing 等搜索引擎（Bing、Yandex、Naver、Seznam 共享）=====
 // 密钥文件 /<INDEXNOW_KEY>.txt 两站都能访问（密钥是公开的，不是密码）。每个域名、每个版本（BUILD_ID）只提交一次，记在 D1 settings 表。
 const INDEXNOW_KEY = "0805174e2515c313714115df583adeea";
-const BUILD_ID = "e906f0bc3ee8";
+const BUILD_ID = "bf4910039fba";
 const INOW_DONE = {};
 const inowPaths = (url) => isIV(url) ? ypPaths() : Object.keys(SEO).filter((k) => k.startsWith("kouyu:")).map((k) => k.split(":")[1]);
 async function indexNowPing(env, url) {
@@ -999,12 +999,20 @@ async function indexNowPing(env, url) {
   INOW_DONE[host] = 1;
   try {
     await env.DB.prepare("CREATE TABLE IF NOT EXISTS settings (k TEXT PRIMARY KEY, v TEXT)").run();
-    const k = "indexnow:" + host, row = await env.DB.prepare("SELECT v FROM settings WHERE k = ?").bind(k).first();
-    if (row && row.v === BUILD_ID) return;
-    await env.DB.prepare("INSERT INTO settings (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v").bind(k, BUILD_ID).run();
-    const o = "https://" + host;
-    const r = await fetch("https://api.indexnow.org/indexnow", { method: "POST", headers: { "content-type": "application/json; charset=utf-8" }, body: JSON.stringify({ host, key: INDEXNOW_KEY, keyLocation: o + "/" + INDEXNOW_KEY + ".txt", urlList: inowPaths(url).map((p) => o + p) }) });
-    await env.DB.prepare("INSERT INTO settings (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v").bind(k + ":last", JSON.stringify({ at: Date.now(), build: BUILD_ID, status: r.status })).run();
+    const k = "indexnow:" + host, put = (kk, v) => env.DB.prepare("INSERT INTO settings (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v").bind(kk, v).run();
+    const row = await env.DB.prepare("SELECT v FROM settings WHERE k = ?").bind(k).first();
+    if (row && row.v === BUILD_ID) return; // 这个版本已经提交成功
+    // 失败过：记成 BUILD_ID|fail|时间，6 小时后再试
+    if (row && row.v.startsWith(BUILD_ID + "|fail|") && Date.now() - Number(row.v.split("|")[2]) < 6 * 3600e3) return;
+    await put(k, BUILD_ID + "|fail|" + Date.now()); // 先占位，避免同时多次提交
+    const o = "https://" + host, body = JSON.stringify({ host, key: INDEXNOW_KEY, keyLocation: o + "/" + INDEXNOW_KEY + ".txt", urlList: inowPaths(url).map((p) => o + p) });
+    const st = [];
+    for (const ep of ["https://api.indexnow.org/indexnow", "https://www.bing.com/indexnow"]) {
+      const r = await fetch(ep, { method: "POST", headers: { "content-type": "application/json; charset=utf-8" }, body });
+      st.push(r.status);
+      if (r.status === 200 || r.status === 202) { await put(k, BUILD_ID); break; }
+    }
+    await put(k + ":last", JSON.stringify({ at: Date.now(), build: BUILD_ID, status: st }));
   } catch (e) { /* 通知失败不影响网站 */ }
 }
 // ===== 樱答题库（留学面 + 求职面）=====
