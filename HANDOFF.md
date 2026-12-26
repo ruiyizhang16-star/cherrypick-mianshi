@@ -125,3 +125,8 @@
 - 变量缺失或 JSON 写错时只输出百度验证；列表里没写百度时自动补上。改变量在 Cloudflare 后台 Settings → Variables 里加普通文本变量，不影响其他绑定和密钥。
 - 文件验证：普通变量 SITE_VERIFY_FILES（JSON），`{"kouyu.cherrypick.cc":{"/shenma-site-verification.txt":"文件内容"}}`，按域名和路径完全匹配，返回 text/plain、200、no-store；GET/HEAD 都行，优先级高于所有其他路由。
 - 验证 meta 现在紧跟 viewport、在 <title> 之前输出（之前樱说首页的 meta 在 JSON-LD 之后，位置靠后）。
+
+## IndexNow（12-27）
+- 密钥 INDEXNOW_KEY 写在 seo_server.js（公开的，不是密码），两站都提供 /<key>.txt。
+- build.py 每次构建写入 BUILD_ID（worker.js 内容哈希）。上线后每个域名第一次被访问时，Worker 在后台把 sitemap 里的全部地址 POST 到 api.indexnow.org，每个版本只提交一次；记录在 D1 settings 表（indexnow:<host> 和 indexnow:<host>:last，含状态码）。
+- 测试里 mock 把 api.indexnow.org 换成本地 9999，请求体写到 /tmp/last_indexnow.json。

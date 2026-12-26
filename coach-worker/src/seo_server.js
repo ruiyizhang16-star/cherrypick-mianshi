@@ -62,7 +62,7 @@ Object.assign(SEO, {
     intro: ["樱说（英文名 Yingshuo）是 Cherry Pick 给中国留学生做的 AI 口语陪练，打开网页就能练，不用下载 App。", "和一般「AI 聊天」不同：樱说按留学真实场景出题（seminar 讨论、office hour、租房、看病、点餐、打电话），AI 先开口，你说错了它不直接给答案，只给中文提示让你自己改，再判断改对没有。", "每次练完出 3 道小题，错题按 1、3、7、21 天间隔复习，真正记住。", "Presentation 陪练：贴讲稿或上传 PPT，AI 改成好开口的口语版，一页一页计时练讲，再模拟台下提问。"],
     faq: [["AI 口语陪练和真人外教比怎么样？", "AI 随时能练、不怕说错、可以反复重来；它更适合高频练习和准备具体场景。需要系统课程时可以和外教一起用。"], ["樱说收费吗？", "可以先试用；会员价格见网页里的「会员」说明。"], ["国内能用吗？", "能。国内手机浏览器不支持语音识别时会自动改成录音模式，也可以打字。"]] },
   "kouyu:/yingyu-kouyu": {
-    title: "英语口语怎么练：留学生英语口语练习方法和场景 | 樱说", kw: "英语口语,英语口语练习,英语口语怎么练,留学生口语,口语提升,英语对话练习",
+    title: "英语口语怎么练：留学生英语口语练习方法、真实场景和每天 15 分钟练习计划 | 樱说", kw: "英语口语,英语口语练习,英语口语怎么练,留学生口语,口语提升,英语对话练习",
     desc: "英语口语怎么练：按真实场景练、先说再改、间隔复习、讲 Presentation 前分页练讲。樱说（Yingshuo）提供留学场景 AI 对话和 Presentation 陪练。",
     h1: "英语口语怎么练",
     intro: ["1. 按场景练，而不是背单词表：先想你下周真的要说的话，比如 seminar 发言、问教授问题、和房东沟通。", "2. 先说再改：自己先说一遍，再看哪里说得不自然，改完重说一遍，比直接看标准答案记得牢。", "3. 间隔复习：说错过的句子在 1 天、3 天、7 天、21 天后再练一次。", "4. Presentation 分页练：每页讲 1–2 遍并计时，开场和结尾单独多练几遍。", "樱说把这几步做成了网页工具：AI 场景对话、错题复习和 Presentation 陪练。"],
@@ -128,4 +128,25 @@ function seoFiles(url) {
   if (url.pathname === "/sitemap.xml") return [`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${keys.map((k) => `<url><loc>${o}${k.split(":")[1]}</loc></url>`).join("\n")}\n</urlset>\n`, "application/xml"];
   if (url.pathname === "/llms.txt") return [`# ${iv ? "樱答 by Cherry Pick" : "樱说 by Cherry Pick"}\n\n> ${SEO[keys[0]].desc}\n\n` + keys.map((k) => { const d = SEO[k]; return `## ${d.h1}\n\nURL: ${o}${k.split(":")[1]}\n\n${d.ans ? `**${d.q || d.h1}** ${d.ans}\n\n` : ""}${d.intro.map((x) => "- " + x).join("\n")}\n\n### 常见问题\n\n${d.faq.map(([q, a]) => `- ${q} ${a}`).join("\n")}\n`; }).join("\n") + `\n## 相关\n\n- ${iv ? "英语口语与 Presentation 陪练（樱说）：https://kouyu.cherrypick.cc/" : "英文面试陪练（樱答）：https://mianshi.cherrypick.cc/"}\n`, "text/plain"];
   return null;
+}
+
+// ===== IndexNow：网站每次更新后，自动把所有页面地址通知 Bing 等搜索引擎（Bing、Yandex、Naver、Seznam 共享）=====
+// 密钥文件 /<INDEXNOW_KEY>.txt 两站都能访问（密钥是公开的，不是密码）。每个域名、每个版本（BUILD_ID）只提交一次，记在 D1 settings 表。
+const INDEXNOW_KEY = "0805174e2515c313714115df583adeea";
+const BUILD_ID = "__BUILD_ID__";
+const INOW_DONE = {};
+const inowPaths = (url) => isIV(url) ? ypPaths() : Object.keys(SEO).filter((k) => k.startsWith("kouyu:")).map((k) => k.split(":")[1]);
+async function indexNowPing(env, url) {
+  const host = url.hostname;
+  if (INOW_DONE[host] || !env.DB || !/^(mianshi|kouyu)\.cherrypick\.cc$/.test(host)) return;
+  INOW_DONE[host] = 1;
+  try {
+    await env.DB.prepare("CREATE TABLE IF NOT EXISTS settings (k TEXT PRIMARY KEY, v TEXT)").run();
+    const k = "indexnow:" + host, row = await env.DB.prepare("SELECT v FROM settings WHERE k = ?").bind(k).first();
+    if (row && row.v === BUILD_ID) return;
+    await env.DB.prepare("INSERT INTO settings (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v").bind(k, BUILD_ID).run();
+    const o = "https://" + host;
+    const r = await fetch("https://api.indexnow.org/indexnow", { method: "POST", headers: { "content-type": "application/json; charset=utf-8" }, body: JSON.stringify({ host, key: INDEXNOW_KEY, keyLocation: o + "/" + INDEXNOW_KEY + ".txt", urlList: inowPaths(url).map((p) => o + p) }) });
+    await env.DB.prepare("INSERT INTO settings (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v").bind(k + ":last", JSON.stringify({ at: Date.now(), build: BUILD_ID, status: r.status })).run();
+  } catch (e) { /* 通知失败不影响网站 */ }
 }

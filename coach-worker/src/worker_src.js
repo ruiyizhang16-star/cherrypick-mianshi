@@ -470,10 +470,12 @@ async function handleAdmin(req, env, iv) {
 }
 
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     SITE_VERIFY_ENV = (env && env.SITE_VERIFY_META) || "";
     SITE_VERIFY_FILES_ENV = (env && env.SITE_VERIFY_FILES) || "";
     const url = new URL(req.url);
+    if (req.method === "GET" && url.pathname === "/" + INDEXNOW_KEY + ".txt") return new Response(INDEXNOW_KEY, { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" } });
+    if (req.method === "GET" && ctx && ctx.waitUntil && !INOW_DONE[url.hostname]) ctx.waitUntil(indexNowPing(env, url));
     if (req.method === "GET" || req.method === "HEAD") { const vf = verifyFile(url); if (vf !== null) return new Response(req.method === "HEAD" ? null : vf, { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" } }); }
     try {
       if (isIV(url) && req.method === "GET") { const r = await ypRoute(req, env, url); if (r) return r; }
