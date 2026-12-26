@@ -152,3 +152,8 @@
 3. **外链**：Google、Bing 都提示外链少。/mnt/project-files/geo-articles-2026-12-17/ 有 8 篇知乎/小红书初稿，发出去带网址（知乎可带，小红书正文不放网址）。
 4. **不要动**：首页的百度/搜狗/神马验证 meta、Cloudflare 变量 SITE_VERIFY_META 和 SITE_VERIFY_FILES、DNS 里的 google-site-verification TXT。删了会掉验证。
 5. 下一次复核建议在 1～2 周后看百度索引量和抓取频次；如果仍是 0，就确认是备案问题，不再花时间。
+
+## IndexNow（12-27）
+- 密钥 INDEXNOW_KEY 写在 seo_server.js（公开的，不是密码），两站都提供 /<key>.txt。
+- build.py 每次构建写入 BUILD_ID（worker.js 内容哈希）。上线后每个域名第一次被访问时，Worker 在后台把 sitemap 里的全部地址 POST 到 api.indexnow.org，每个版本只提交一次；记录在 D1 settings 表（indexnow:<host> 和 indexnow:<host>:last，含状态码）。
+- 测试里 mock 把 api.indexnow.org 换成本地 9999，请求体写到 /tmp/last_indexnow.json。

@@ -571,8 +571,8 @@ function ypLine(url, line) {
 <a class="btn btn-cherry" href="/app#/home/${line}">开始练${LINE_N[line]}</a></section>
 ${isAp ? `<section class="wrap band"><h2 class="h2">按地区找项目</h2><p class="sub">共 ${YP_PROGS.length} 个硕士项目，整理自各校官网。登录后搜项目名，或按地区、学校、学科一步步找。</p><ul class="regs">${regStats().map((r) => `<li><a href="/app#/home/ap"><b>${H(r.n)}</b><span>${r.s} 所学校 · ${r.p} 个项目</span><small>${H(r.top)}</small></a></li>`).join("")}</ul></section>` : ""}
 ${cats.map((c) => `<section class="wrap band"><h2 class="h2">${H(c.n)}</h2><div class="fields">${c.fs.map((f) => `<a class="field" href="/bank/${f.id}"><span class="field-n">${H(f.name)}</span><span class="field-en">${H(f.en)}</span><span class="field-who">${H(f.who)}</span><span class="field-c">${f.qs.length} 道题 · ${f.co ? "流程 " + f.steps.length + " 步 · 附来源" : "面经规律 " + f.laws.length + " 条"}</span></a>`).join("")}</div></section>`).join("")}`;
-  return ypPage(url, { title: isAp ? "留学面题库：港新英美加硕士申请面试高频题（按专业）| 樱答" : "求职面题库：海外实习和全职英文面试高频题（按岗位）| 樱答",
-    desc: isAp ? "按商科（金融、会计、市场营销、管理、商业分析、经济）、工科、传媒社科、教育、法学细分的硕士申请面试高频题和面经规律，支持 Kira 机面和真人面模拟。" : "投行、银行、四大、咨询、数据分析与数据科学、软件、硬件、机械与供应链、产品、运营、快消管培、销售、人力、UX 设计、医药的面试高频题，外加字节、腾讯、Google、Amazon、麦肯锡、高盛等 " + YP_BANK.filter((f) => f.co).length + " 家企业的面试流程专题。",
+  return ypPage(url, { title: isAp ? `留学面试题库：港新英美加硕士申请面试高频题，${cats.reduce((a, c) => a + c.fs.length, 0)} 个专业、${YP_PROGS.length} 个项目，含 Kira 机面 | 樱答` : `求职面试题库：${cats.reduce((a, c) => a + c.fs.filter((f) => !f.co).length, 0)} 个岗位的英文面试高频题和 ${YP_BANK.filter((f) => f.co).length} 家大厂面经（字节、腾讯、Google、高盛等）| 樱答`,
+    desc: isAp ? "香港、新加坡、英国、美国、加拿大硕士申请面试高频题：按商科（金融、会计、市场营销、管理、商业分析、经济）、工科、传媒社科、教育、法学细分，附面经规律；可以按申请项目找题，用 Kira 机面或真人面模式限时练、AI 打分。" : "投行、银行、四大、咨询、数据分析与数据科学、软件、硬件、机械与供应链、产品、运营、快消管培、销售、人力、UX 设计、医药的面试高频题，外加字节、腾讯、Google、Amazon、麦肯锡、高盛等 " + YP_BANK.filter((f) => f.co).length + " 家企业的面试流程专题。",
     path: isAp ? "/liuxue" : "/qiuzhi", body, active: line, ld: [ORG_LD(url)] });
 }
 
@@ -597,7 +597,11 @@ ${Object.entries(byTy).map(([ty, arr]) => `<h3 class="tyh">${H(YP_TYN[ty] || ty)
 </section>
 ${coSrc(F)}<section class="wrap band cta-end"><p class="sub">题目按公开面经的题型规律改写，不是学校或公司原题，以学校和公司邮件为准。</p><a class="btn btn-cherry" href="/app#/field/${F.id}">在樱答里限时练这 ${F.qs.length} 道</a></section>`;
   const ld = [ORG_LD(url), { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: F.qs.map((q) => ({ "@type": "Question", name: q[0] + "（" + q[1] + "）", acceptedAnswer: { "@type": "Answer", text: "面试官想听：" + q[3] } })) }];
-  return ypPage(url, { title: F.co ? `${F.name}面试流程和高频题（${F.en} interview process）| 樱答` : `${F.name}${isAp ? "硕士面试" : "面试"}高频题和面经规律（${F.en}）| 樱答`, desc: F.co ? `${F.name}校招和实习面试流程（整理自官方招聘页和公开报道，附来源）、考察重点和 ${F.qs.length} 道高频题，每道题都写了面试官想听什么。` : `${F.name}（${F.who}）${isAp ? "申请面试" : "求职面试"}的 ${F.qs.length} 道高频英文题、面经规律和常见坑，每道题都写了面试官想听什么。`, path: "/bank/" + F.id, body, active: F.line, ld });
+  const qz = (q) => "「" + q[1].replace(/[。.]$/, "") + "」", ex = F.qs.slice(0, 2).map(qz).join("");
+  const title = F.co ? `${F.name}面试流程和 ${F.qs.length} 道高频题：轮次、考察重点和面经（${F.en} interview）| 樱答` : `${F.name}${isAp ? "硕士申请面试" : "英文面试"}题：${F.qs.length} 道高频题、面试官想听什么（${F.en}）| 樱答`;
+  let desc = F.co ? `${F.name}校招和实习面试一共几轮、每轮考什么（整理自官方招聘页和公开报道，附来源），以及 ${F.qs.length} 道高频题，例如${ex}。每题写了面试官想听什么，可以在樱答里限时作答、AI 打分。` : `${F.name}${isAp ? "硕士申请面试" : "求职面试"}常问的 ${F.qs.length} 道英文题，例如${ex}。每题写了面试官想听什么，另有面经规律和常见坑；可以在樱答里限时作答、AI 打分。`;
+  if (desc.length > 160) desc = desc.replace(ex, qz(F.qs[0]));
+  return ypPage(url, { title, desc, path: "/bank/" + F.id, body, active: F.line, ld });
 }
 
 function ypMemberCards(env) {
@@ -621,7 +625,7 @@ function ypPricing(url, env) {
 <div class="rules"><h2 class="h2">怎么买、怎么用</h2><ol class="flow small"><li><b>下单</b><span>${H(buyTxt)}</span></li><li><b>开通</b><span>${channels.length ? "网页付款确认后会员自动到账。已有兑换码，也可以在「我的」粘贴兑换。" : "登录后打开「我的」，粘贴兑换码，天数立刻加到账号上。"}</span></li><li><b>多设备</b><span>一个账号最多登录 ${YP_MAX_DEV} 台设备（比如手机、电脑、平板），同一时间最多 ${YP_ON_DEV} 台在练习，满了可以自己移除旧设备，每 7 天最多 ${YP_RM_PER_WEEK} 次。</span></li></ol>
 <h2 class="h2">邀请好友</h2><p class="sub">在「我的」里复制你的邀请链接。好友用它注册，并第一次兑换付费码后，你们俩各加 ${YP_INV_DAYS} 天（每人每月最多奖励 ${YP_INV_MONTH} 次）。</p>
 <p class="sub">以前买的 IV- / IVS- / AP- 兑换码也能兑换到账号里，剩余天数和练习记录会一起搬过来。</p></div></section>`;
-  return ypPage(url, { title: "会员价格 | 樱答 AI 面试陪练", desc: `樱答会员：${YP_PLANS.map((p) => p.name + " " + p.price + " 元 / 月").join("，")}。注册免费体验，一个账号 ${YP_MAX_DEV} 台设备，邀请好友各得 ${YP_INV_DAYS} 天。`, path: "/pricing", body, active: "price", ld: [ORG_LD(url), { "@context": "https://schema.org", "@type": "Product", name: "樱答 AI 面试陪练会员", brand: "Cherry Pick", offers: YP_PLANS.map((p) => ({ "@type": "Offer", name: p.name, price: p.price, priceCurrency: "CNY" })) }] });
+  return ypPage(url, { title: `樱答会员价格：${YP_PLANS.map((p) => p.name.replace(/^樱答 · /, "") + " " + p.price + " 元 / 月").join("，")}，注册免费体验 | 樱答 AI 面试陪练`, desc: `樱答 AI 英文面试陪练的会员价格：${YP_PLANS.map((p) => p.name + " " + p.price + " 元 / 月").join("，")}。注册免费体验，一个账号 ${YP_MAX_DEV} 台设备，邀请好友各得 ${YP_INV_DAYS} 天。`, path: "/pricing", body, active: "price", ld: [ORG_LD(url), { "@context": "https://schema.org", "@type": "Product", name: "樱答 AI 面试陪练会员", brand: "Cherry Pick", offers: YP_PLANS.map((p) => ({ "@type": "Offer", name: p.name, price: p.price, priceCurrency: "CNY" })) }] });
 }
 const YP_FAQ = [
   ["樱答是什么？", "樱答是 Cherry Pick 出品的 AI 英文面试陪练，有两条线：留学面（港新英美加硕士申请面试）和求职面（海外实习和全职英文面试）。一个账号两条线都能用。"],
@@ -637,7 +641,7 @@ const YP_FAQ = [
 ];
 function ypFaq(url) {
   const body = `<section class="wrap pagehead"><p class="crumb"><a href="/">樱答</a> / 常见问题</p><h1>常见问题</h1></section><section class="wrap band"><dl class="faq">${YP_FAQ.map(([q, a]) => `<dt>${H(q)}</dt><dd>${H(a)}</dd>`).join("")}</dl></section>`;
-  return ypPage(url, { title: "常见问题 | 樱答 AI 面试陪练", desc: "樱答是什么、能练哪些专业、国内手机能不能用、几台设备、会不会自动续费。", path: "/faq", body, active: "faq", ld: [ORG_LD(url), { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: YP_FAQ.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }] });
+  return ypPage(url, { title: "樱答常见问题：能练哪些面试、国内能不能用、怎么收费、几台设备 | 樱答 AI 面试陪练", desc: "樱答 AI 面试陪练常见问题：樱答是什么、能练哪些专业和岗位的面试、Kira 机面和真人面有什么区别、国内手机能不能用、一个账号几台设备、会不会自动续费、简历和录音会不会被保存。", path: "/faq", body, active: "faq", ld: [ORG_LD(url), { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: YP_FAQ.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }] });
 }
 // 隐私政策 / 服务条款（Google 登录上架需要；不出现个人真名和邮箱，联系渠道用小红书 / 抖音私信）
 const YP_LEGAL = {
@@ -690,8 +694,9 @@ ${YP_BANK.map((f) => `- [${f.name}（${LINE_N[f.line]}）](${o}/bank/${f.id}): $
 `;
   return new Response(t, { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "public, max-age=3600" } });
 }
+const ypPaths = () => ["/", "/liuxue", "/qiuzhi", "/pricing", "/faq", ...Object.keys(YP_TOPICS).map((k) => "/" + k), ...YP_BANK.map((f) => "/bank/" + f.id)];
 function ypSitemap(url) {
-  const o = "https://" + url.host, ps = ["/", "/liuxue", "/qiuzhi", "/pricing", "/faq", ...Object.keys(YP_TOPICS).map((k) => "/" + k), ...YP_BANK.map((f) => "/bank/" + f.id)];
+  const o = "https://" + url.host, ps = ypPaths();
   return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${ps.map((p) => `<url><loc>${o}${p}</loc></url>`).join("")}</urlset>`, { headers: { "content-type": "application/xml; charset=utf-8" } });
 }
 // 练习 App 用到的静态数据（题库、题型、地区、评分要点），注入到 /app 页面里，省一次请求
@@ -711,7 +716,7 @@ async function ypRoute(req, env, url) {
     if (P === "/faq") return ypFaq(url);
     if (P === "/privacy" || P === "/terms") return ypLegal(url, P.slice(1));
     if (YP_TOPICS[P.slice(1)]) return ypTopic(url, P.slice(1));
-    { const m = P.match(/^\/bank\/([a-z0-9-]{3,24})$/); if (m) { const F = ypField(m[1]); if (F) return ypFieldPage(url, F); } }
+    { const m = P.match(/^\/bank\/([A-Za-z0-9-]{3,24})$/); if (m) { const F = ypField(m[1]); if (F) return ypFieldPage(url, F); } }
     if (P === "/progs.json") return new Response(JSON.stringify({ checked: YP_PROGS_CHECKED, progs: YP_PROGS }), { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "public, max-age=3600" } });
     if (P === "/app") return new Response(YP_APP_HTML.replace("/*__YP_DATA__*/", "window.YP=" + JSON.stringify(ypAppData(env)).replace(/</g, "\\u003c") + ";"), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache", "x-robots-tag": "noindex" } });
     if (P === "/classic") return new Response(IV_HTML, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache", "x-robots-tag": "noindex" } });

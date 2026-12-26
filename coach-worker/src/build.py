@@ -23,4 +23,6 @@ def _b(n): return base64.b64encode(open(d+'/brand/'+n,'rb').read()).decode()
 def _t(n): return open(d+'/brand/'+n).read()
 BR={s:{'mark':_t(s+'-mark.svg'),'svg':_t(s+'-favicon.svg'),'ico':_b(s+'-favicon.ico'),'png':{k:_b(f'{s}-{k}.png') for k in ('180','192','512')}} for s in ('yd','ys')}
 w=w.replace('// __BRAND__\n','const BRAND = '+json.dumps(BR,ensure_ascii=False)+';\n')
+import hashlib
+w=w.replace('__BUILD_ID__',hashlib.sha1(w.encode()).hexdigest()[:12])
 open(d+'/worker.js','w').write(w)
