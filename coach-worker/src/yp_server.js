@@ -13,7 +13,7 @@ const YP_PLANS = [
   { id: "ap", name: "樱答 · 留学版", price: "49", days: 30, lines: 1, fix: "ap", note: "留学面每月加 30 天", kinds: { ap: "ypap30" }, prefix: "APM-" },
   { id: "all", name: "双轨会员", price: "69", days: 30, lines: 2, fix: "all", note: "留学面 + 求职面各加 30 天", kinds: { all: "ypall30" }, prefix: "YP2-", hot: true },
 ];
-const YP_BUY = "小红书 / 抖音搜索「Cherry Pick 樱答」，进店下单自动发兑换码；登录后在「我的」里兑换。";
+const YP_BUY = "小红书搜「Cherry Pick 樱答」，在主页「服务」里购买，付款后会私信发你兑换码；登录后在「我的」里兑换。";
 
 let YP_READY = false; // 每个 Worker 实例只建一次表
 async function ypInit(env) {

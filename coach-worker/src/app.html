@@ -224,10 +224,18 @@ summary{cursor:pointer;font-family:var(--serif);letter-spacing:.06em}
 .ys-qr{display:block;width:min(200px,100%);height:auto;margin:0 auto 10px;border-radius:12px;background:#fff}
 .ys-pay-link{display:inline-block;padding:10px 18px;border-radius:999px;text-decoration:none}
 #ys-membership [hidden],#ys-manage[hidden]{display:none}
+.ys-me{margin-inline-start:auto;background:var(--gold2);color:var(--night);border:0;border-radius:999px;min-height:36px;padding:0 16px;font-size:14px;font-weight:600;white-space:nowrap}
+#ys-membership{border:1.5px solid var(--gold2);scroll-margin-top:84px}
+.ys-start{display:flex;flex-wrap:wrap;gap:8px}
+.ys-start button{flex:1 1 120px;min-height:46px}
+.ys-status{font-size:15px;margin:10px 0 0}
+.ys-status b{color:var(--gold)}
+#code-box h3{margin:0 0 4px}
+@media (max-width:480px){.ys-me{padding:0 12px;min-height:34px}header .w{gap:6px}}
 </style>
 </head>
 <body>
-<header><div class="w"><h1><img class="hlg" src="/logo.svg" width="28" height="28" alt=""><span class="ko">樱说</span><span class="ivo">樱答</span><small>by Cherry Pick</small></h1><nav class="tabs hide ko" id="nav"><button id="tHome" aria-pressed="true">练习</button><button id="tProg" aria-pressed="false">我的进度</button><button id="ys-manage" hidden>月卡</button></nav></div></header>
+<header><div class="w"><h1><img class="hlg" src="/logo.svg" width="28" height="28" alt=""><span class="ko">樱说</span><span class="ivo">樱答</span><small>by Cherry Pick</small></h1><nav class="tabs hide ko" id="nav"><button id="tHome" aria-pressed="true">练习</button><button id="tProg" aria-pressed="false">我的进度</button></nav><button id="ys-manage" class="ys-me ko" hidden>登录 / 注册</button></div></header>
 <main>
  <section id="v-login">
   <div class="hero ivo">
@@ -246,18 +254,15 @@ summary{cursor:pointer;font-family:var(--serif);letter-spacing:.06em}
    <h2>AI 外教的 <em>3 个设置</em>，<br>已经帮你做好了。</h2>
    <p>不用写提示词，不用自己记错题。打开就练，每天 15 分钟，开口的是你自己。</p>
   </div>
-  <div class="feat ko">
-   <div><b>01</b><strong>具体身份</strong>12 个留学真实场景：seminar 同学、教授、中介、室友、GP……AI 全程入戏，每周上新。</div>
-   <div><b>02</b><strong>我先说，它后改</strong>每句最多指出 3 处错，只给中文提示、不给答案。你再说一遍，它判你改对没有。</div>
-   <div><b>03</b><strong>结束出 3 道题</strong>第二天自动先考错题，按 1、3、7、21 天间隔复习，答对 4 次才算真正掌握。</div>
-  </div>
   <section class="panel" id="ys-membership" aria-labelledby="ys-title" hidden>
    <div class="row" style="justify-content:space-between"><h3 id="ys-title">樱说口语练习月卡</h3><b class="ys-price">¥49 / 月</b></div>
    <p class="note">解锁情景口语、英文演讲陪练和错题复习。支付宝一次付款，使用一个月，到期可手动续买。</p>
-   <div class="row ys-actions" id="ys-start">
-    <button class="pri" id="ys-start-buy" hidden>开通月卡</button>
-    <button id="ys-start-login">邮箱登录</button>
+   <div class="ys-start ys-actions" id="ys-start">
+    <button class="pri" id="ys-start-buy" hidden>开通月卡 ¥49</button>
+    <button id="ys-start-login">登录</button>
+    <button id="ys-start-reg">注册账号</button>
    </div>
+   <p class="note" id="ys-start-tip">开通月卡要先用邮箱注册，之后在任何设备登录就能练。在小红书买了兑换码的，不用注册，直接填在下面。</p>
    <form id="ys-form" hidden>
     <div class="ys-fields">
      <input id="ys-email" type="email" placeholder="邮箱" aria-label="邮箱" autocomplete="email" maxlength="254" required>
@@ -274,7 +279,7 @@ summary{cursor:pointer;font-family:var(--serif);letter-spacing:.06em}
     <p class="note">已有樱答邮箱账号，可以直接登录。</p>
    </form>
    <div id="ys-account" hidden>
-    <p class="note" id="ys-email-display"></p>
+    <p class="ys-status">账户：<b id="ys-email-display"></b></p>
     <div class="row">
      <button class="pri" id="ys-buy" hidden>支付宝开通月卡</button>
      <button class="pri" id="ys-enter" hidden>进入练习</button>
@@ -292,11 +297,17 @@ summary{cursor:pointer;font-family:var(--serif);letter-spacing:.06em}
    </div>
    <p id="ys-msg" class="note" role="status"></p>
   </section>
-  <div class="panel">
-   <h3 style="margin-top:0">输入兑换码</h3>
+  <div class="panel" id="code-box">
+   <h3>有兑换码？</h3>
+   <p class="note" style="margin-top:0">在小红书买的兑换码填在这里，不用注册。</p>
    <div class="row"><input id="code" placeholder="兑换码" autocomplete="off" style="flex:1 1 220px;text-transform:uppercase"><button class="pri" id="go">进入</button></div>
    <p id="lmsg" class="note"></p>
    <p class="note" id="buy"></p>
+  </div>
+  <div class="feat ko">
+   <div><b>01</b><strong>具体身份</strong>12 个留学真实场景：seminar 同学、教授、中介、室友、GP……AI 全程入戏，每周上新。</div>
+   <div><b>02</b><strong>我先说，它后改</strong>每句最多指出 3 处错，只给中文提示、不给答案。你再说一遍，它判你改对没有。</div>
+   <div><b>03</b><strong>结束出 3 道题</strong>第二天自动先考错题，按 1、3、7、21 天间隔复习，答对 4 次才算真正掌握。</div>
   </div>
   <p class="note">请用手机自带的 Safari 或 Chrome 打开（在微信、小红书、抖音里请点右上角「在浏览器打开」），才能语音作答。<span class="ko">只用 AI 练口语，不代写任何作业。</span><span class="ivo">只陪练，不陪考：不提供面试中的实时辅助。请不要输入公司机密或证件号等隐私信息。</span></p>
   <p class="foot">Speak first. Then get better. — Cherry</p>
@@ -582,7 +593,6 @@ async function login(c,account=false){
   const j=await api("/api/login",{});
   if(!account){LS.set("code",code);$("#lmsg").textContent=""}
   SC=j.scenarios;due=j.due;IVD=j.iv||[];ivRuns=j.ivRuns||0;KIND=j.kind;IVH=j.ivHist||[];
-  $("#ys-manage").hidden=!YS_BILLING;
   home();$("#ivQuota").textContent=`剩余 ${j.left} 次 · 有效期至 ${j.expires}`;$("#quota").textContent=`本月剩余 ${j.left} 次 · 有效期至 ${j.expires}`;
  }catch(e){
   if(account){ysPracticeMode=false;ysMessage(e.message)}
@@ -793,7 +803,7 @@ async function loadBook(){
 function ivNote(t){$("#ivMsg").textContent=t;$("#ivMsg").classList.remove("hide")}
 function ivOpen(id,keepQ){
  const c=IVD.find(x=>x.id===id);if(!c)return;
- if(!c.open){ivNote(`「${c.title}」是面试冲刺包专享。${$("#buy").textContent||"小红书 / 抖音主页店铺下单"}，购买面试冲刺包（14 天）即可解锁全部面试场景。`);return}
+ if(!c.open){ivNote(`「${c.title}」是面试冲刺包专享。${$("#buy").textContent||"小红书主页「服务」里购买"}，购买面试冲刺包（14 天）即可解锁全部面试场景。`);return}
  if((KIND==="trial"||KIND==="ivtrial")&&ivRuns>=1&&!keepQ){ivNote("试用码可以完整体验 1 次限时面试，你已经体验过了。想继续练，可以购买面试冲刺包（14 天）。");return}
  const qi=keepQ&&iv?iv.qi:Math.floor(Math.random()*c.questions.length);
  iv={id,c,qi,round:keepQ?2:1,phase:"ready",r1:keepQ&&iv?iv.r1:null,text:""};
@@ -1095,7 +1105,7 @@ const ysForm=$("#ys-form"),ysAccountBox=$("#ys-account"),ysCheckout=$("#ys-check
 const ysSetOffer=available=>{
  ysAvailable=available;
  $("#ys-start-buy").hidden=!available;
- $("#ys-other").hidden=!available&&ysMode==="login";
+ $("#ys-other").hidden=!available&&ysMode==="login";$("#ys-start-reg").hidden=!available;
 };
 async function ysApi(action,data={}){
  const response=await fetch("/api/ys/"+action,{method:"POST",headers:{"content-type":"application/json"},
@@ -1107,9 +1117,10 @@ async function ysApi(action,data={}){
  }
  return result;
 }
+function ysMe(){$("#ys-manage").textContent=ysTok?"账户":"登录 / 注册"}
 function ysShowForm(mode){
  ysMode=mode;
- $("#ys-start").hidden=true;ysForm.hidden=false;ysAccountBox.hidden=true;
+ $("#ys-start").hidden=true;$("#ys-start-tip").hidden=true;ysForm.hidden=false;ysAccountBox.hidden=true;
  $("#ys-devices").replaceChildren();
  $("#ys-password").autocomplete=mode==="login"?"current-password":"new-password";
  $("#ys-password").placeholder=mode==="reset"?"新密码":"密码";
@@ -1123,11 +1134,10 @@ function ysResetAccount(){
  ysStopPoll();ysTok="";LS.del(YS_TOKEN);
  ysPracticeMode=false;ysBuyAfterLogin=false;
  ysAccountBox.hidden=true;ysCheckout.hidden=true;ysForm.hidden=true;
- $("#ys-start").hidden=false;$("#ys-manage").hidden=true;
+ $("#ys-start").hidden=false;$("#ys-start-tip").hidden=false;ysMe();
 }
 function ysAccessEnded(status,msg){
  ysPracticeMode=false;
- $("#ys-manage").hidden=true;
  if(status===401){ysResetAccount();ysShowForm("login")}
  else{
   $("#ys-enter").hidden=true;
@@ -1144,7 +1154,7 @@ async function ysWork(task){
  }finally{ysBusy=false}
 }
 function ysRenderAccount(result){
- ysForm.hidden=true;$("#ys-start").hidden=true;ysAccountBox.hidden=false;
+ ysForm.hidden=true;$("#ys-start").hidden=true;$("#ys-start-tip").hidden=true;ysAccountBox.hidden=false;ysMe();
  $("#ys-email-display").textContent=result.email||"";
  const paid=result.status==="paid";
  $("#ys-enter").hidden=!paid;
@@ -1212,7 +1222,8 @@ async function ysAuthenticate(remove){
  }finally{submit.disabled=false}
 }
 async function ysStart(){
- $("#ys-membership").hidden=false;
+ $("#ys-membership").hidden=false;$("#ys-manage").hidden=false;ysMe();
+ $("#ys-start-reg").onclick=()=>{ysBuyAfterLogin=false;ysShowForm("register");$("#ys-email").focus()};
  $("#ys-start-buy").onclick=()=>{ysBuyAfterLogin=true;ysShowForm("register");$("#ys-email").focus()};
  $("#ys-start-login").onclick=()=>{ysBuyAfterLogin=false;ysShowForm("login");$("#ys-email").focus()};
  $("#ys-other").onclick=()=>ysShowForm(ysMode==="login"?"register":"login");
@@ -1233,7 +1244,8 @@ async function ysStart(){
  $("#ys-manage").onclick=()=>{
   ysPracticeMode=false;show("login");
   if(ysTok)ysWork(()=>ysCheck(false));
-  else $("#ys-membership").scrollIntoView({block:"center"});
+  else ysShowForm("login");
+  $("#ys-membership").scrollIntoView({block:"start",behavior:"smooth"});
  };
  $("#ys-logout").onclick=()=>ysWork(async()=>{
   await ysApi("logout");ysResetAccount();ysMessage("已退出登录。");

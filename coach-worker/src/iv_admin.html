@@ -25,11 +25,11 @@ table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px
 <div class="row"><label><input type="radio" name="k" value="interview" checked> 冲刺卡 IV-（29.9 元 · 14 天 · 400 次 · 3 个目标岗位）</label></div><div class="row"><label><input type="radio" name="k" value="ivseason"> 春招季卡 IVS-（69 元 · 90 天 · 1500 次 · 10 个目标岗位 · 限席位）</label></div><div class="row"><label><input type="radio" name="k" value="ivtrial"> 体验码 IVT-（免费 · 贴 JD 1 次 + 完整练 1 题）</label></div><div class="row" style="margin-top:10px;border-top:1px solid #eee;padding-top:10px"><label><input type="radio" name="k" value="apply"> 申请面试冲刺卡 AP-（29.9 元 · 14 天 · 400 次 · 3 个申请项目）</label></div><div class="row"><label><input type="radio" name="k" value="aptrial"> 申请面试体验码 APT-（免费 · 1 个申请项目 + 1 次 5 题全真模拟）</label></div>
 <div class="row">数量 <input id="n" type="number" value="10" style="width:80px"> 有效天数 <input id="d" type="number" value="14" style="width:80px"> 总次数 <input id="cap" type="number" value="400" style="width:90px"></div>
 <div class="row"><input id="note" placeholder="备注（如：小红书 / 抖音店铺 12月）" style="flex:1"><button id="mk">生成</button></div>
-<div class="row"><label><input type="checkbox" id="act" checked> 学员第一次使用时才开始计时（放进店铺当卡密时必须勾）</label></div>
+<div class="row"><label><input type="checkbox" id="act" checked> 学员第一次使用时才开始计时（提前生成、手动发给买家的码必须勾）</label></div>
 <p class="note" id="seasonInfo"></p><p class="note">一次「打分」「判一句改没改对」或「贴 JD 出题」算 1 次。一个码最多绑 3 台设备，同一时间最多 2 台在用，防转卖。</p>
 <pre id="out"></pre></section>
 
-<section><h2>导出卡密（给小红书 / 抖音店铺自动发货）</h2>
+<section><h2>导出未用的码（小红书「服务」成交后手动私信发给买家）</h2>
 <div class="row"><button id="exi">导出未使用的冲刺卡</button><button id="exs">导出未使用的季卡</button><button id="ext2">导出未使用的体验码</button><button id="exa">导出未使用的申请面试卡</button><button id="exat">导出未使用的申请面试体验码</button><button id="cp">复制</button></div>
 <div class="row"><button id="exm1">导出留学面月卡</button><button id="exm2">导出求职面月卡</button><button id="exq1">导出留学面季卡</button><button id="exq2">导出求职面季卡</button><button id="exyp">导出全家桶</button><button id="exyp2">导出双轨会员</button></div>
 <textarea id="exo" readonly></textarea>

@@ -6,7 +6,7 @@ const IV_MODEL = "gemini-3.5-flash-lite"; // 实测中文比 flash-lite-latest �
 const lines = (t) => { const o = {}; for (const l of String(t).split(/\r?\n/)) { const m = l.match(/^[\s*#-]*([A-Z]+\d?)\**\s*[:：]\s*(.*)$/); if (m && !(m[1] in o)) o[m[1]] = m[2].replace(/\*+$/, "").trim(); } return o; };
 const zh = (x, n) => s(x, n).replace(/\\u(?![0-9a-fA-F]{4})/g, "").replace(/[\uFFFD\u2022]+/g, "");
 const DEFAULT_SEASON = { name: "春招季卡", seats: 50 };
-const IV_BUY = { zh: "小红书 / 抖音主页店铺下单，自动发兑换码", en: "Order in our Xiaohongshu / Douyin shop — the code is sent automatically." };
+const IV_BUY = { zh: "小红书搜「Cherry Pick」，在主页「服务」里购买，付款后会私信发你兑换码", en: "Buy under \"Services\" on our Xiaohongshu profile (Cherry Pick). We send your code by direct message after payment." };
 const JOB_LIMIT = { ivtrial: 1, interview: 30, ivseason: 30, aptrial: 1, apply: 30 };
 
 // 评分要点：k, 中文名, 英文名, 中文说明, 英文说明, 例句

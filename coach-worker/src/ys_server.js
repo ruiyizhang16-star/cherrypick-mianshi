@@ -1,5 +1,6 @@
 // 樱说和樱答共用登录系统，分别验证各自的即刻收商品和付费权益。
 const YS_MONTHLY = { price: 49 };
+const YS_GRACE_MS = 10 * 60_000;
 const YS_CALLBACK = "https://kouyu.cherrypick.cc/?nowpay=1";
 
 function ysProduct(env) {
@@ -40,10 +41,11 @@ async function ysOffer(env, now) {
   if (!ysConfigured(env) || env.NOWPAY_ENABLED !== "1") return false;
   const product = ysProduct(env), key = env.ALIPAY_APP_ID + ":" + product;
   if (ysOfferCache?.key === key && ysOfferCache.until > now) return ysOfferCache.result;
-  const result = nowpayApi(env, "charge.query", { out_product_id: product }, now)
+  // 只缓存结果本身，不跨请求共用未完成的 Promise（Workers 不允许跨请求等待 I/O）。
+  const result = await nowpayApi(env, "charge.query", { out_product_id: product }, now)
     .then(charge => charge.billing_mode === "ONE_TIME_DURATION" && nowpayMonthly(charge, YS_MONTHLY))
     .catch(() => false);
-  ysOfferCache = { key, until: now + NOWPAY_REFRESH_MS, result };
+  ysOfferCache = { key, until: now + (result ? NOWPAY_REFRESH_MS : 10_000), result };
   return result;
 }
 
@@ -120,10 +122,11 @@ async function ysPractice(env, p, now) {
   await ysInit(env);
   let row;
   try { row = await ysRefresh(env, u, now, false); }
-  catch (e) { return err("暂时无法核对月卡状态，请稍后再试", 503); }
+  catch (e) { row = await ysRow(env, u); } // 支付宝临时不可用时，按下面的宽限期处理
   const checked = Date.now();
   if (!ysActive(row, checked)) return err("请开通樱说月卡，或用兑换码进入练习", 403);
-  if (!ysFresh(row, checked)) return err("正在核对月卡状态，请稍后再试", 503);
+  // 同一时间多个请求抢核对锁、或支付宝接口偶尔超时，不应打断练习：10 分钟内核对过就放行。
+  if (checked - row.checked_at > YS_GRACE_MS) return err("正在核对月卡状态，请稍后再试", 503);
   // 使用仅由服务端生成且不可能是兑换码的键，复用原有的进度、错题和用量。
   const code = "ys:user:" + u.id;
   const used = (await env.DB.prepare("SELECT turns FROM usage WHERE code=? AND month=?").bind(code, month()).first())?.turns || 0;

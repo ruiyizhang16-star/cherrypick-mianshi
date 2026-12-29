@@ -27,7 +27,7 @@ const REVIEW_GAPS = [1, 3, 7, 21];
 // __YP_BANK__
 // __YP_PROGS__
 // __YP_SERVER__
-const DEFAULT_COHORT = { name: "第 1 期内测", seats: 30, buy: "小红书 / 抖音主页店铺下单，自动发兑换码" };
+const DEFAULT_COHORT = { name: "第 1 期内测", seats: 30, buy: "小红书搜「Cherry Pick」，在主页「服务」里购买，付款后会私信发你兑换码" };
 
 const LEVELS = {
   A2: "Use simple, short sentences and common words. Be very patient.",
