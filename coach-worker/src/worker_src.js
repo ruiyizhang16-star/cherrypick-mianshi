@@ -240,14 +240,20 @@ async function sttRoute(env, p) {
 
 async function handleApi(req, env, path, iv) {
   const p = await req.json();
-  const code = normCode(p.code);
+  let code = normCode(p.code), q;
+  const now = Date.now();
   if (iv) { // 樱答会员码和已兑换到账号的码，不能在旧版页面直接登录
     await ypInit(env);
     const pk = await env.DB.prepare("SELECT kind, used_by FROM codes WHERE code=?").bind(code).first();
     if (pk && (pk.used_by || /^yp/.test(pk.kind))) return err(pk.used_by ? "这个兑换码已经兑换到樱答账号里了：请打开 mianshi.cherrypick.cc/app 用邮箱登录" : "这是樱答会员兑换码：请打开 mianshi.cherrypick.cc/app 注册登录后，在「我的」里兑换");
   }
-  const q = await checkCode(env, code, s(p.device, 64), path === "/api/login");
-  const now = Date.now();
+  if (!iv && p.tok) {
+    const paid = await ysPractice(env, p, now);
+    if (paid instanceof Response) return paid;
+    ({ code, q } = paid);
+  } else {
+    q = await checkCode(env, code, s(p.device, 64), path === "/api/login");
+  }
   // 两个网站的码分开用
   if (iv && !IV_KINDS.includes(q.kind)) return err(p.lang === "en" ? "This is a Speaking Coach code. Use it at kouyu.cherrypick.cc. Interview codes start with IV-, IVS-, IVT-, AP- or APT-." : "这是樱说（口语站）的兑换码，请到 kouyu.cherrypick.cc 使用。面试站的码以 IV- / IVS- / IVT- / AP- / APT- 开头");
   if (!iv && IV_KINDS.includes(q.kind)) return err("这是面试冲刺包的兑换码，请到 mianshi.cherrypick.cc 使用");
@@ -482,8 +488,8 @@ export default {
       if (req.method === "GET" && isIV(url) && /^\/(qiuzhi|liuxue)\/?$/.test(url.pathname)) return new Response(seoPage(IV_HTML, url), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache" } });
       if (req.method === "GET") { const f = seoFiles(url); if (f) return new Response(f[0], { headers: { "content-type": f[1] + "; charset=utf-8", "cache-control": "public, max-age=3600" } }); }
       if (req.method === "GET" && !isIV(url) && url.pathname === "/slang.json") return new Response(JSON.stringify({ groups: SLANG_GROUPS, tone: SLANG_TONE, items: SLANG }), { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "public, max-age=3600" } });
-      if (req.method === "GET" && !isIV(url) && /^\/(ai-kouyu|yingyu-kouyu|liyu|presentation|en)\/?$/.test(url.pathname)) return new Response(seoPage(APP_HTML, url), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache" } });
-      if (req.method === "GET" && url.pathname === "/") return new Response(seoPage(isIV(url) ? IV_HTML : APP_HTML, url), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache" } });
+      if (req.method === "GET" && !isIV(url) && /^\/(ai-kouyu|yingyu-kouyu|liyu|presentation|en)\/?$/.test(url.pathname)) return new Response(ysPage(env, url), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache" } });
+      if (req.method === "GET" && url.pathname === "/") return new Response(isIV(url) ? seoPage(IV_HTML, url) : ysPage(env, url), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache" } });
       if (req.method === "GET" && url.pathname === "/manifest.webmanifest") return new Response(JSON.stringify(isIV(url) ? { ...MANIFEST, name: "樱答 · Cherry Pick", short_name: "樱答", start_url: "/app", background_color: "#F1F3F6", theme_color: "#18213A" } : MANIFEST), { headers: { "content-type": "application/manifest+json", "cache-control": "public, max-age=86400" } });
       if (req.method === "GET") { // 标志和图标：樱答用「答」，樱说用「说」
         const B = BRAND[isIV(url) ? "yd" : "ys"], P = url.pathname, bin = (b64, type) => new Response(Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)), { headers: { "content-type": type, "cache-control": "public, max-age=86400" } });
@@ -497,6 +503,7 @@ export default {
         await init(env);
         if (url.pathname === "/api/info") return json(isIV(url) ? await ivInfo(env) : await seatInfo(env));
         if (req.method !== "POST") return err("method", 405);
+        if (url.pathname.startsWith("/api/ys/")) return isIV(url) ? err("找不到该功能", 404) : await ysAccount(req, env, url.pathname);
         if (url.pathname === "/api/admin") return await handleAdmin(req, env, isIV(url));
         if (isIV(url) && url.pathname === "/api/alipay/notify") return await alipayNotify(req, env, Date.now());
         if (isIV(url) && url.pathname === "/api/afdian/webhook") return await afdWebhook(req, env, Date.now());
