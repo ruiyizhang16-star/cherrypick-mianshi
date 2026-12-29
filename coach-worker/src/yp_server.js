@@ -262,17 +262,17 @@ async function googleRoute(req, env, url) {
 // 两个都没配时找回密码会提示「请私信」。发件人用 MAIL_FROM，例如「樱答 <no-reply@mail.cherrypick.cc>」，域名要先在服务商那里验证。
 const RESEND_URL = "https://api.resend.com/emails";
 const mailReady = (env) => !!(env.EMAIL || env.RESEND_API_KEY);
-async function sendMail(env, to, subject, text, html) {
-  const from = env.MAIL_FROM || "樱答 <no-reply@cherrypick.cc>";
+async function sendMail(env, to, subject, text, html, name = "樱答") {
+  const from = env.MAIL_FROM || name + " <no-reply@cherrypick.cc>";
   if (env.EMAIL) { await env.EMAIL.send({ from, to, subject, text, html }); return; }
   if (!env.RESEND_API_KEY) throw new Error("mail not configured");
   const r = await fetch(RESEND_URL, { method: "POST", headers: { authorization: "Bearer " + env.RESEND_API_KEY, "content-type": "application/json" }, body: JSON.stringify({ from, to: [to], subject, text, html }) });
   if (!r.ok) throw new Error("mail " + r.status + " " + (await r.text()).slice(0, 200));
 }
-const rcMail = (code) => ({
-  subject: `樱答验证码 ${code}`,
-  text: `你的樱答验证码是 ${code}，15 分钟内有效，用来重设密码。\n如果不是你本人操作，忽略这封邮件就行，你的密码不会改变。\n\n樱答 by Cherry Pick`,
-  html: `<div style="font:15px/1.7 -apple-system,'PingFang SC','Microsoft YaHei',sans-serif;color:#18213A;max-width:460px"><p>你的樱答验证码是</p><p style="font-size:30px;letter-spacing:6px;font-weight:700;margin:6px 0 14px">${code}</p><p>15 分钟内有效，用来重设密码。</p><p style="color:#6E778C">如果不是你本人操作，忽略这封邮件就行，你的密码不会改变。</p><p style="color:#6E778C">樱答 by Cherry Pick</p></div>`,
+const rcMail = (code, name = "樱答") => ({
+  subject: `${name}验证码 ${code}`,
+  text: `你的${name}验证码是 ${code}，15 分钟内有效，用来重设密码。\n如果不是你本人操作，忽略这封邮件就行，你的密码不会改变。\n\n${name} by Cherry Pick`,
+  html: `<div style="font:15px/1.7 -apple-system,'PingFang SC','Microsoft YaHei',sans-serif;color:#18213A;max-width:460px"><p>你的${name}验证码是</p><p style="font-size:30px;letter-spacing:6px;font-weight:700;margin:6px 0 14px">${code}</p><p>15 分钟内有效，用来重设密码。</p><p style="color:#6E778C">如果不是你本人操作，忽略这封邮件就行，你的密码不会改变。</p><p style="color:#6E778C">${name} by Cherry Pick</p></div>`,
 });
 
 async function ypAccount(req, env, path, p, now) {
@@ -301,8 +301,8 @@ async function ypAccount(req, env, path, p, now) {
     const code = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000000).padStart(6, "0");
     log.push(now);
     await env.DB.prepare("UPDATE yp_users SET rc=?, rc_exp=?, rc_tries=0, rc_log=? WHERE id=?").bind(await pwHash(code, "rc" + u.id), now + 15 * 60000, JSON.stringify(log), u.id).run();
-    const m = rcMail(code);
-    try { await sendMail(env, email, m.subject, m.text, m.html); } catch (e) { console.log("mail fail", e.message); return err("验证码邮件没发出去，稍后再试；一直不行请私信 Cherry Pick", 502); }
+    const m = rcMail(code, p.site === "ys" ? "樱说" : "樱答");
+    try { await sendMail(env, email, m.subject, m.text, m.html, p.site === "ys" ? "樱说" : "樱答"); } catch (e) { console.log("mail fail", e.message); return err("验证码邮件没发出去，稍后再试；一直不行请私信 Cherry Pick", 502); }
     return ok;
   }
   if (path === "/api/yp/reset") { // 验证码 + 新密码：5 次输错作废；成功后其他设备全部退出，这台直接登录

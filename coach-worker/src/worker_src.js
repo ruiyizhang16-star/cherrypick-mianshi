@@ -248,7 +248,7 @@ async function handleApi(req, env, path, iv) {
     if (pk && (pk.used_by || /^yp/.test(pk.kind))) return err(pk.used_by ? "这个兑换码已经兑换到樱答账号里了：请打开 mianshi.cherrypick.cc/app 用邮箱登录" : "这是樱答会员兑换码：请打开 mianshi.cherrypick.cc/app 注册登录后，在「我的」里兑换");
   }
   if (!iv && p.tok) {
-    const paid = await ysPractice(env, p, now);
+    const paid = await ysPractice(env, req, p, now);
     if (paid instanceof Response) return paid;
     ({ code, q } = paid);
   } else {
@@ -261,7 +261,7 @@ async function handleApi(req, env, path, iv) {
 
   if (path === "/api/login") {
     const due = await env.DB.prepare("SELECT COUNT(*) AS n FROM mistakes WHERE code=? AND done=0 AND due<=?").bind(code, now).first();
-    return json({ ok: true, kind: q.kind, scenarios: await scenarios(env), left: q.left, expires: q.expires, due: due.n });
+    return json({ ok: true, kind: q.kind, scenarios: await scenarios(env), left: q.left, cap: q.cap, why: q.why || "", expires: q.expires, due: due.n });
   }
 
   if (path === "/api/progress") {
@@ -276,7 +276,7 @@ async function handleApi(req, env, path, iv) {
     return json({ sessions, streak: n, total: mk.total || 0, mastered: mk.mastered || 0, book });
   }
 
-  if (q.left <= 0) return err("本月次数已用完，下个月 1 号自动恢复");
+  if (q.left <= 0) return err(q.trial ? (q.why ? q.why + "。" : "本月的免费试用次数用完了。") + "开通樱说月卡（¥49 / 月）或输入兑换码，就能继续练" : "本月次数已用完，下个月 1 号自动恢复", q.trial ? 402 : 400);
   if (path === "/api/stt") return await sttRoute(env, p);
   if (path.startsWith("/api/pres/")) return await handlePres(env, path, p, code, q);
   if (path === "/api/slang") return await slangCheck(env, p, code);

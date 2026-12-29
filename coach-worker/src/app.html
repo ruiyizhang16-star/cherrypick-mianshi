@@ -231,6 +231,25 @@ summary{cursor:pointer;font-family:var(--serif);letter-spacing:.06em}
 .ys-status{font-size:15px;margin:10px 0 0}
 .ys-status b{color:var(--gold)}
 #code-box h3{margin:0 0 4px}
+.ys-link{background:none;border:0;padding:0 0 0 6px;min-height:0;color:var(--gold);text-decoration:underline;font-size:inherit;cursor:pointer}
+.ys-me-card{background:rgba(227,181,189,.14);border-radius:14px;padding:12px 14px;margin-top:12px}
+.ys-me-card .ys-status{margin:0}
+.ys-plan{margin:6px 0 0;font-size:15px;line-height:1.6}
+.ys-plan b{color:var(--gold)}
+.ys-list{margin-top:16px;border-top:1px solid rgba(24,33,58,.1)}
+.ys-list>button,.ys-list summary{display:flex;justify-content:space-between;align-items:center;width:100%;background:none;border:0;border-bottom:1px solid rgba(24,33,58,.1);border-radius:0;min-height:52px;padding:0 4px;font-size:15px;color:inherit;cursor:pointer;list-style:none}
+.ys-list summary::-webkit-details-marker{display:none}
+.ys-list details{background:none;border:0;border-radius:0;padding:0;margin:0}
+.ys-list summary{font-family:inherit;letter-spacing:0}
+.ys-list details[open] summary{border-bottom:0}
+.ys-list details>:not(summary){border-bottom:1px solid rgba(24,33,58,.1)}
+.ys-list i{font-style:normal;opacity:.45;font-size:20px;transition:transform .15s}
+.ys-list details[open] summary i{transform:rotate(90deg)}
+.ys-list details>:not(summary){padding:4px 4px 12px}
+.ys-dev{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;font-size:14px}
+.ys-dev button{min-height:34px;padding:0 14px;font-size:13px}
+.ys-up{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;background:rgba(227,181,189,.18);border:1px solid var(--gold2);border-radius:14px;padding:12px 14px;margin-bottom:14px;font-size:14px}
+.ys-up button{min-height:38px}
 @media (max-width:480px){.ys-me{padding:0 12px;min-height:34px}header .w{gap:6px}}
 </style>
 </head>
@@ -256,13 +275,13 @@ summary{cursor:pointer;font-family:var(--serif);letter-spacing:.06em}
   </div>
   <section class="panel" id="ys-membership" aria-labelledby="ys-title" hidden>
    <div class="row" style="justify-content:space-between"><h3 id="ys-title">樱说口语练习月卡</h3><b class="ys-price">¥49 / 月</b></div>
-   <p class="note">解锁情景口语、英文演讲陪练和错题复习。支付宝一次付款，使用一个月，到期可手动续买。</p>
+   <p class="note">注册就能免费试用，每月 30 次 AI 对话。开通月卡每月 600 次，情景口语、演讲陪练、错题复习都能用。支付宝一次付款，用一个月，到期手动续买。</p>
    <div class="ys-start ys-actions" id="ys-start">
     <button class="pri" id="ys-start-buy" hidden>开通月卡 ¥49</button>
     <button id="ys-start-login">登录</button>
-    <button id="ys-start-reg">注册账号</button>
+    <button id="ys-start-reg">免费注册试用</button>
    </div>
-   <p class="note" id="ys-start-tip">开通月卡要先用邮箱注册，之后在任何设备登录就能练。在小红书买了兑换码的，不用注册，直接填在下面。</p>
+   <p class="note" id="ys-start-tip">用邮箱注册，换手机或电脑登录也能接着练。<button type="button" class="ys-link" id="ys-start-forgot">忘记密码？</button><br>在小红书买了兑换码的，不用注册，直接填在下面。</p>
    <form id="ys-form" hidden>
     <div class="ys-fields">
      <input id="ys-email" type="email" placeholder="邮箱" aria-label="邮箱" autocomplete="email" maxlength="254" required>
@@ -279,11 +298,13 @@ summary{cursor:pointer;font-family:var(--serif);letter-spacing:.06em}
     <p class="note">已有樱答邮箱账号，可以直接登录。</p>
    </form>
    <div id="ys-account" hidden>
-    <p class="ys-status">账户：<b id="ys-email-display"></b></p>
-    <div class="row">
-     <button class="pri" id="ys-buy" hidden>支付宝开通月卡</button>
-     <button class="pri" id="ys-enter" hidden>进入练习</button>
-     <button id="ys-logout">退出登录</button>
+    <div class="ys-me-card">
+     <p class="ys-status">账户：<b id="ys-email-display"></b></p>
+     <p class="ys-plan" id="ys-plan"></p>
+    </div>
+    <div class="ys-start ys-actions">
+     <button class="pri" id="ys-enter">进入练习</button>
+     <button id="ys-buy" hidden>开通月卡 ¥49</button>
     </div>
     <div id="ys-checkout" class="ys-actions" hidden>
      <img id="ys-qr" class="ys-qr" width="200" height="200" alt="支付宝付款二维码">
@@ -293,6 +314,22 @@ summary{cursor:pointer;font-family:var(--serif);letter-spacing:.06em}
       <button id="ys-refresh">我已付款，查权益</button>
       <button id="ys-renew-qr">重新获取付款码</button>
      </div>
+    </div>
+    <div class="ys-list">
+     <button type="button" id="ys-go-code"><span>输入兑换码</span><i>›</i></button>
+     <details id="ys-pw-box"><summary><span>修改密码</span><i>›</i></summary>
+      <form id="ys-pw-form" class="ys-fields">
+       <input id="ys-old-pw" type="password" placeholder="原密码" aria-label="原密码" autocomplete="current-password" maxlength="100" required>
+       <input id="ys-new-pw" type="password" placeholder="新密码（至少 6 位）" aria-label="新密码" autocomplete="new-password" minlength="6" maxlength="100" required>
+       <button class="pri" id="ys-pw-save">保存新密码</button>
+       <p class="note">忘了原密码：退出登录后点「忘记密码」，用邮箱验证码重设。</p>
+      </form>
+     </details>
+     <details id="ys-dev-box"><summary><span>我的设备</span><i>›</i></summary>
+      <div id="ys-dev-list"></div>
+      <p class="note">一个账号最多 3 台设备。换新手机登录时，可以在这里移除旧设备（每 7 天最多 2 次）。</p>
+     </details>
+     <button type="button" id="ys-logout"><span>退出登录</span><i>›</i></button>
     </div>
    </div>
    <p id="ys-msg" class="note" role="status"></p>
@@ -321,6 +358,7 @@ summary{cursor:pointer;font-family:var(--serif);letter-spacing:.06em}
    <li>说错了它<em>不给答案</em>，只给中文提示，你自己<em>再说一遍</em></li>
    <li>聊完点右上角<em>「结束 · 出 3 道题」</em>，错题明天会自动先考</li></ol>
    <button id="guideOk">知道了，开始练</button></div>
+  <div class="ys-up hide ko" id="ysUp"><span id="ysUpT"></span><button class="pri" id="ysUpB">开通月卡 ¥49</button></div>
   <div class="due hide ko" id="dueBox"><div><b id="dueN"></b><div style="font-size:14px;opacity:.9">先复习再练，错误才会变成你自己的</div></div><button id="goReview">开始复习</button></div>
   <div class="panel ko">
    <div class="row" style="justify-content:space-between"><span>今日开口 <b id="todayMin">0</b> / 15 分钟</span><span class="note" id="quota"></span></div>
@@ -593,7 +631,9 @@ async function login(c,account=false){
   const j=await api("/api/login",{});
   if(!account){LS.set("code",code);$("#lmsg").textContent=""}
   SC=j.scenarios;due=j.due;IVD=j.iv||[];ivRuns=j.ivRuns||0;KIND=j.kind;IVH=j.ivHist||[];
-  home();$("#ivQuota").textContent=`剩余 ${j.left} 次 · 有效期至 ${j.expires}`;$("#quota").textContent=`本月剩余 ${j.left} 次 · 有效期至 ${j.expires}`;
+  home();$("#ivQuota").textContent=`剩余 ${j.left} 次 · 有效期至 ${j.expires}`;$("#quota").textContent=j.kind==="trial"?`免费试用 · 本月剩 ${j.left} 次`:`本月剩余 ${j.left} 次 · 有效期至 ${j.expires}`;
+  const trial=account&&j.kind==="trial";$("#ysUp").classList.toggle("hide",!trial);
+  if(trial)$("#ysUpT").textContent=j.why?j.why+"，可以先看场景和俚语；开通月卡就能和 AI 对话。":j.left>0?`免费试用中：本月还剩 ${j.left} 次 AI 对话。`:"本月免费次数用完了，场景和俚语照样能看。";
  }catch(e){
   if(account){ysPracticeMode=false;ysMessage(e.message)}
   else{$("#lmsg").textContent=e.message;LS.del("code")}
@@ -1105,7 +1145,7 @@ const ysForm=$("#ys-form"),ysAccountBox=$("#ys-account"),ysCheckout=$("#ys-check
 const ysSetOffer=available=>{
  ysAvailable=available;
  $("#ys-start-buy").hidden=!available;
- $("#ys-other").hidden=!available&&ysMode==="login";$("#ys-start-reg").hidden=!available;
+ $("#ys-other").hidden=false;
 };
 async function ysApi(action,data={}){
  const response=await fetch("/api/ys/"+action,{method:"POST",headers:{"content-type":"application/json"},
@@ -1156,24 +1196,38 @@ async function ysWork(task){
 function ysRenderAccount(result){
  ysForm.hidden=true;$("#ys-start").hidden=true;$("#ys-start-tip").hidden=true;ysAccountBox.hidden=false;ysMe();
  $("#ys-email-display").textContent=result.email||"";
- const paid=result.status==="paid";
- $("#ys-enter").hidden=!paid;
- $("#ys-buy").hidden=paid||!ysAvailable||!ysCheckout.hidden;
- if(paid){
+ const paid=result.status==="paid",free=result.free||{left:0};
+ const plan=$("#ys-plan");plan.replaceChildren();
+ const b=t=>{const e=document.createElement("b");e.textContent=t;return e};
+ if(paid)plan.append("月卡已开通，到期 ",b(result.expires),document.createElement("br"),"本月还能用 ",b(String(result.left??"")+" 次")," AI 对话");
+ else if(free.why)plan.append("还没开通月卡。",free.why,"，所以不能免费试用；开通月卡或输入兑换码就能练。");
+ else plan.append("还没开通月卡 · 免费试用本月剩 ",b(free.left+" / "+free.cap+" 次"));
+ $("#ys-enter").hidden=false;$("#ys-enter").textContent=paid||free.left>0?"进入练习":"进入看看场景和俚语";
+ $("#ys-buy").hidden=paid||!ysAvailable||!ysCheckout.hidden||result.status==="denied";
+ if(paid){ysStopPoll();ysCheckout.hidden=true;ysMessage("")}
+ else if(result.status==="denied"){
   ysStopPoll();ysCheckout.hidden=true;
-  ysMessage("月卡已开通 · 有效期至 "+result.expires);
- }else if(result.status==="denied"){
-  ysStopPoll();ysCheckout.hidden=true;$("#ys-buy").hidden=true;
   ysMessage("支付宝暂未授权该账号使用此商品。如已付款，请联系 Cherry Pick。");
- }else if(ysCheckout.hidden){
-  ysMessage(ysAvailable?"开通后，练习权益会绑定这个邮箱账号。":"月卡暂不可购买，请稍后再试。");
- }
+ }else if(ysCheckout.hidden&&!ysAvailable)ysMessage("月卡暂时不能购买，可以先免费试用或输入兑换码。");
 }
 async function ysCheck(enter){
  const result=await ysApi("status");
  ysRenderAccount(result);
- if(result.status==="paid"&&enter)await login(null,true);
+ if(enter==="always"||(enter&&result.status==="paid"))await login(null,true);
  return result;
+}
+async function ysLoadMe(){
+ const r=await ysApi("me"),box=$("#ys-dev-list");box.replaceChildren();
+ for(const d of r.devices||[]){
+  const row=document.createElement("div");row.className="ys-dev";
+  const label=document.createElement("span");label.textContent=(d.name||"设备")+" · "+d.at+(d.id===r.here?"（这台）":"");row.append(label);
+  if(d.id!==r.here&&r.rmLeft>0){
+   const x=document.createElement("button");x.type="button";x.textContent="移除";
+   x.onclick=()=>ysWork(async()=>{await ysApi("device",{rm:d.id});await ysLoadMe();ysMessage("已移除这台设备。")});row.append(x);
+  }
+  box.append(row);
+ }
+ $("#ys-pw-form").querySelector("#ys-old-pw").hidden=r.hasPw===false;$("#ys-old-pw").required=r.hasPw!==false;
 }
 function ysSchedule(){
  clearTimeout(ysTimer);
@@ -1206,7 +1260,7 @@ async function ysAuthenticate(remove){
   const r=await ysApi(ysMode,data);
   ysTok=r.tok;LS.set(YS_TOKEN,ysTok);
   $("#ys-password").value="";$("#ys-reset-code").value="";
-  const state=await ysCheck(true);
+  const state=await ysCheck(ysBuyAfterLogin?false:"always");
   if(ysBuyAfterLogin&&state.status!=="paid"&&state.status!=="denied"&&ysAvailable)await ysBuy();
   ysBuyAfterLogin=false;
  }catch(e){
@@ -1224,6 +1278,15 @@ async function ysAuthenticate(remove){
 async function ysStart(){
  $("#ys-membership").hidden=false;$("#ys-manage").hidden=false;ysMe();
  $("#ys-start-reg").onclick=()=>{ysBuyAfterLogin=false;ysShowForm("register");$("#ys-email").focus()};
+ $("#ys-start-forgot").onclick=()=>{ysShowForm("reset");$("#ys-email").focus()};
+ $("#ysUpB").onclick=()=>$("#ys-manage").click();
+ $("#ys-go-code").onclick=()=>{$("#code-box").scrollIntoView({block:"center",behavior:"smooth"});setTimeout(()=>$("#code").focus(),400)};
+ $("#ys-dev-box").ontoggle=()=>{if($("#ys-dev-box").open)ysWork(ysLoadMe)};
+ $("#ys-pw-box").ontoggle=()=>{if($("#ys-pw-box").open)ysWork(ysLoadMe)};
+ $("#ys-pw-form").onsubmit=e=>{e.preventDefault();ysWork(async()=>{
+  await ysApi("password",{old:$("#ys-old-pw").value,pw:$("#ys-new-pw").value});
+  $("#ys-old-pw").value="";$("#ys-new-pw").value="";$("#ys-pw-box").open=false;ysMessage("密码已修改，其他设备已退出登录。");
+ })};
  $("#ys-start-buy").onclick=()=>{ysBuyAfterLogin=true;ysShowForm("register");$("#ys-email").focus()};
  $("#ys-start-login").onclick=()=>{ysBuyAfterLogin=false;ysShowForm("login");$("#ys-email").focus()};
  $("#ys-other").onclick=()=>ysShowForm(ysMode==="login"?"register":"login");
@@ -1239,7 +1302,7 @@ async function ysStart(){
  $("#ys-enter").onclick=()=>ysWork(()=>login(null,true));
  $("#ys-refresh").onclick=()=>ysWork(async()=>{
   const r=await ysCheck(true);
-  if(r.status==="unpaid"||r.status==="inactive")ysMessage("还未查到有效月卡。如果刚付款，请稍后再查。");
+  if(r.status!=="paid")ysMessage("还没查到有效月卡。如果刚付款，请稍后再查。");
  });
  $("#ys-manage").onclick=()=>{
   ysPracticeMode=false;show("login");
@@ -1258,7 +1321,7 @@ async function ysStart(){
  const offer=ysApi("offer").then(r=>ysSetOffer(r.available)).catch(()=>{});
  if(ysTok){
   await offer;
-  await ysWork(()=>ysCheck(true));
+  await ysWork(()=>ysCheck(returning?true:"always"));
  }
  if(!ysPracticeMode&&code&&!returning)await login(code);
  if(returning&&!ysTok){ysShowForm("login");ysMessage("请用下单时的邮箱登录，查看月卡权益。")}

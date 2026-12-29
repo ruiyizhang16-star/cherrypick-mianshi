@@ -79,6 +79,8 @@ async function main() {
   assert.ok(!/店铺|自动发/.test(html), "no shop / auto delivery wording");
   assert.equal((await call("mianshi.cherrypick.cc", "/api/ys/offer", {}))[0], 404, "樱答 host does not serve /api/ys");
 
+  // 樱说的找回密码邮件写樱说
+  assert.ok(html.includes('id="ys-start-forgot"') && html.includes('id="ys-dev-box"') && html.includes('id="ys-pw-box"'));
   // 价格不是 49 / 月：不可购买
   badPrice = true;
   assert.equal((await ys("offer", {}))[1].available, false);
@@ -98,11 +100,47 @@ async function main() {
     assert.deepEqual(Object.keys(reg), ["tok"], "register only returns the session token");
     const u = { tok: reg.tok, dev }, uid = sqlite.prepare("SELECT id FROM yp_users WHERE email=?").get("ys1@example.test").id;
     assert.equal((await ys("status", { tok: reg.tok, dev: "wrong-device" }))[0], 401);
-    assert.equal((await ys("status", u))[1].status, "inactive");
+    const s103 = await ys("status", u); assert.equal(s103[1].status, "inactive", JSON.stringify(s103));
 
-    // 未付款不能练
+    // 未付款：免费试用 30 次，能进练习页
     const practice = b => call("kouyu.cherrypick.cc", "/api/login", b);
-    assert.equal((await practice({ tok: reg.tok, device: dev }))[0], 403);
+    const st0 = (await ys("status", u))[1];
+    assert.deepEqual(st0.free, { cap: 30, left: 30, why: "" });
+    const [ts, tr] = await practice({ tok: reg.tok, device: dev });
+    assert.equal(ts, 200, JSON.stringify(tr));
+    assert.equal(tr.kind, "trial"); assert.equal(tr.left, 30); assert.ok(tr.scenarios.length > 0, "can browse scenarios");
+    sqlite.prepare("INSERT INTO usage (code, month, turns) VALUES (?, ?, 30)").run("ys:user:" + uid, new Date().toISOString().slice(0, 7));
+    const usedUp = await call("kouyu.cherrypick.cc", "/api/chat", { tok: reg.tok, device: dev, scenario: "x", history: [] });
+    assert.equal(usedUp[0], 402, JSON.stringify(usedUp)); assert.match(usedUp[1].error, /免费试用次数用完/);
+    assert.equal((await practice({ tok: reg.tok, device: dev }))[1].left, 0, "still can enter to browse");
+    sqlite.prepare("DELETE FROM usage WHERE code=?").run("ys:user:" + uid);
+    // 同一台设备的第二个账号不给试用
+    const [, regB] = await ys("register", { email: "ys-b@example.test", pw: "test-secret", dev });
+    const stB = (await ys("status", { tok: regB.tok, dev }))[1];
+    assert.equal(stB.free.left, 0); assert.match(stB.free.why, /这台设备/);
+    const pb = (await practice({ tok: regB.tok, device: dev }))[1];
+    assert.equal(pb.kind, "trial"); assert.equal(pb.left, 0);
+    // 同一网络 30 天最多 3 个账号试用（测试里没有 IP，全部算同一网络）
+    for (const n of ["c", "d"]) {
+      const [, r] = await ys("register", { email: "ys-" + n + "@example.test", pw: "test-secret", dev: "test-device-" + n });
+      assert.equal((await practice({ tok: r.tok, device: "test-device-" + n }))[1].left, 30, n);
+    }
+    const [, rE] = await ys("register", { email: "ys-e@example.test", pw: "test-secret", dev: "test-device-e" });
+    assert.match((await ys("status", { tok: rE.tok, dev: "test-device-e" }))[1].free.why, /网络/);
+    // 找回密码：邮件写樱说，验证码能重设密码
+    const mails = [], envMail = { ...env, EMAIL: { send: async m => mails.push(m) } };
+    assert.equal((await ys("forgot", { email: "ys-c@example.test" }, envMail))[0], 200);
+    assert.equal(mails.length, 1); assert.match(mails[0].subject, /^樱说验证码 \d{6}$/); assert.match(mails[0].from, /^樱说 </);
+    const rc = mails[0].subject.slice(-6);
+    const [rsS, rsB] = await ys("reset", { email: "ys-c@example.test", code: rc, pw: "reset-secret", dev: "test-device-c" }, envMail);
+    assert.equal(rsS, 200, JSON.stringify(rsB)); assert.ok(rsB.tok);
+    assert.equal((await ys("login", { email: "ys-c@example.test", pw: "reset-secret", dev: "test-device-c" }))[0], 200);
+    // 个人中心：设备列表和改密码
+    const me = (await ys("me", u))[1];
+    assert.equal(me.devices.length, 1); assert.equal(me.here, dev.slice(0, 10));
+    assert.equal((await ys("password", { ...u, old: "wrong", pw: "new-secret" }))[0], 400);
+    assert.equal((await ys("password", { ...u, old: "test-secret", pw: "new-secret" }))[0], 200);
+    assert.equal((await ys("login", { email: "ys1@example.test", pw: "new-secret", dev }))[0], 200);
 
     const [bs, bought] = await ys("buy", { ...u, external_buyer_id: "U1", out_product_id: "forged" });
     assert.equal(bs, 200, JSON.stringify(bought));
@@ -132,14 +170,14 @@ async function main() {
     Date.now = () => realNow() + 40_000 + 5 * 60_000;
     assert.equal((await practice({ tok: reg.tok, device: dev }))[0], 200, "grace period");
     Date.now = () => realNow() + 40_000 + 11 * 60_000;
-    assert.equal((await practice({ tok: reg.tok, device: dev }))[0], 503, "grace expired");
+    assert.equal((await practice({ tok: reg.tok, device: dev }))[1].kind, "trial", "grace expired: falls back to trial");
     invalidSignature = false;
 
     // 撤销
     actual.set("YS" + uid + ":ys", "DENY");
     Date.now = () => realNow() + 40_000 + 12 * 60_000;
     assert.equal((await ys("status", u))[1].status, "denied");
-    assert.equal((await practice({ tok: reg.tok, device: dev }))[0], 403);
+    assert.equal((await practice({ tok: reg.tok, device: dev }))[1].kind, "trial");
 
     // 别人的账号看不到这个月卡
     const [, reg2] = await ys("register", { email: "ys2@example.test", pw: "test-secret", dev: "test-device-ys2" });
