@@ -282,7 +282,8 @@ async function ypAccount(req, env, path, p, now) {
     if (!okEmail(email)) return err("邮箱格式不对，检查一下有没有少了 @ 或后缀");
     if (pw.length < 6 || pw.length > 100) return err("密码至少 6 位");
     if (dev.length < 8) return err("浏览器没有生成设备标识，刷新页面再试");
-    if (await env.DB.prepare("SELECT id FROM yp_users WHERE email=?").bind(email).first()) return err("这个邮箱已经注册过了，直接登录就行", 409);
+    // 已注册的邮箱：密码对就直接登录（不用退回登录页），密码不对照常拦下
+    if (await env.DB.prepare("SELECT id FROM yp_users WHERE email=?").bind(email).first()) return await ypAccount(req, env, "/api/yp/login", { ...p, fromRegister: true }, now);
     const ref = p.inv ? await env.DB.prepare("SELECT id FROM yp_users WHERE inv=?").bind(s(p.inv, 10).toUpperCase().trim()).first() : null;
     let inv = invCode(); for (let i = 0; i < 5 && (await env.DB.prepare("SELECT id FROM yp_users WHERE inv=?").bind(inv).first()); i++) inv = invCode();
     const u = await env.DB.prepare("INSERT INTO yp_users (email, pw, created, inv, ref, devices) VALUES (?,?,?,?,?,?) RETURNING *").bind(email, await pwHash(pw), now, inv, ref ? ref.id : null, JSON.stringify([{ id: dev, name: devName(ua), at: now }])).first();
@@ -344,7 +345,7 @@ async function ypAccount(req, env, path, p, now) {
     if ((await pwHash(pw, salt)) !== u.pw) {
       const f = (u.fails || 0) + 1;
       await env.DB.prepare("UPDATE yp_users SET fails=?, lock=? WHERE id=?").bind(f >= 8 ? 0 : f, f >= 8 ? now + 15 * 60000 : 0, u.id).run();
-      return err("密码不对。忘记了可以点下面的「忘记密码」，用邮箱验证码重设");
+      return err(p.fromRegister ? "这个邮箱已经注册过了，但密码不对。忘记了可以点「忘记密码」，用邮箱验证码重设" : "密码不对。忘记了可以点下面的「忘记密码」，用邮箱验证码重设");
     }
     if (u.fails) await env.DB.prepare("UPDATE yp_users SET fails=0 WHERE id=?").bind(u.id).run();
     if (dev.length < 8) return err("浏览器没有生成设备标识，刷新页面再试");

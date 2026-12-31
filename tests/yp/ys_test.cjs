@@ -135,6 +135,13 @@ async function main() {
     const [rsS, rsB] = await ys("reset", { email: "ys-c@example.test", code: rc, pw: "reset-secret", dev: "test-device-c" }, envMail);
     assert.equal(rsS, 200, JSON.stringify(rsB)); assert.ok(rsB.tok);
     assert.equal((await ys("login", { email: "ys-c@example.test", pw: "reset-secret", dev: "test-device-c" }))[0], 200);
+    // 已注册的邮箱点「注册并登录」：密码对直接登录，不对就拦下
+    const [r1s, r1] = await ys("register", { email: "ys-c@example.test", pw: "reset-secret", dev: "test-device-c" });
+    assert.equal(r1s, 200, JSON.stringify(r1)); assert.ok(r1.tok);
+    const [r2s, r2] = await ys("register", { email: "ys-c@example.test", pw: "wrong-secret", dev: "test-device-c" });
+    assert.equal(r2s, 400); assert.match(r2.error, /已经注册过了，但密码不对/);
+    const ydReg = await call("mianshi.cherrypick.cc", "/api/yp/register", { email: "ys-c@example.test", pw: "reset-secret", dev: "test-device-c" });
+    assert.equal(ydReg[0], 200, "樱答 too"); assert.ok(ydReg[1].tok && ydReg[1].me);
     // 个人中心：设备列表和改密码
     const me = (await ys("me", u))[1];
     assert.equal(me.devices.length, 1); assert.equal(me.here, dev.slice(0, 10));

@@ -486,7 +486,7 @@ function authView(mode){
    setLoginToken(j.tok,$("#aRemember").checked);LS.set("yp_email",em);ME=j.me;D.ap=D.job=null;
    go(takeNext())}
   catch(er){b.disabled=false;msgIn($("#aMsg"),er.message);
-   if(er.status===409&&mode==="signup")setTimeout(()=>go("#/login"),1200);
+   if(er.status===409&&mode==="signup"&&!(er.data&&er.data.need==="device"))setTimeout(()=>go("#/login"),1200);
    if(er.data&&er.data.need==="device"){const d=er.data;$("#aDev").innerHTML=`<p class="note" style="color:var(--ink)">选一台不用的设备移除（这 7 天还能移除 ${d.rmLeft} 次）：</p><div class="devs">${d.devices.map(x=>`<label><input type="radio" name="rmdev" value="${esc(x.id)}">${esc(x.name)}<span class="note" style="margin-left:auto">最近 ${esc(x.at)}</span></label>`).join("")}</div>`;b.textContent="移除这台设备并登录";msgIn($("#aMsg"),d.rmLeft>0?"":er.message)}}
  };
 }
