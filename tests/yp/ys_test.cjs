@@ -1,3 +1,4 @@
+require("./cf_workers_hook.cjs");
 const assert = require("node:assert/strict");
 const { DatabaseSync } = require("node:sqlite");
 const { generateKeyPairSync, sign, verify } = require("node:crypto");

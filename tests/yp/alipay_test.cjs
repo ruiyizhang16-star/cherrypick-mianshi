@@ -1,3 +1,4 @@
+require("./cf_workers_hook.cjs");
 // Local payment test: real RSA2 signatures, the built Worker, SQLite transactions, mocked Alipay gateway.
 const assert = require("node:assert/strict");
 const { DatabaseSync } = require("node:sqlite");

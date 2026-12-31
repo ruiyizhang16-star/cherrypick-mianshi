@@ -25,4 +25,6 @@ BR={s:{'mark':_t(s+'-mark.svg'),'svg':_t(s+'-favicon.svg'),'ico':_b(s+'-favicon.
 w=w.replace('// __BRAND__\n','const BRAND = '+json.dumps(BR,ensure_ascii=False)+';\n')
 import hashlib
 w=w.replace('__BUILD_ID__',hashlib.sha1(w.encode()).hexdigest()[:12])
+# 观象（guanxiang）网站通过 Service binding 调用的支付入口：放在文件最后，和线上一致
+w=w+'\n'+open(d+'/gx_entry.js').read()
 open(d+'/worker.js','w').write(w)
